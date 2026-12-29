@@ -85,7 +85,6 @@
   font-weight: var(--font-weight-semibold);
   line-height: 1.2;
   text-decoration: none;
-  cursor: pointer;
   transition:
     transform var(--duration-fast) var(--ease),
     background-color var(--duration-fast) var(--ease),
@@ -103,20 +102,10 @@
   color: var(--on-fill);
 }
 
-.button--primary:hover {
-  background: var(--fill-hover);
-  color: var(--on-fill);
-}
-
 /* Ação forte sem competir com o laranja: preto sobre branco, branco sobre preto. */
 .button--solid {
   background: var(--text);
   color: var(--bg);
-}
-
-.button--solid:hover {
-  background: var(--fill);
-  color: var(--on-fill);
 }
 
 .button--large {
@@ -131,12 +120,6 @@
   color: var(--text);
 }
 
-.button--secondary:hover {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-
 .button--ghost {
   padding-inline: 0;
   background: transparent;
@@ -147,8 +130,26 @@
   color: var(--accent);
 }
 
-.button--ghost:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .button--primary:hover {
+    background: var(--fill-hover);
+    color: var(--on-fill);
+  }
+
+  .button--solid:hover {
+    background: var(--fill);
+    color: var(--on-fill);
+  }
+
+  .button--secondary:hover {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .button--ghost:hover {
+    color: var(--accent);
+  }
 }
 
 /* Ícones (react-icons): alinhados ao texto, sem encolher em linhas apertadas. */

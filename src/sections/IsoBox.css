@@ -1,0 +1,54 @@
+/* Faces dos blocos isométricos (linha de produção e cidade). */
+.iso polygon {
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+/* Preto piano: faces quase pretas com uma aresta clara, como verniz refletindo a luz. */
+.iso--ink {
+  stroke: #45454d;
+}
+
+.iso--ink .iso__top {
+  fill: #2f2f36;
+}
+
+.iso--ink .iso__left {
+  fill: #0b0b0d;
+}
+
+.iso--ink .iso__right {
+  fill: #19191d;
+}
+
+.iso--steel {
+  stroke: #85858f;
+}
+
+.iso--steel .iso__top {
+  fill: #f3f3f4;
+}
+
+.iso--steel .iso__left {
+  fill: #a9a9b2;
+}
+
+.iso--steel .iso__right {
+  fill: #c9c9cf;
+}
+
+.iso--orange {
+  stroke: #ffa269;
+}
+
+.iso--orange .iso__top {
+  fill: #ff8f4d;
+}
+
+.iso--orange .iso__left {
+  fill: #e2560c;
+}
+
+.iso--orange .iso__right {
+  fill: #ff6b1a;
+}

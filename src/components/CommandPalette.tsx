@@ -1,4 +1,5 @@
 import {
+  FaArrowPointer,
   FaArrowTurnDown,
   FaDownload,
   FaEnvelope,
@@ -18,6 +19,7 @@ import {
   type MouseEvent,
 } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { usesArrow } from '../cursor/usesArrow'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { buildCommands, filterCommands, type Command } from './commands'
 import { LinkIcon } from './icons'
@@ -27,6 +29,12 @@ import './CommandPalette.css'
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
+}
+
+/** Cursor em uso, para a busca oferecer o outro. */
+function currentCursor() {
+  if (!usesArrow()) return undefined
+  return document.documentElement.dataset.cursor === 'system' ? 'system' : 'arrow'
 }
 
 /**
@@ -73,7 +81,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   const commands = useMemo(
-    () => buildCommands(locale, content, pathname),
+    () => buildCommands(locale, content, pathname, currentCursor()),
     [locale, content, pathname],
   )
   const results = useMemo(() => filterCommands(commands, query), [commands, query])
@@ -99,6 +107,10 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
     onClose()
     if (action.type === 'navigate') {
       navigate(action.to)
+      return
+    }
+    if (action.type === 'cursor') {
+      void import('../cursor/arrowCursor').then(({ toggleArrowCursor }) => toggleArrowCursor())
       return
     }
     const link = document.createElement('a')
@@ -221,6 +233,8 @@ function CommandIcon({ command }: { command: Command }) {
       return <FaEnvelope {...iconProps} />
     case 'resume':
       return <FaDownload {...iconProps} />
+    case 'cursor':
+      return <FaArrowPointer {...iconProps} />
     case 'link':
       return <LinkIcon url={action.type === 'open' ? action.href : ''} />
   }

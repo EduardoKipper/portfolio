@@ -1,0 +1,518 @@
+/*
+ * Corrida noturna vista de cima. No celular a pista fica embaixo do texto; a partir de 64rem ela
+ * ocupa o painel e dá a volta em torno dele.
+ */
+.track {
+  /* Pista: asfalto, faixa fora da linha branca, tinta das linhas e listra clara da grama */
+  --track-asphalt: #202024;
+  --track-shoulder: #17171a;
+  --track-paint: #e7e7ea;
+  --track-grass: rgb(255 255 255 / 2.2%);
+
+  /* Brita da área de escape: fundo, pedrinhas e sulcos do rastelo */
+  --track-gravel: #1f1d1c;
+  --track-pebble: #35312e;
+  --track-pebble-lit: #57504a;
+  --track-furrow: rgb(0 0 0 / 32%);
+
+  /* Fumaça de borracha e poeira da brita, à luz dos refletores */
+  --track-smoke: #c9c9cf;
+  --track-dust: #b59a86;
+
+  /* Arquibancada: piso, beirada e o público, no escuro e à luz dos refletores */
+  --track-stand: #131316;
+  --track-stand-rim: #2c2c32;
+  --track-crowd: #45454d;
+  --track-crowd-lit: #85858f;
+
+  /* Carro: pintura com a luz e a sombra dela, respiros, vidro e metal. O preto é o --ink. */
+  --track-body: var(--orange);
+  --track-body-light: #ffa269;
+  --track-body-dark: #c4470a;
+  --track-vents: #7a2c06;
+  --track-glass: #45454d;
+  --track-metal: #85858f;
+
+  /* Faróis: quase brancos no vidro e mais quentes longe dele */
+  --track-glare: #fff1e6;
+  --track-glow: #ffd3b5;
+  --track-glow-far: #ffb07a;
+}
+
+.track__infield {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--section-padding) var(--space-6);
+}
+
+/* Acima do desenho, que vem por último na página: o carro segue o botão da volta na ordem de foco. */
+.track__text,
+.track__controls,
+.track__caption {
+  z-index: 1;
+  margin-inline: var(--gutter);
+}
+
+.track__caption,
+.track__controls {
+  order: 1;
+}
+
+/* A outra legenda fica por baixo, invisível: a troca não empurra o que vem depois. */
+.track__caption {
+  display: grid;
+  font-size: var(--text-meta);
+}
+
+.track__caption > *,
+.track__caption::after {
+  grid-area: 1 / 1;
+}
+
+.track__caption::after {
+  max-width: var(--measure);
+  content: attr(data-other);
+  text-wrap: pretty;
+  visibility: hidden;
+}
+
+/* O farol passa por trás das letras cinza: a sombra, invisível no escuro, guarda o contraste. */
+.track__caption,
+.track__text .movement__tempo {
+  text-shadow:
+    0 0 2px var(--ink),
+    0 0 0.4em var(--ink),
+    0 0 0.4em var(--ink);
+}
+
+.track__stage {
+  position: relative;
+
+  /* Errar o carro e tentar de novo não amplia a página nem seleciona o texto ao lado. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.track__circuit {
+  position: relative;
+}
+
+.track__circuit svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.track__traffic {
+  position: absolute;
+  inset: 0;
+}
+
+.track__traffic[data-moving] {
+  will-change: transform; /* camada própria só enquanto o carro anda */
+}
+
+/* Alvo da flechada: transparente, maior que o carro e sempre por cima dele. */
+.track__sight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.track__target {
+  --reach: max(3.75rem, 5.6%);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--reach);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track__circuit--tall,
+.track__circuit--wide {
+  display: none;
+}
+
+/* Sem JavaScript não há alvo; sem movimento, também não há volta para dar. */
+.track__controls,
+.track__sight {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .track__sight {
+    display: block;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .track__controls {
+    display: block;
+  }
+}
+
+/* ---- Texto no miolo da pista. As medidas em % são da largura do desenho. ---- */
+
+@media (min-width: 64rem) {
+  .track__infield {
+    display: block;
+    width: min(100%, 100rem);
+    aspect-ratio: 1600 / 1150;
+    margin-inline: auto;
+    padding-block: 0;
+  }
+
+  .track__stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  .track__text {
+    position: relative;
+    margin: 0 8% 0 12%;
+    padding-top: 10.7%;
+    pointer-events: none; /* em volta das letras, a flecha alcança o carro */
+  }
+
+  /* O bloco vai até a pista, para ter largura de duas colunas já em 64rem; as letras, não. */
+  .track__text .movement__layout {
+    align-items: start;
+    margin-right: 6.25%;
+  }
+
+  .track__text .movement__layout > * {
+    pointer-events: auto;
+  }
+
+  /* Embaixo do parágrafo, na segunda coluna do texto (.movement__layout). */
+  .track__controls {
+    position: relative;
+    width: fit-content;
+    margin: var(--space-3) 0 0 calc(12% + (75% - var(--space-6)) * 5 / 11 + var(--space-6));
+  }
+
+  /* No canto livre acima do grid de largada. */
+  .track__caption {
+    position: absolute;
+    bottom: 15%;
+    left: 18%;
+    width: 30%;
+    margin: 0;
+  }
+
+  .track__circuit--compact {
+    display: none;
+  }
+
+  .track__circuit--tall {
+    display: block;
+  }
+}
+
+@media (min-width: 80rem) {
+  .track__infield {
+    aspect-ratio: 1600 / 900;
+  }
+
+  .track__caption {
+    bottom: 17.5%;
+  }
+
+  .track__circuit--tall {
+    display: none;
+  }
+
+  .track__circuit--wide {
+    display: block;
+  }
+}
+
+/* ---- Desenho ---- */
+
+.track__mown {
+  fill: var(--track-grass);
+}
+
+.track__shoulder,
+.track__kerb,
+.track__edge,
+.track__asphalt,
+.track__rubber,
+.track__grid,
+.track__stand {
+  fill: none;
+}
+
+.track__shoulder {
+  stroke: var(--track-shoulder);
+}
+
+.track__kerb {
+  stroke: var(--paper);
+}
+
+.track__kerb--orange {
+  stroke: var(--track-body);
+  stroke-dasharray: 1 1;
+}
+
+.track__edge {
+  stroke: var(--track-paint);
+}
+
+.track__asphalt {
+  stroke: var(--track-asphalt);
+}
+
+/* Borracha na linha de corrida: camadas estreitas somadas dão uma borda macia. */
+.track__rubber {
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  opacity: 0.11;
+}
+
+.track__flood {
+  stop-color: var(--paper);
+}
+
+.track__finish {
+  fill: var(--ink);
+}
+
+.track__chequers {
+  fill: var(--paper);
+}
+
+.track__grid {
+  stroke: var(--track-paint);
+  stroke-width: 1.8;
+  opacity: 0.7;
+}
+
+.track__stand-rim {
+  stroke: var(--track-stand-rim);
+}
+
+.track__stand-floor {
+  stroke: var(--track-stand);
+}
+
+.track__crowd {
+  stroke: var(--track-crowd);
+  stroke-linecap: round;
+  stroke-width: 5.2;
+}
+
+.track__crowd--lit {
+  stroke: var(--track-crowd-lit);
+}
+
+.track__fans {
+  fill: var(--track-body-light);
+}
+
+/* Carro */
+
+.track__floor {
+  fill: var(--ink);
+}
+
+.track__body {
+  fill: var(--track-body);
+}
+
+.track__shade {
+  fill: var(--track-body-dark);
+}
+
+.track__glass {
+  fill: var(--track-glass);
+}
+
+.track__headlight {
+  fill: var(--paper);
+}
+
+.track__crest,
+.track__vents,
+.track__fin,
+.track__lightbar,
+.track__taillight {
+  fill: none;
+}
+
+.track__crest {
+  stroke: var(--track-body-light);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.track__vents {
+  stroke: var(--track-vents);
+  stroke-width: 2.6;
+}
+
+.track__fin {
+  stroke: var(--track-metal);
+  stroke-width: 1.5;
+}
+
+.track__lightbar {
+  stroke: var(--track-glare);
+  stroke-width: 1.8;
+}
+
+.track__taillight {
+  stroke: var(--track-body-light);
+  stroke-width: 3;
+}
+
+/* Luzes */
+
+.track__beam-core,
+.track__beam-near {
+  stop-color: var(--track-glare);
+}
+
+.track__beam-core {
+  stop-opacity: 0.95;
+}
+
+.track__beam-near {
+  stop-opacity: 0.74;
+}
+
+.track__beam-middle {
+  stop-color: var(--track-glow);
+  stop-opacity: 0.34;
+}
+
+.track__beam-far {
+  stop-color: var(--track-glow-far);
+  stop-opacity: 0.11;
+}
+
+.track__beam-end {
+  stop-color: var(--track-body);
+  stop-opacity: 0;
+}
+
+.track__brake-core {
+  stop-color: var(--track-body);
+  stop-opacity: 0.75;
+}
+
+.track__brake {
+  opacity: 0.35;
+}
+
+.track__car[data-braking] .track__brake {
+  opacity: 1;
+}
+
+.track__trail {
+  fill: none;
+  stroke: var(--track-body);
+}
+
+.track__trail-halo {
+  opacity: 0.065;
+}
+
+.track__trail-streak {
+  stroke-width: 3.2;
+  opacity: 0.24;
+}
+
+/* Área de escape */
+
+.track__gravel {
+  fill: var(--track-gravel);
+}
+
+.track__pebbles {
+  stroke: var(--track-pebble);
+  stroke-linecap: round;
+  stroke-width: 1.9;
+}
+
+.track__pebbles--lit {
+  stroke: var(--track-pebble-lit);
+  stroke-width: 1.5;
+}
+
+.track__furrows {
+  fill: none;
+  stroke: var(--track-furrow);
+  stroke-width: 2.2;
+}
+
+/* Flechada: marcas dos pneus, que ficam na pista, fumaça e faíscas */
+
+.track__scar {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4.2;
+  opacity: 0.85;
+}
+
+.track__smoke-cloud {
+  stop-color: var(--track-smoke);
+}
+
+.track__dust-cloud {
+  stop-color: var(--track-dust);
+}
+
+.track__smoke-cloud stop,
+.track__dust-cloud stop {
+  stop-color: inherit;
+}
+
+.track__puff {
+  fill: var(--track-smoke-fill);
+}
+
+.track__puff--dust {
+  fill: var(--track-dust-fill);
+}
+
+.track__spark {
+  fill: none;
+  stroke: var(--track-body-light);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+/* Depois da batida o motor morre, e os faróis ficam fracos até ele voltar. */
+.track__car[data-stalled] .track__beams {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track__beams {
+    transition: opacity 260ms ease-out;
+  }
+
+  .track__caption > [data-news] {
+    animation: track-news 500ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes track-news {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

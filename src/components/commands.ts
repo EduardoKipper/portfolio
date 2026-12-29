@@ -8,9 +8,11 @@ type Anchor = HomeContent['hero']['primaryAction']['anchor']
 export type CommandAction =
   | { type: 'navigate'; to: { pathname: string; hash?: string } }
   | { type: 'open'; href: string; download?: boolean }
+  | { type: 'cursor' }
 
 /** Tipo do destino, usado para escolher o ícone. */
-export type CommandKind = 'section' | 'project' | 'language' | 'email' | 'link' | 'resume'
+export type CommandKind =
+  'section' | 'project' | 'language' | 'email' | 'link' | 'resume' | 'cursor'
 
 export interface Command {
   id: string
@@ -48,6 +50,13 @@ const sectionOrder: Anchor[] = [
   'contato',
 ]
 
+/** Nomes pelos quais alguém procuraria uma seção cujo título não diz do que ela trata. */
+const sectionKeywords: Partial<Record<Anchor, string>> = {
+  competencias: 'competências habilidades tecnologias skills stack',
+  formacao: 'formação faculdade estudos education',
+  alem: 'fora do código hobbies interesses história piano música jogos rpg corrida story music games racing',
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).host.replace(/^www\./, '')
@@ -56,8 +65,16 @@ function hostOf(url: string): string {
   }
 }
 
-/** Monta os comandos da busca rápida a partir do conteúdo do idioma atual. */
-export function buildCommands(locale: Locale, content: LocaleContent, pathname: string): Command[] {
+/**
+ * Monta os comandos da busca rápida a partir do conteúdo do idioma atual.
+ * `cursor` é o que está em uso; sem ele (tela de toque), não há o que trocar.
+ */
+export function buildCommands(
+  locale: Locale,
+  content: LocaleContent,
+  pathname: string,
+  cursor?: 'arrow' | 'system',
+): Command[] {
   const { site, home, projects } = content
   const { palette } = site
   const navLabels = new Map(site.navigation.items.map((item) => [item.anchor, item.label]))
@@ -71,7 +88,7 @@ export function buildCommands(locale: Locale, content: LocaleContent, pathname: 
       label: navLabels.get(anchor) ?? (titles[anchor] ?? anchor).replace(/[.?]$/, ''),
       group: palette.sectionsGroup,
       hint: `${to.pathname}${to.hash ?? ''}`,
-      keywords: titles[anchor],
+      keywords: [titles[anchor], sectionKeywords[anchor]].join(' '),
       action: { type: 'navigate', to },
     }
   })
@@ -137,6 +154,16 @@ export function buildCommands(locale: Locale, content: LocaleContent, pathname: 
       action: { type: 'open', href: link.url },
     })),
   ]
+  if (cursor)
+    actions.push({
+      id: 'cursor',
+      kind: 'cursor',
+      label: cursor === 'arrow' ? palette.systemCursor : palette.arrowCursor,
+      group: palette.actionsGroup,
+      hint: 'cursor',
+      keywords: 'mouse ponteiro seta flecha pointer arrow',
+      action: { type: 'cursor' },
+    })
 
   return [...sections, ...projectCommands, ...actions]
 }

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import type { LayoutContext } from '../app/layoutContext'
 import { LinkIcon } from '../components/icons'
-import { PageLink } from '../components/PageLink'
+import { ProjectKeys } from '../components/ProjectKeys'
 import { useContent } from '../i18n/LocaleContext'
 import { assetUrl } from '../lib/assetUrl'
 import { iconProps } from '../lib/iconProps'
@@ -13,7 +13,8 @@ import { techIcon } from '../lib/techIcons'
 import { buildNameTypingScript } from './typingScript'
 import './Hero.css'
 
-type TypingPhase = 'pending' | 'typing' | 'done'
+/** "done" é o instante em que a digitação acaba; "ready" é o nome já pronto, sem abertura. */
+type TypingPhase = 'pending' | 'typing' | 'done' | 'ready'
 
 // A digitação roda uma vez por visita: voltar à página ou trocar de idioma mostra o nome pronto.
 let hasTyped = false
@@ -26,7 +27,7 @@ let hasTyped = false
 function useNameTyping(name: string) {
   const [state, setState] = useState<{ text: string; phase: TypingPhase }>(() => ({
     text: name,
-    phase: hasTyped ? 'done' : 'pending',
+    phase: hasTyped ? 'ready' : 'pending',
   }))
 
   useEffect(() => {
@@ -65,7 +66,10 @@ function NameWords({ text, caret = false }: { text: string; caret?: boolean }) {
   ))
 }
 
-/** Capa: a foto ocupa o painel inteiro e o nome se digita por cima dela. */
+/**
+ * Capa: foto e apresentação em cima, projetos embaixo. O teclado na base cabe na primeira tela,
+ * para o recrutador ver o que já foi feito antes de rolar.
+ */
 export function Hero() {
   const { site, home } = useContent()
   const { openPalette } = useOutletContext<LayoutContext>()
@@ -82,24 +86,21 @@ export function Hero() {
       aria-labelledby="inicio-titulo"
       data-phase={typing.phase}
     >
-      {hero.photo && (
-        <img
-          className="hero__photo"
-          src={assetUrl(hero.photo.src)}
-          alt={hero.photo.alt}
-          width={hero.photo.width}
-          height={hero.photo.height}
-          // O tamanho do arquivo limita o da foto na tela: esticada, ela perde nitidez.
-          style={{
-            ['--file-width' as string]: `${hero.photo.width}px`,
-            ['--file-height' as string]: `${hero.photo.height}px`,
-          }}
-          fetchPriority="high"
-        />
-      )}
+      <div className="hero__scene">
+        {hero.photo && (
+          <img
+            className="hero__photo"
+            src={assetUrl(hero.photo.src)}
+            alt={hero.photo.alt}
+            width={hero.photo.width}
+            height={hero.photo.height}
+            // O tamanho do arquivo limita o da foto na tela: esticada, ela perde nitidez.
+            style={{ ['--file-width' as string]: `${hero.photo.width}px` }}
+            fetchPriority="high"
+          />
+        )}
 
-      <div className="container hero__inner">
-        <div className="hero__main">
+        <div className="container hero__main">
           <p className="hero__prompt" aria-hidden="true" translate="no">
             {terminal.prompt}
           </p>
@@ -133,12 +134,6 @@ export function Hero() {
               <FaFileArrowDown {...iconProps} />
               {site.resume.label}
             </a>
-            <PageLink
-              anchor={hero.primaryAction.anchor}
-              className="button button--secondary button--large"
-            >
-              {hero.primaryAction.label}
-            </PageLink>
             <ul className="hero__links">
               {contact.links.map((link) => (
                 <li key={link.url}>
@@ -150,36 +145,39 @@ export function Hero() {
             </ul>
           </div>
         </div>
-
-        <div className="hero__strip">
-          <dl className="hero__facts">
-            <div className="hero__fact">
-              <dt>{terminal.locationKey}</dt>
-              <dd>{hero.location}</dd>
-            </div>
-            <div className="hero__fact">
-              <dt>{terminal.stackKey}</dt>
-              <dd translate="no">
-                <ul className="hero__stack" aria-label={hero.stackLabel}>
-                  {hero.stack.map((item) => {
-                    const Icon = techIcon(item)
-                    return (
-                      <li key={item}>
-                        {Icon && <Icon size="1.125rem" aria-hidden focusable={false} />}
-                        {item}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </dd>
-            </div>
-          </dl>
-          <button type="button" className="hero__command" onClick={openPalette}>
-            {site.palette.placeholder}
-            <kbd className="key">{shortcut}</kbd>
-          </button>
-        </div>
       </div>
+
+      {/* No celular a faixa desce para depois das teclas (Hero.css), sem o campo de busca. */}
+      <div className="container hero__strip">
+        <dl className="hero__facts">
+          <div className="hero__fact">
+            <dt className="visually-hidden">{terminal.locationKey}</dt>
+            <dd>{hero.location}</dd>
+          </div>
+          <div className="hero__fact">
+            <dt className="visually-hidden">{terminal.stackKey}</dt>
+            <dd translate="no">
+              <ul className="hero__stack" aria-label={hero.stackLabel}>
+                {hero.stack.map((item) => {
+                  const Icon = techIcon(item)
+                  return (
+                    <li key={item}>
+                      {Icon && <Icon size="1.125rem" aria-hidden focusable={false} />}
+                      {item}
+                    </li>
+                  )
+                })}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+        <button type="button" className="hero__command" onClick={openPalette}>
+          {site.palette.placeholder}
+          <kbd className="key">{shortcut}</kbd>
+        </button>
+      </div>
+
+      <ProjectKeys />
     </section>
   )
 }

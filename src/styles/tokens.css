@@ -87,6 +87,10 @@
   --focus-width: 2px;
   --focus-offset: 3px;
 
+  /* Ponteiro do mouse: no que só se lê e no que se clica */
+  --cursor-default: auto;
+  --cursor-action: pointer;
+
   /* Movimento */
   --duration-fast: 150ms;
   --duration-base: 240ms;
@@ -113,6 +117,36 @@
   background: var(--bg);
   color: var(--text);
   color-scheme: dark;
+}
+
+/* Cena clara dentro de um painel escuro, como as teclas brancas da capa: repete os valores de :root. */
+.scene-light {
+  --bg: #ffffff;
+  --surface: #f3f3f4;
+  --surface-raised: #e7e7ea;
+  --text: #0b0b0d;
+  --text-muted: #5b5b64;
+  --accent: #b54200;
+  --border-subtle: #dedee2;
+  --border-strong: #a9a9b2;
+  --rule: 1px solid var(--border-subtle);
+  --rule-strong: 1px solid var(--border-strong);
+  --focus-color: var(--accent);
+
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+}
+
+/*
+ * Cursor em forma de flecha, com a ponta em (2, 2). Vale para quem usa mouse e não pediu contraste
+ * alto, a mesma condição de cursor/usesArrow.ts. O voo fica em cursor/arrowCursor.ts.
+ */
+@media (hover: hover) and (pointer: fine) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root {
+    --cursor-default: url('../cursor/arrow.svg') 2 2, auto;
+    --cursor-action: url('../cursor/arrow-lit.svg') 2 2, pointer;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

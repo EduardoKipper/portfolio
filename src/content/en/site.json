@@ -42,17 +42,20 @@
     "title": "Go to",
     "searchLabel": "Search for a section, project or link",
     "placeholder": "Where do you want to go?",
-    "noResults": "Nothing found. Try “projects”, “contact” or a path like /en.",
+    "noResults": "Nothing by that name around here. Try “projects”, “contact” or a path like /en.",
     "instructions": "↑ ↓ to choose, Enter to open, Esc to close",
     "sectionsGroup": "Pages",
     "projectsGroup": "Projects",
     "actionsGroup": "Actions",
-    "switchLanguage": "View in Portuguese"
+    "switchLanguage": "View in Portuguese",
+    "systemCursor": "Go back to the normal cursor",
+    "arrowCursor": "Use the archer's arrow as the cursor"
   },
   "resume": {
     "label": "Download résumé",
     "fileName": "resume-eduardo-kipper.pdf",
     "portfolioLabel": "Portfolio",
+    "summary": "I am a Full Stack developer with hands-on experience in web and mobile applications, process automation and financial data analysis. At Rede Andrade, my role as Financial Analyst and Tech Lead connects operational needs to technology solutions, focusing on quality, observability and operational gains.",
     "sections": {
       "summary": "Professional summary",
       "objective": "Objective",
@@ -76,19 +79,19 @@
     "resultsTitle": "Results",
     "processTitle": "Process and progression",
     "learnedTitle": "What changed or what I learned",
-    "teamSize": "Team of {count} people",
+    "teamSize": "Technical leadership of a {count}-person team",
     "linksTitle": "Links",
     "repository": "Repository",
     "demo": "Live demo",
     "nextProject": "Next project"
   },
   "footer": {
-    "tagline": "Development connected to the business.",
+    "tagline": "No dragons were harmed in the making of this site. Yet.",
     "backToTop": "Back to top",
     "socialLabel": "Social"
   },
   "notFound": {
-    "title": "I couldn't find this page.",
+    "title": "This page doesn't exist. I even checked the bushes.",
     "backHome": "Back to portfolio"
   }
 }

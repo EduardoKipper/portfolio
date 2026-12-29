@@ -86,7 +86,7 @@ export async function buildResume(
     info: {
       Title: `${site.brand.name} - ${hero.role}`,
       Author: site.brand.name,
-      Subject: hero.summary,
+      Subject: site.resume.summary,
       Keywords: [...new Set(skills.groups.flatMap((group) => group.items))].join(', '),
     },
   })
@@ -282,7 +282,7 @@ export async function buildResume(
   function composeBody() {
     blocks = []
     section(sections.summary)
-    text('P', [regular(about.bio)])
+    text('P', [regular(site.resume.summary)])
 
     section(sections.objective)
     text('P', [regular(sentences(contact.targetRoles, contact.workModes))])

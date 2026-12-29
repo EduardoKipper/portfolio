@@ -9,7 +9,7 @@ src/content/
   schema.ts         Formato de todo o conteúdo (Zod). Fonte de verdade dos tipos.
   pt/site.json      Textos gerais: metadados, menu, rótulos, rodapé, página 404
   pt/home.json      Seções da página principal: apresentação, destaques, sobre,
-                    experiência, competências, formação, interesses pessoais e contato
+                    experiência, competências, formação, história dos interesses e contato
   pt/projects.json  Catálogo de projetos (lista, na ordem de exibição)
   en/...            Mesmos arquivos, em inglês
 ```
@@ -34,8 +34,25 @@ const locale = useLocale() // 'pt' | 'en'
 - `featured: true` coloca o projeto entre os destaques; os demais aparecem em "Outros projetos".
 - `technologies` também alimenta o inventário de habilidades: um item de `skills.groups` mostra em "Usado em" os projetos que têm o mesmo nome nessa lista.
 - `results` lista métricas (valor e rótulo); `result` é a frase de resultado sempre exibida no detalhe.
+- `method` (opcional) explica um jeito de trabalhar que marcou o projeto, em passos com nome e descrição; aparece entre a solução e os resultados.
 - `process` (opcional) é o passo a passo de como o projeto foi feito, em ordem (etapa + o que aconteceu); aparece como "Processo e evolução" no detalhe. Cada etapa aceita `period`, `description` (parágrafos separados por linha em branco), `technologies` e `learned`; só `title` e `description` são obrigatórios. Sem etapas, a seção some.
 - A capa (`cover`) aparece no detalhe do projeto.
+
+## História dos interesses
+
+`home.beyond` guarda a história da página Sobre e o convite da página inicial (`teaser`).
+
+- Cada item é um movimento: `tempo` é o andamento (a primeira palavra, até a vírgula, aparece grande; o resto é o comentário ao lado), `title` e `text` contam a história e `caption` é a legenda da cena.
+- `topic` escolhe a cena: `music` (piano), `games` (noite com o arqueiro), `logic` (cidade) ou `racing` (pista).
+- `coda` fecha a peça com um projeto e o contato; `coda.projectLink.projectSlug` precisa ser o slug de um projeto que existe.
+
+## Tom de voz
+
+Primeira pessoa, frases curtas, humor seco de quem ri de si mesmo. Leve na página inicial, nos projetos, no contato e nas mensagens do sistema; solto na história e no Sobre; nenhum no currículo em PDF.
+
+- A informação vem antes da piada: quem não entender a referência ainda precisa entender a frase.
+- Só fatos contados pelo dono do site. Números aproximados levam "cerca de" ou "mais de".
+- Nada sobre a empresa, colegas ou família que soe como crítica.
 
 ## Adicionando um texto
 

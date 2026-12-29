@@ -6,8 +6,8 @@
       "category": "Full Stack and Desktop",
       "featured": true,
       "summary": "System that shows which bookings paid by virtual card still need to be charged and keeps the proof of every charge.",
-      "context": "Virtual cards have a charging deadline, and whatever goes past it can turn into a loss. Hunit has no API, and checks were done by hand, booking by booking, across emails and spreadsheets.",
-      "role": "End-to-end development of the system: server, API, database and desktop app, with specifications written before the code and screens designed by UX in Figma.",
+      "context": "Virtual cards have a charging deadline, and whatever goes past it can turn into a loss. Hunit has no API, and checks were done by hand, booking by booking, across emails and spreadsheets. Keeping track of everything would have meant checking more than 3,000 bookings a day, with two people on the task.",
+      "role": "I built this system on my own initiative. I saw the problem, wrote the spec and only then the code, end to end: server, API, database and desktop app. The screens were designed by UX in Figma, which explains why they look good.",
       "solution": "The server reads each hotel's bookings from Hunit and classifies the charge status of each one. In the desktop app, the finance team sends pending bookings to the sales team through an integrated spreadsheet and confirms what was charged, with the person responsible, the date and the receipt. Access to Hunit is read-only: the system never charges or changes anything there.",
       "technologies": [
         "TypeScript",
@@ -19,11 +19,15 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "R$ 400,000 already recovered in virtual card charges.",
+      "result": "R$ 400,000 already recovered in virtual card charges. The system goes through about 10,000 bookings and generates the reports in about 10 minutes.",
       "results": [
         {
           "value": "R$ 400 thousand",
           "label": "Recovered in virtual card payments"
+        },
+        {
+          "value": "About 10 thousand",
+          "label": "Bookings covered in about 10 minutes"
         }
       ],
       "process": [
@@ -53,27 +57,81 @@
       "title": "Internal file and communication system",
       "category": "Full Stack and Mobile",
       "featured": true,
-      "summary": "Internal platform with its own authentication, file management and communication, with a web version and a mobile app.",
-      "role": "Technical leadership of a 6-person team developing the platform, plus development of the mobile app's screens, reusable components and navigation flows.",
+      "summary": "Corporate platform that brings access control, records, files and communication together in one place, with a mobile app.",
+      "context": "In companies with many teams, information, documents and conversations tend to scatter across several channels. The project was created to bring everything into an environment of its own, with access control and history.",
+      "role": "Technical leadership of the team: architecture, feature planning, and definition of the API contracts and the development process. I also built the app's screens, reusable components and navigation flows.",
       "teamSize": 6,
-      "solution": "Internal platform that brings its own authentication, file management and communication together in a single system, with a web version and a mobile app integrated with the REST APIs.",
+      "solution": "A mobile app connected to independent services, each responsible for its own data. Access depends on each person's permissions, and communication happens in real time.",
+      "method": {
+        "title": "Spec-Driven Development",
+        "intro": "No new feature starts with code. First comes a specification, the reference for both the team and the AI agents used in the implementation.",
+        "steps": [
+          {
+            "title": "Specification",
+            "description": "Product and design describe the problem, the expected behavior and the acceptance criteria."
+          },
+          {
+            "title": "Planning",
+            "description": "Technical leadership defines the solution, the contracts and the tasks, and settles inconsistencies before the code begins."
+          },
+          {
+            "title": "Implementation",
+            "description": "One person owns the delivery and writes code and tests with AI support, following the plan."
+          },
+          {
+            "title": "Validation",
+            "description": "The code is reviewed, and the delivery is checked against the acceptance criteria."
+          }
+        ],
+        "note": "If something changes along the way, the specification changes with it. That way, AI speeds up the writing without deciding what the system should do."
+      },
       "technologies": [
         "Python",
-        "React",
-        "TypeScript",
-        "Node.js",
+        "FastAPI",
         "React Native",
         "Expo",
+        "TypeScript",
         "PostgreSQL",
         "Redis",
-        "JWT",
-        "Docker"
+        "WebSocket",
+        "Docker",
+        "GitHub Actions"
       ],
-      "result": "Platform with authentication, file management and communication, available on the web and on mobile.",
+      "result": "First version implemented, with the planned modules integrated, now in testing and adjustments before rollout.",
       "results": [
         {
           "value": "6 people",
           "label": "Team under technical leadership"
+        }
+      ],
+      "process": [
+        {
+          "title": "Discovery and documentation",
+          "description": "The problem, the requirements and the initial architecture were documented to give the team common ground."
+        },
+        {
+          "title": "Authentication and access",
+          "description": "The first code delivery was the security foundation: login, sessions and password recovery.",
+          "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "JWT"]
+        },
+        {
+          "title": "Records and mobile app",
+          "description": "The product gained the app and the records that support the other modules, with reusable components.",
+          "technologies": ["React Native", "Expo", "TypeScript"]
+        },
+        {
+          "title": "Specification before code",
+          "description": "As the project grew, code and documentation were brought together in a single repository, and Spec-Driven Development became the team's process.",
+          "technologies": ["Spec Kit", "Monorepo", "GitHub Actions"]
+        },
+        {
+          "title": "Files and collaboration",
+          "description": "The next modules were already born from specifications, including file uploads and real-time communication.",
+          "technologies": ["WebSocket", "Docker"]
+        },
+        {
+          "title": "Integration and quality",
+          "description": "Screens are checked against the design, and flows go through testing and adjustments before rollout."
         }
       ]
     },

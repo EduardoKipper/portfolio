@@ -66,12 +66,16 @@ export const siteSchema = z.object({
     projectsGroup: text,
     actionsGroup: text,
     switchLanguage: text,
+    systemCursor: text,
+    arrowCursor: text,
   }),
   /* O PDF é gerado no build a partir do conteúdo (src/resume). `file` é opcional e o substitui. */
   resume: z.object({
     label: text,
     fileName: text.regex(/^[a-z0-9-]+\.pdf$/, 'nome em minúsculas terminado em .pdf'),
     portfolioLabel: text,
+    /* Resumo profissional do PDF: mais formal que a apresentação da página Sobre. */
+    summary: text,
     sections: z.object({
       summary: text,
       objective: text,
@@ -114,6 +118,8 @@ export const homeSchema = z.object({
     location: text,
     stackLabel: text,
     stack: z.array(text).min(1),
+    /* Teclado de projetos na base da capa: título para leitores de tela e link da última tecla. */
+    projectsLabel: text,
     primaryAction: action,
     terminal: z.object({
       prompt: text,
@@ -181,19 +187,58 @@ export const homeSchema = z.object({
     showAllCourses: text,
     showFewerCourses: text,
   }),
-  /* Interesses pessoais. O tópico escolhe o desenho de cada bloco. */
+  /*
+   * História "Fora do código", contada como uma peça de piano: cada interesse é um movimento, com
+   * andamento, texto e a cena escolhida pelo tópico; a coda liga tudo ao trabalho.
+   */
   beyond: z.object({
     title: text,
+    intro: optionalText,
+    /* Convite para a história na página inicial. */
+    teaser: z.object({ text: text, link: text }),
     items: z
       .array(
         z.object({
           topic: z.enum(['music', 'games', 'logic', 'racing']),
+          tempo: text,
           title: text,
           text: text,
+          caption: optionalText,
         }),
       )
-      .min(1),
+      .min(1)
+      .refine(
+        (items) => new Set(items.map(({ topic }) => topic)).size === items.length,
+        'cada tema pode aparecer uma vez só',
+      ),
     piano: z.object({ label: text, hint: text }),
+    /*
+     * Cena dos jogos: estado do personagem escondido, botão que ilumina a cena e o segredo dela.
+     * A cada flechada ele diz uma fala de `dodges` e muda de lugar; depois da última, foge.
+     */
+    stealth: z.object({
+      hidden: text,
+      detected: text,
+      light: text,
+      unlight: text,
+      shoot: text,
+      dodges: z.array(text).length(2),
+      fled: text,
+      gone: text,
+      callBack: text,
+    }),
+    /* Segredo da cidade: uma flechada no começo da fila destrava o trânsito. */
+    traffic: z.object({ shoot: text, solved: text, jamAgain: text }),
+    /* Cena das corridas: botão que repete a volta. */
+    lap: text,
+    /* Segredo da corrida: uma flechada no carro em movimento o tira da pista. */
+    crash: z.object({ shoot: text, message: text, recover: text }),
+    coda: z.object({
+      tempo: text,
+      text: text,
+      projectLink: z.object({ label: text, projectSlug: text }),
+      contactLink: action,
+    }),
   }),
   contact: z.object({
     title: text,
@@ -218,6 +263,15 @@ export const projectSchema = z.object({
   role: text,
   teamSize: z.number().int().positive().nullish(),
   solution: text,
+  /* Método de trabalho que marcou o projeto, explicado em passos. Aparece depois da solução. */
+  method: z
+    .object({
+      title: text,
+      intro: text,
+      steps: z.array(z.object({ title: text, description: text })).min(1),
+      note: optionalText,
+    })
+    .nullish(),
   technologies: z.array(text).min(1),
   result: text,
   results: z.array(z.object({ value: text, label: text })),

@@ -53,7 +53,19 @@ const textPairs: [foreground: string, background: string][] = [
   ['text', 'surface-raised'],
 ]
 
+/** Declarações de um bloco, sem comentários: { '--bg': '#ffffff', ... }. */
+function declarations(css: string): Record<string, string> {
+  const lines = css.replace(/\/\*[^]*?\*\//g, '').matchAll(/^\s*(--[\w-]+):\s*(.+?);\s*$/gm)
+  return Object.fromEntries([...lines].map(([, name, value]) => [name, value]))
+}
+
 describe('contraste da paleta', () => {
+  it('repete na cena clara dentro de painéis os mesmos valores da página', () => {
+    const light = declarations(block(tokensCss, '.scene-light'))
+    expect(Object.keys(light)).toEqual(Object.keys(declarations(block(tokensCss, '.scene-dark'))))
+    expect(declarations(root)).toMatchObject(light)
+  })
+
   it.each(textPairs)('%s sobre %s atinge 4,5:1 nas duas cenas', (foreground, background) => {
     for (const scene of ['clara', 'escura'] as const) {
       const ratio = contrast(token(foreground, scene), token(background, scene))

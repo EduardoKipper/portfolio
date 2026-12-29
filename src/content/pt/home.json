@@ -2,12 +2,13 @@
   "hero": {
     "role": "Desenvolvedor Full Stack",
     "headline": "Desenvolvimento conectado ao negócio.",
-    "summary": "Desenvolvo aplicações web e móveis, automações e soluções de dados que conectam necessidades de negócio à operação. Minha experiência reúne desenvolvimento full stack, liderança técnica e análise financeira.",
+    "summary": "Faço apps, automações e sistemas de ponta a ponta. Um deles, que ninguém me pediu, já recuperou R$ 400 mil em cobranças.",
     "location": "Florianópolis, SC",
     "stackLabel": "Principais tecnologias",
     "stack": ["Python", "React", "React Native", "TypeScript", "Node.js"],
+    "projectsLabel": "Projetos em destaque",
     "primaryAction": {
-      "label": "Ver projetos",
+      "label": "Ver todos os projetos",
       "anchor": "projetos"
     },
     "terminal": {
@@ -23,7 +24,7 @@
     }
   },
   "highlights": {
-    "title": "Resultados em destaque",
+    "title": "Resultados em números, como o Financeiro gosta.",
     "items": [
       {
         "value": "R$ 400 mil",
@@ -52,20 +53,20 @@
     ]
   },
   "projects": {
-    "title": "Soluções que fazem parte da operação.",
-    "intro": "Aplicações, automações e análises desenvolvidas para necessidades reais de negócio.",
+    "title": "Tudo aqui começou com um problema.",
+    "intro": "Sistemas web, aplicativos, automações e dashboards. Em cada projeto, conto o que fiz e no que deu.",
     "moreTitle": "Outros projetos"
   },
   "about": {
-    "title": "Tecnologia com contexto de negócio.",
+    "title": "Um pé no financeiro, dez dedos no teclado.",
     "fullName": "Eduardo Kipper Della Santa Rubio",
-    "bio": "Sou desenvolvedor Full Stack com experiência prática em aplicações web e móveis, automação de processos e análise de dados financeiros. Na Rede Andrade, minha atuação como Analista Financeiro e Tech Lead conecta necessidades da operação a soluções de tecnologia, com foco em qualidade, observabilidade e ganho operacional.",
+    "bio": "Sou desenvolvedor full stack e trabalho na Rede Andrade desde 2024, como Analista Financeiro e Tech Lead. Faço sistemas web, aplicativos e automações, e lidero tecnicamente uma equipe de 6 pessoas. Vivo entre o financeiro e o código: a reunião de alinhamento entre os dois cabe numa cadeira.",
     "location": "Florianópolis, SC",
     "approachTitle": "Como trabalho",
     "workingApproach": [
-      "Entendimento das necessidades de negócio",
-      "Componentes reutilizáveis",
-      "Organização técnica e acompanhamento de entregas"
+      "Procuro onde o problema começa. Nem sempre é onde ele aparece.",
+      "Escrevo a especificação antes do código. Apagar frase é mais barato.",
+      "Automatizo o que se repete, antes que vire tradição."
     ],
     "languagesTitle": "Idiomas",
     "languages": ["Inglês avançado", "Espanhol básico"]
@@ -92,7 +93,7 @@
     ]
   },
   "skills": {
-    "title": "Ferramentas e conhecimentos.",
+    "title": "Inventário de tecnologias, sem poções.",
     "usedIn": "Usado em",
     "hint": "Escolha um item para ver os projetos ligados a ele, quando houver. As setas do teclado também funcionam.",
     "groups": [
@@ -197,37 +198,84 @@
     "showFewerCourses": "Mostrar menos cursos"
   },
   "beyond": {
-    "title": "Fora do código.",
+    "title": "Quarteto para piano, arco, trânsito e motor.",
+    "intro": "Meus hobbies, do mais lento ao mais rápido. Dá para ler em dois minutos, se você resistir ao piano.",
+    "teaser": {
+      "text": "Toco piano, viro arqueiro furtivo em RPG e conserto o trânsito de cidades que não existem.",
+      "link": "Ler a história (é curta)"
+    },
     "items": [
       {
         "topic": "music",
-        "title": "Música",
-        "text": "Sou músico e gosto muito de piano."
+        "tempo": "Andante, sem pressa",
+        "title": "O teclado da minha avó",
+        "text": "Minha avó era professora de piano. Herdei o teclado dela e fui aprendendo sozinho, como já tinha feito com guitarra, baixo e ukulele. Na faculdade, toquei na abertura de três eventos: um de tecnologia, um para calouros e um de professores. Nesse último, quem deu as notas fui eu. Minha música de sempre é Nuvole Bianche, do Ludovico Einaudi. Golden Hour eu já jurei aprender. Sei o comecinho.",
+        "caption": ""
       },
       {
         "topic": "games",
-        "title": "Jogos",
-        "text": "Meu hobby favorito. Jogo bastante RPG e construção de cidades; meus preferidos são Skyrim, GTA 6, Cities: Skylines e Manor Lords."
+        "tempo": "Moderato, sem fazer barulho",
+        "title": "Desta vez vai ser guerreiro",
+        "text": "Em RPG, crio primeiro a história e depois o personagem que melhor se encaixa nela, nem sempre o mais forte. No Skyrim, por coincidência, costuma dar arqueiro furtivo: o arco conjurado é muito apelão. O último nasceu guerreiro imperial. Estou de olho nele. Já zerei o jogo em um dia, de férias, e platinei Bloodborne, famoso por ser difícil. Paciência com bug eu tenho.",
+        "caption": "Retrato do meu arqueiro furtivo. Ficou ótimo, não dá para ver ninguém. Passe o mouse ou toque para procurar."
       },
       {
         "topic": "logic",
-        "title": "Lógica",
-        "text": "Gosto de jogos de fábrica, em que o desafio é montar uma linha de produção até ela funcionar sozinha."
+        "tempo": "Allegro, se o trânsito deixar",
+        "title": "A rodovia é inocente",
+        "text": "Em jogos de cidade, como Cities: Skylines, gosto mesmo é de planejar. Quando a rodovia trava, procuro onde a fila começa: pode ser um bairro sem ônibus ou um horário de pico. No trabalho, a fila seria de mais de 3 mil reservas de hotel por dia, para duas pessoas olharem. Ninguém me pediu um sistema. Quem pediu foi a preguiça. Hoje o HUNIT Control percorre cerca de 10 mil em cerca de 10 minutos, e a fila anda.",
+        "caption": "Cidade em miniatura com fila na rodovia. O bairro com uma única saída finge que não é com ele."
       },
       {
         "topic": "racing",
-        "title": "Corrida",
-        "text": "Gosto de WEC e Fórmula 1, principalmente pela tecnologia dos carros."
+        "tempo": "Presto, com pista livre",
+        "title": "Carro, eu prefiro andando",
+        "text": "Quando eu era pequeno, meu pai me levava para ver corridas da Stock Car. Meu piloto favorito é o Ayrton Senna, então gosto da McLaren. Mas, na Fórmula 1, torço para a Audi, por causa do Gabriel Bortoleto. E, se fosse para correr, seria de Ferrari no WEC, o mundial de corridas longas, porque acho aqueles carros lindos. Já são três equipes. Aceito proposta da sua.",
+        "caption": "Pista vista de cima, com um carro só. Por enquanto, estou ganhando."
       }
     ],
     "piano": {
       "label": "Piano",
-      "hint": "Toque em uma tecla do piano para começar. Depois, use também o teclado do computador: A até K nas brancas, W, E, T, Y e U nas pretas."
+      "hint": "Sua vez. Toque em uma tecla do piano para começar. Depois, use também o teclado do computador: A até K nas brancas, W, E, T, Y e U nas pretas. Só o comecinho já vale."
+    },
+    "stealth": {
+      "hidden": "Escondido",
+      "detected": "Detectado",
+      "light": "Acender a tocha",
+      "unlight": "Apagar a tocha",
+      "shoot": "Dar uma flechada nele",
+      "dodges": ["“Deve ter sido o vento.”", "“Esse vento tem mira.”"],
+      "fled": "“Eu costumava ser um aventureiro como você, porém levei uma flechada no joelho.” Cansou de se esconder e fugiu mancando.",
+      "gone": "Fugiu",
+      "callBack": "Chamar de volta"
+    },
+    "traffic": {
+      "shoot": "Dar uma flechada no começo da fila",
+      "solved": "Destravou. O bairro ganhou uma segunda saída e jura que a ideia foi dele.",
+      "jamAgain": "Travar de novo"
+    },
+    "lap": "Dar mais uma volta",
+    "crash": {
+      "shoot": "Dar uma flechada no carro",
+      "message": "Pneu furado. Estranho, nos treinos funcionava. Continuo em primeiro.",
+      "recover": "Voltar para a pista"
+    },
+    "coda": {
+      "tempo": "Coda, sem bis",
+      "text": "Parece que fiquei mudando de assunto. Relendo, era sempre o mesmo, do piano ao HUNIT Control: aprender sozinho, achar onde o problema começa e resolver antes de alguém pedir. Imagina quando alguém pedir.",
+      "projectLink": {
+        "label": "Ver como nasceu o HUNIT Control",
+        "projectSlug": "hunit-control"
+      },
+      "contactLink": {
+        "label": "Pode pedir: fale comigo",
+        "anchor": "contato"
+      }
     }
   },
   "contact": {
-    "title": "Vamos conversar?",
-    "text": "Entre em contato para conversar sobre desenvolvimento, automação e oportunidades em tecnologia.",
+    "title": "Pode começar com um oi.",
+    "text": "Procuro vaga full stack, pleno ou sênior, remota ou em Florianópolis. Se alguma tarefa se repete todo dia na sua equipe, já temos assunto.",
     "emailLabel": "Enviar e-mail",
     "email": "eduardo.k.rubio@gmail.com",
     "whatsapp": {

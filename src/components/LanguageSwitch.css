@@ -15,7 +15,6 @@
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  cursor: pointer;
   touch-action: pan-y;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -70,7 +69,10 @@
   transition: none;
 }
 
-.language-switch:hover .language-switch__flag {
-  opacity: 1;
-  filter: none;
+/* Só com ponteiro: no toque as duas bandeiras ficariam acesas. */
+@media (hover: hover) {
+  .language-switch:hover .language-switch__flag {
+    opacity: 1;
+    filter: none;
+  }
 }

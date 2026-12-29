@@ -1,0 +1,96 @@
+/* Convite para a história: a frase grande no escuro, e alguém escondido olhando de volta. */
+.teaser__layout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-block: var(--section-padding);
+}
+
+.teaser__text {
+  max-width: 17em;
+  font-size: clamp(1.75rem, 1.05rem + 3vw, 4rem);
+  font-stretch: var(--width-heading);
+  font-weight: var(--font-weight-light);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.teaser__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--target-min);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* O painel inteiro leva à história. */
+.teaser__link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.teaser__link .icon {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.teaser__link:hover .icon {
+  transform: translateX(4px);
+}
+
+.teaser__eyes {
+  position: absolute;
+  right: max(var(--gutter) * 2, 9vw);
+  bottom: 22%;
+  width: clamp(3.25rem, 5vw, 5rem);
+  fill: var(--orange);
+  filter: drop-shadow(0 0 0.5rem var(--orange));
+}
+
+/* Abre os olhos quando o painel aparece e pisca uma vez; a pessoa faz piscar de novo. */
+@media (prefers-reduced-motion: no-preference) {
+  .teaser[data-entrance='waiting'] .teaser__eyes {
+    opacity: 0;
+  }
+
+  .teaser__eyes path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .teaser[data-entrance='playing'] .teaser__eyes path {
+    animation: teaser-wake 2.4s 500ms both;
+  }
+
+  .teaser:hover .teaser__eyes path {
+    animation: teaser-blink 260ms;
+  }
+}
+
+@keyframes teaser-wake {
+  0% {
+    transform: scaleY(0);
+  }
+
+  14%,
+  62% {
+    transform: scaleY(1);
+  }
+
+  68% {
+    transform: scaleY(0.05);
+  }
+
+  74%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes teaser-blink {
+  50% {
+    transform: scaleY(0.05);
+  }
+}

@@ -1,0 +1,97 @@
+/*
+ * História "Fora do código", contada como uma peça de piano. Cada movimento é um bloco da largura da
+ * página, com cena própria; os painéis pretos e o branco da página se alternam, como as teclas.
+ */
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-inset);
+}
+
+.story__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--section-padding) var(--space-5);
+}
+
+.story__title {
+  font-size: var(--text-h1);
+  font-stretch: var(--width-display);
+  letter-spacing: -0.04em;
+}
+
+/* Texto de um movimento: empilhado em coluna estreita, andamento ao lado quando há largura. */
+.movement {
+  container-type: inline-size;
+}
+
+.movement__layout {
+  display: grid;
+  gap: var(--space-2) var(--space-6);
+}
+
+/* Andamento, como no alto de uma partitura. A largura das letras vem do ritmo (Story.tsx). */
+.movement__tempo {
+  color: var(--text-muted);
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-light);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.movement__pace {
+  display: block;
+  margin: 0 0 0.14em -0.05em;
+  color: var(--text);
+  font-size: clamp(3rem, 1.75rem + 4.6vw, 6.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.movement__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.movement__title {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.movement__body .lead {
+  max-width: 34em;
+}
+
+@container (min-width: 50rem) {
+  .movement__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  /* A primeira linha do título acompanha a do andamento. */
+  .movement__body {
+    padding-top: 0.75rem;
+  }
+}
+
+/* Coda: o ritmo volta ao começo e a moral liga os interesses ao trabalho. */
+.story__coda {
+  padding-block: var(--section-padding);
+}
+
+.story__moral {
+  max-width: 25em;
+  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.5rem);
+  font-weight: var(--font-weight-light);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.story__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

@@ -15,12 +15,18 @@
 .line__stage {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   padding-block: var(--space-8);
 }
 
 .line__scene {
+  /* Esmaece em cima e embaixo, para a linha não acabar num corte seco. */
+  --fade: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+
   height: min(70vw, 34rem);
   overflow: hidden;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
 .line__svg {
@@ -47,13 +53,6 @@
   list-style: none;
 }
 
-@media (min-width: 48rem) {
-  .line__list {
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    align-items: end;
-  }
-}
-
 .line__figure {
   display: flex;
   flex-wrap: wrap;
@@ -71,7 +70,6 @@
   font-size: var(--text-number);
   font-stretch: var(--width-display);
   font-weight: var(--font-weight-display);
-  font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
   line-height: 0.9;
 }
@@ -79,6 +77,29 @@
 .line__unit {
   font-size: var(--text-h3);
   font-stretch: var(--width-heading);
+}
+
+/* Lado a lado, valores, legendas e projetos começam nas mesmas três linhas da grade. */
+@media (min-width: 48rem) {
+  .line__list {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    row-gap: 0;
+  }
+
+  .line__result {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding-bottom: var(--space-5);
+  }
+
+  .line__value {
+    align-self: end;
+  }
+
+  .line__number {
+    font-size: clamp(4rem, 7vw, 6.75rem);
+  }
 }
 
 /* Resultado sem número, como "Menos retrabalho" */
@@ -131,60 +152,6 @@
   fill: none;
   stroke: var(--border-subtle);
   stroke-width: 1;
-}
-
-.iso polygon {
-  stroke-linejoin: round;
-  stroke-width: 1;
-}
-
-/* Preto piano: faces quase pretas com uma aresta clara, como verniz refletindo a luz. */
-.iso--ink {
-  stroke: #45454d;
-}
-
-.iso--ink .iso__top {
-  fill: #2f2f36;
-}
-
-.iso--ink .iso__left {
-  fill: #0b0b0d;
-}
-
-.iso--ink .iso__right {
-  fill: #19191d;
-}
-
-.iso--steel {
-  stroke: #85858f;
-}
-
-.iso--steel .iso__top {
-  fill: #f3f3f4;
-}
-
-.iso--steel .iso__left {
-  fill: #a9a9b2;
-}
-
-.iso--steel .iso__right {
-  fill: #c9c9cf;
-}
-
-.iso--orange {
-  stroke: #ffa269;
-}
-
-.iso--orange .iso__top {
-  fill: #ff8f4d;
-}
-
-.iso--orange .iso__left {
-  fill: #e2560c;
-}
-
-.iso--orange .iso__right {
-  fill: #ff6b1a;
 }
 
 .line__rail {
@@ -281,21 +248,19 @@
   .line__stage {
     position: sticky;
     top: var(--header-height);
+    gap: 0;
     height: calc(100svh - var(--header-height));
     padding-block: 0;
     overflow: hidden;
   }
 
   .line__scene {
+    /* Em cima esmaece mais, porque o título fica sobre a cena. */
+    --fade: linear-gradient(to bottom, transparent 2.75rem, #000 5.5rem, #000 78%, transparent);
+
     position: absolute;
     inset: 0 0 44%;
     height: auto;
-
-    /* Esmaece embaixo e também em cima, onde o título fica sobre a cena. */
-    --fade: linear-gradient(to bottom, transparent 2.75rem, #000 5.5rem, #000 78%, transparent);
-
-    -webkit-mask-image: var(--fade);
-    mask-image: var(--fade);
   }
 
   .line__content {
@@ -314,7 +279,9 @@
   }
 
   .line__result {
+    display: block;
     grid-area: 1 / 1;
+    padding-bottom: 0;
     opacity: 0;
     transform: translateY(1.5rem);
     pointer-events: none;
@@ -327,6 +294,10 @@
     opacity: 1;
     transform: none;
     pointer-events: auto;
+  }
+
+  .line__number {
+    font-size: var(--text-number);
   }
 
   .line__steps {
@@ -348,13 +319,18 @@
 
   @media (min-width: 60rem) {
     .line__scene {
+      --fade: linear-gradient(to right, transparent, #000 24%);
+
       inset: 0 0 0 30%;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 24%);
-      mask-image: linear-gradient(to right, transparent, #000 24%);
     }
 
     .line__content {
       padding-block: var(--space-6);
+    }
+
+    /* Antes do começo da esteira */
+    .line__title {
+      max-width: 14em;
     }
 
     .line__result {
