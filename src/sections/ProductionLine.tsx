@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Box } from './IsoBox'
 import { BELT, GAP, UNIT, faceLights, isoPoints, onFloor, stationX } from './isometric'
 
 /*
@@ -16,40 +17,7 @@ export interface Station {
   amount: number
 }
 
-type Tone = 'ink' | 'steel' | 'orange'
-
 const vars = (values: Record<`--${string}`, number>) => values as CSSProperties
-
-interface BoxProps {
-  x: number
-  y: number
-  z?: number
-  w: number
-  d: number
-  h: number
-  tone?: Tone
-}
-
-/** Bloco isométrico: só as três faces visíveis. */
-function Box({ x, y, z = 0, w, d, h, tone = 'ink' }: BoxProps) {
-  const [x1, y1, z1] = [x + w, y + d, z + h]
-  return (
-    <g className={`iso iso--${tone}`}>
-      <polygon
-        className="iso__left"
-        points={isoPoints([x, y1, z1], [x1, y1, z1], [x1, y1, z], [x, y1, z])}
-      />
-      <polygon
-        className="iso__right"
-        points={isoPoints([x1, y, z1], [x1, y1, z1], [x1, y1, z], [x1, y, z])}
-      />
-      <polygon
-        className="iso__top"
-        points={isoPoints([x, y, z1], [x1, y, z1], [x1, y1, z1], [x, y1, z1])}
-      />
-    </g>
-  )
-}
 
 /** Peça que desce e encaixa quando a rolagem chega em `at` (fração da montagem da estação). */
 function Part({ at, children }: { at: number; children: ReactNode }) {

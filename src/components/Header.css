@@ -60,15 +60,17 @@
   background: var(--surface);
   color: var(--text-muted);
   font-size: var(--text-meta);
-  cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease);
 }
 
-.site-header__search:hover {
-  border-color: var(--text);
-  color: var(--text);
+/* Só com ponteiro: no toque o realce ficaria preso depois de fechar a busca. */
+@media (hover: hover) {
+  .site-header__search:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
 }
 
 .site-header__kbd {
@@ -131,7 +133,6 @@
   border: 0;
   border-radius: var(--radius);
   background: var(--ink);
-  cursor: pointer;
 }
 
 .site-header__toggle-icon,

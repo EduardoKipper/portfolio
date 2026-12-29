@@ -1,0 +1,568 @@
+/*
+ * Segredo da noite (nightEscape.tsx): o que acontece depois de uma flechada. Tudo toca uma vez e
+ * acaba em até 4 segundos. Com movimento reduzido ficam só os resultados: o arqueiro em outro lugar,
+ * a flecha cravada e, no fim, a janela apagada.
+ */
+
+/* Alvo invisível em cima do arqueiro. Ele só existe enquanto a luz o mostra. */
+.night__sight {
+  position: relative;
+  grid-area: 1 / 1;
+  container-type: size;
+  pointer-events: none;
+}
+
+.night__target {
+  --night-target-width: max(var(--target-min), 156 * var(--night-hide-scale) * var(--night-unit));
+  --night-target-height: max(var(--target-min), 186 * var(--night-hide-scale) * var(--night-unit));
+
+  position: absolute;
+  top: calc(var(--night-y) - var(--night-target-height) / 2);
+  left: calc(var(--night-x) - var(--night-target-width) / 2);
+  width: var(--night-target-width);
+  height: var(--night-target-height);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Branco, porque em volta dele tudo já é laranja. */
+.night__target:focus-visible {
+  outline-color: var(--paper);
+}
+
+/* A cabeça da flecha está dentro da terra. */
+.night__arrow {
+  clip-path: polygon(22px 0, 40px 0, 40px 40px, 0 40px, 0 22px);
+}
+
+/* Camada dos efeitos, presa à paisagem: acompanha a câmera. */
+.night__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.night__vanish {
+  --unit: calc(var(--scale) * var(--night-unit));
+
+  position: absolute;
+  top: calc(100cqh - (700 - var(--y)) * var(--night-unit));
+  left: calc(50cqw + (var(--x) - 800) * var(--night-unit));
+}
+
+.night__ghost,
+.night__streak,
+.night__ember {
+  position: absolute;
+  opacity: 0;
+}
+
+/* A origem do desenho (o pé dele) cai na origem da camada; ele se fecha em volta do peito. */
+.night__ghost {
+  top: calc(-230 * var(--unit));
+  left: calc(-130 * var(--unit));
+  width: calc(260 * var(--unit));
+  max-width: none;
+  height: calc(240 * var(--unit));
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 96%);
+  mask-image: linear-gradient(#000 72%, transparent 96%); /* Os pés somem dentro do capim */
+  transform-origin: 54% 60%;
+}
+
+.night__streak {
+  top: calc(-214 * var(--unit));
+  left: calc(1 * var(--unit));
+  width: calc(22 * var(--unit));
+  height: calc(222 * var(--unit));
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 8%,
+    var(--orange-light) 26%,
+    color-mix(in srgb, var(--orange) 45%, transparent) 48%,
+    transparent
+  );
+}
+
+.night__ember {
+  --side: calc(var(--size) * 4px);
+
+  top: calc(var(--side) / -2);
+  left: calc(var(--side) / -2);
+  width: var(--side);
+  height: var(--side);
+  background: var(--orange);
+}
+
+.night__ember:nth-child(3n) {
+  background: var(--orange-light);
+}
+
+.night__arrival {
+  opacity: 0;
+}
+
+/* Fugitivo: silhueta preta contra a névoa, que clareia atrás dele. */
+.night__runner {
+  display: none;
+  fill: var(--ink);
+}
+
+.night__limb {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+
+.night__edge {
+  fill: none;
+  stroke: var(--orange-light);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.night__runner-eye {
+  fill: var(--orange-light);
+}
+
+.night__drawing--lit .night__backlight {
+  display: none;
+}
+
+.night[data-hits='3'] .night__window {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .night {
+    --night-arrival-wait: 340ms;
+  }
+
+  /*
+   * Nas telas estreitas a câmera se demora na flecha cravada antes de ir atrás dele, e o clarão
+   * espera por ela. Na fuga não sobra flecha para ver, e ela sai assim que ele some.
+   */
+  .night[data-hits] {
+    --night-linger: 440ms;
+    --night-arrival-wait: 700ms;
+  }
+
+  .night[data-hits='3'] {
+    --night-linger: 240ms;
+  }
+
+  .night[data-hits] .night__camera {
+    transition: transform 700ms cubic-bezier(0.6, 0, 0.2, 1) var(--night-linger);
+  }
+
+  .night__ghost {
+    animation: night-ghost 250ms cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  .night__streak {
+    animation: night-streak 440ms linear 100ms;
+  }
+
+  .night__ember {
+    animation: night-ember 1200ms linear calc(170ms + var(--wait) * 1ms);
+  }
+
+  .night__arrow {
+    animation: night-twang 520ms linear;
+  }
+
+  .night__arrival {
+    animation: night-arrival 620ms ease-out var(--night-arrival-wait);
+  }
+
+  .night__spark {
+    animation: night-arrival 360ms ease-out var(--night-arrival-wait) both;
+  }
+
+  .night__caption[data-speech] > span {
+    animation: night-speech 420ms var(--ease-out) 120ms backwards;
+  }
+
+  /* A fuga: 0,8 s ele aparece, 1,15 s sai mancando em seis passadas, 3,55 s entra na torre. */
+  .night__runner {
+    display: inline;
+    animation: night-flee 2.6s linear 1.15s both;
+  }
+
+  .night__backlight {
+    animation: night-mist 2.95s linear 800ms both;
+  }
+
+  .night__limp {
+    animation:
+      night-appear 200ms ease-out 800ms backwards,
+      night-limp 400ms linear 1.15s 6;
+  }
+
+  .night__thigh--good {
+    animation: night-thigh-good 400ms linear 1.15s 6;
+  }
+
+  .night__shin--good {
+    animation: night-shin-good 400ms linear 1.15s 6;
+  }
+
+  .night__thigh--hurt {
+    animation: night-thigh-hurt 400ms linear 1.15s 6;
+  }
+
+  .night__shin--hurt {
+    animation: night-shin-hurt 400ms linear 1.15s 6;
+  }
+
+  .night__cloak {
+    animation: night-cloak 400ms ease-in-out 1.15s 6;
+  }
+
+  .night__swing {
+    animation: night-swing 400ms ease-in-out 1.15s 6;
+  }
+
+  .night__hand {
+    animation: night-hand 400ms linear 1.15s 6;
+  }
+
+  .night[data-hits='3'] .night__window {
+    transition: none;
+    animation: night-snuff 420ms linear 3.5s backwards;
+  }
+}
+
+/* Aqui a câmera não anda e o clarão não espera, a não ser na fuga, em que vem antes da silhueta. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 80rem) {
+  .night:not([data-hits='3']) {
+    --night-arrival-wait: 340ms;
+  }
+}
+
+/* A silhueta se fecha num risco vertical, que a faísca continua. */
+@keyframes night-ghost {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(0.02, 1.1);
+  }
+}
+
+@keyframes night-streak {
+  0% {
+    opacity: 0;
+    transform: scale(2.2, 0.7);
+  }
+
+  34% {
+    opacity: 1;
+    transform: scale(1, 1.04);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.7, 1.08);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.4, 0.04);
+  }
+}
+
+@keyframes night-ember {
+  0% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * var(--unit)), calc(var(--y) * var(--unit))) rotate(45deg);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.5, 1);
+  }
+
+  60% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--to-x) * var(--unit)), calc(var(--to-y) * var(--unit)))
+      rotate(45deg) scale(0.4);
+  }
+}
+
+/* Cauda da flecha vibrando, com a ponta presa no chão. */
+@keyframes night-twang {
+  0% {
+    transform: rotate(16deg);
+  }
+
+  14% {
+    transform: rotate(-12deg);
+  }
+
+  28% {
+    transform: rotate(8deg);
+  }
+
+  44% {
+    transform: rotate(-5deg);
+  }
+
+  62% {
+    transform: rotate(3deg);
+  }
+
+  80% {
+    transform: rotate(-1deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes night-arrival {
+  0% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.75;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes night-speech {
+  0% {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@keyframes night-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0.05, 1.3);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A névoa clareia com ele e volta a escurecer perto da torre, onde já há a luz da janela. */
+@keyframes night-mist {
+  0% {
+    opacity: 0;
+  }
+
+  12%,
+  52% {
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/*
+ * Caminho pelo alto do morro até a porta, com os pés na linha do chão. Ele encolhe porque a torre
+ * fica mais longe; na soleira, o escuro da porta o engole.
+ */
+@keyframes night-flee {
+  0% {
+    transform: translate(1046px, 510.5px) scale(0.44);
+  }
+
+  28% {
+    transform: translate(1113px, 505.5px) scale(0.42);
+  }
+
+  60% {
+    transform: translate(1192px, 503.5px) scale(0.385);
+  }
+
+  92% {
+    opacity: 1;
+    transform: translate(1272px, 504.5px) scale(0.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(1277px, 503px) scale(0.32);
+  }
+}
+
+/*
+ * Uma passada: o corpo sobe por cima da perna boa e avança (passo firme); depois desaba na perna
+ * ferida e quase não sai do lugar (passo curto).
+ */
+@keyframes night-limp {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  22% {
+    transform: translate(8px, -9px) rotate(-6deg);
+  }
+
+  45% {
+    transform: translate(14px, -3px) rotate(1deg);
+  }
+
+  58% {
+    transform: translate(10px, 9px) rotate(14deg);
+  }
+
+  78% {
+    transform: translate(3px, 6px) rotate(9deg);
+  }
+}
+
+@keyframes night-thigh-good {
+  0%,
+  100% {
+    transform: rotate(-34deg);
+  }
+
+  45% {
+    transform: rotate(30deg);
+  }
+
+  58% {
+    transform: rotate(10deg);
+  }
+
+  78% {
+    transform: rotate(-44deg);
+  }
+}
+
+@keyframes night-shin-good {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+
+  22% {
+    transform: rotate(2deg);
+  }
+
+  45% {
+    transform: rotate(22deg);
+  }
+
+  60% {
+    transform: rotate(84deg);
+  }
+
+  80% {
+    transform: rotate(52deg);
+  }
+}
+
+@keyframes night-thigh-hurt {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+
+  30% {
+    transform: rotate(-12deg);
+  }
+
+  56% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes night-shin-hurt {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+
+  28% {
+    transform: rotate(22deg);
+  }
+
+  54% {
+    transform: rotate(4deg);
+  }
+
+  66% {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes night-cloak {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: rotate(-7deg);
+  }
+
+  64% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes night-swing {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+
+  56% {
+    transform: rotate(-30deg);
+  }
+}
+
+@keyframes night-hand {
+  0%,
+  100% {
+    transform: rotate(9deg);
+  }
+
+  56% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* A chama da janela treme antes de apagar. */
+@keyframes night-snuff {
+  0% {
+    opacity: 1;
+  }
+
+  26% {
+    opacity: 0.3;
+  }
+
+  48% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

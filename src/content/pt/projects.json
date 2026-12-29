@@ -6,8 +6,8 @@
       "category": "Full Stack e Desktop",
       "featured": true,
       "summary": "Sistema que mostra quais reservas pagas com cartão virtual ainda não foram cobradas e guarda a prova de cada cobrança.",
-      "context": "O cartão virtual tem prazo para ser cobrado, e o que passa do prazo pode virar prejuízo. O Hunit não tem API, e a conferência era feita à mão, reserva por reserva, entre e-mails e planilhas.",
-      "role": "Desenvolvimento do sistema de ponta a ponta: servidor, API, banco de dados e aplicativo desktop, com especificação escrita antes do código e telas desenhadas pela UX no Figma.",
+      "context": "O cartão virtual tem prazo para ser cobrado, e o que passa do prazo pode virar prejuízo. O Hunit não tem API, e a conferência era feita à mão, reserva por reserva, entre e-mails e planilhas. Para controlar tudo, seria preciso olhar mais de 3 mil reservas por dia, com duas pessoas na tarefa.",
+      "role": "Fiz este sistema por iniciativa própria. Vi o problema, escrevi a especificação e só depois o código, de ponta a ponta: servidor, API, banco de dados e aplicativo desktop. As telas foram desenhadas pela UX no Figma, o que explica por que são bonitas.",
       "solution": "O servidor lê no Hunit as reservas de cada hotel e classifica a situação de cobrança de cada uma. No aplicativo desktop, o Financeiro envia as pendências ao Comercial por uma planilha integrada e confirma o que foi cobrado, com responsável, data e comprovante. O acesso ao Hunit é só de leitura: o sistema nunca cobra nem altera nada por lá.",
       "technologies": [
         "TypeScript",
@@ -19,11 +19,15 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "R$ 400 mil já recuperados em cobranças de cartão virtual.",
+      "result": "R$ 400 mil já recuperados em cobranças de cartão virtual. O sistema percorre cerca de 10 mil reservas e gera os relatórios em cerca de 10 minutos.",
       "results": [
         {
           "value": "R$ 400 mil",
           "label": "Recuperados em cobranças"
+        },
+        {
+          "value": "Cerca de 10 mil",
+          "label": "Reservas percorridas em cerca de 10 minutos"
         }
       ],
       "process": [
@@ -53,27 +57,81 @@
       "title": "Sistema interno de arquivos e comunicação",
       "category": "Full Stack e Mobile",
       "featured": true,
-      "summary": "Plataforma interna com autenticação própria, gestão de arquivos e comunicação, com versão web e aplicativo móvel.",
-      "role": "Liderança técnica de uma equipe de 6 pessoas no desenvolvimento da plataforma e desenvolvimento das telas, componentes reutilizáveis e fluxos de navegação do aplicativo móvel.",
+      "summary": "Plataforma corporativa que reúne acessos, cadastros, arquivos e comunicação em um só lugar, com aplicativo móvel.",
+      "context": "Em empresas com muitas equipes, informações, documentos e conversas costumam se espalhar por vários canais. O projeto nasceu para reunir tudo em um ambiente próprio, com controle de acesso e histórico.",
+      "role": "Liderança técnica da equipe: arquitetura, planejamento das funcionalidades, definição dos contratos de API e do processo de desenvolvimento. Também desenvolvi telas, componentes reutilizáveis e fluxos de navegação do aplicativo.",
       "teamSize": 6,
-      "solution": "Plataforma interna que reúne autenticação própria, gestão de arquivos e comunicação em um só sistema, com versão web e aplicativo móvel integrado às APIs REST.",
+      "solution": "Um aplicativo móvel conectado a serviços independentes, cada um responsável pelos próprios dados. O acesso depende da permissão de cada pessoa, e a comunicação acontece em tempo real.",
+      "method": {
+        "title": "Spec-Driven Development",
+        "intro": "Nenhuma funcionalidade nova começa pelo código. Primeiro vem uma especificação, que serve de referência para a equipe e para os agentes de IA usados na implementação.",
+        "steps": [
+          {
+            "title": "Especificação",
+            "description": "Produto e design descrevem o problema, o comportamento esperado e os critérios de aceite."
+          },
+          {
+            "title": "Planejamento",
+            "description": "A liderança técnica define a solução, os contratos e as tarefas, e resolve as inconsistências antes de o código começar."
+          },
+          {
+            "title": "Implementação",
+            "description": "Uma pessoa responde pela entrega e escreve código e testes com apoio de IA, seguindo o plano."
+          },
+          {
+            "title": "Validação",
+            "description": "O código é revisado, e a entrega é conferida contra os critérios de aceite."
+          }
+        ],
+        "note": "Se algo muda no caminho, a especificação muda junto. Assim, a IA acelera a escrita sem decidir o que o sistema deve fazer."
+      },
       "technologies": [
         "Python",
-        "React",
-        "TypeScript",
-        "Node.js",
+        "FastAPI",
         "React Native",
         "Expo",
+        "TypeScript",
         "PostgreSQL",
         "Redis",
-        "JWT",
-        "Docker"
+        "WebSocket",
+        "Docker",
+        "GitHub Actions"
       ],
-      "result": "Plataforma com autenticação, gestão de arquivos e comunicação, disponível na web e no celular.",
+      "result": "Primeira versão implementada, com os módulos planejados integrados, em fase de testes e ajustes antes da implantação.",
       "results": [
         {
           "value": "6 pessoas",
           "label": "Equipe sob liderança técnica"
+        }
+      ],
+      "process": [
+        {
+          "title": "Descoberta e documentação",
+          "description": "O problema, os requisitos e a arquitetura inicial foram documentados para dar à equipe uma base comum."
+        },
+        {
+          "title": "Autenticação e acessos",
+          "description": "A primeira entrega de código foi a base de segurança: login, sessões e recuperação de senha.",
+          "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "JWT"]
+        },
+        {
+          "title": "Cadastros e aplicativo móvel",
+          "description": "O produto ganhou o aplicativo e os cadastros que sustentam os demais módulos, com componentes reutilizáveis.",
+          "technologies": ["React Native", "Expo", "TypeScript"]
+        },
+        {
+          "title": "Especificação antes do código",
+          "description": "Com o projeto maior, código e documentação foram reunidos em um só repositório, e o Spec-Driven Development virou o processo da equipe.",
+          "technologies": ["Spec Kit", "Monorepo", "GitHub Actions"]
+        },
+        {
+          "title": "Arquivos e colaboração",
+          "description": "Os módulos seguintes já nasceram de especificações, incluindo envio de arquivos e comunicação em tempo real.",
+          "technologies": ["WebSocket", "Docker"]
+        },
+        {
+          "title": "Integração e qualidade",
+          "description": "As telas são conferidas com o design, e os fluxos passam por testes e ajustes antes da implantação."
         }
       ]
     },

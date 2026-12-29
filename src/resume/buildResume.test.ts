@@ -84,7 +84,7 @@ describe.each(locales)('currículo em PDF (%s)', (locale) => {
   it('traz inteiros os textos do site, sem caracteres trocados', () => {
     const { about, contact, highlights, experience, skills, education } = home
     const expected = [
-      about.bio,
+      site.resume.summary,
       contact.targetRoles ?? '',
       contact.workModes,
       ...highlights.items.map((item) => `${item.value} – ${item.label} (${item.context})`),

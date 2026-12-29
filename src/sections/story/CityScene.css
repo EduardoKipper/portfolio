@@ -1,0 +1,738 @@
+/*
+ * Cidade isométrica engarrafada, direto na página branca, com o mesmo traço da linha de produção.
+ * Os blocos usam as faces de IsoBox.css; o resto do desenho tem a paleta abaixo.
+ */
+
+/* Distância de um carro da curva até o começo da fila, em unidades do desenho (cityDrawing.tsx). */
+@property --city-s {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.city {
+  /* Ruas: asfalto, canteiro central e faixas pintadas */
+  --city-asphalt: #26262b;
+  --city-median: #dedee2;
+  --city-line: #ffffff;
+
+  /* Carros: vidros, faróis (e placa) e luz de freio, acesa e apagada */
+  --city-glass-left: #0b0b0d;
+  --city-glass-right: #1f1f24;
+  --city-glass-line: #45454d;
+  --city-lamp: #ffe9dc;
+  --city-brake: #a62b00;
+  --city-brake-off: #cf4d08;
+
+  /* Casas: paredes claras, telhado escuro e a beirada dele */
+  --city-wall-left: #c9c9cf;
+  --city-wall-right: #ececef;
+  --city-wall-line: #85858f;
+  --city-roof-left: #17171a;
+  --city-roof-right: #2f2f36;
+  --city-roof-line: #45454d;
+
+  /* Prédios: laje do topo e janelas apagadas, nos dois acabamentos */
+  --city-deck-ink: #26262b;
+  --city-deck-ink-line: #45454d;
+  --city-deck-steel: #e1e1e5;
+  --city-deck-steel-line: #b9b9c1;
+  --city-pane-ink: #26262b;
+  --city-pane-steel: #5b5b64;
+
+  /* Árvores, da faceta mais clara à mais escura, e o tronco */
+  --city-leaf-1: #dcdce1;
+  --city-leaf-2: #c6c6cd;
+  --city-leaf-3: #ababb4;
+  --city-leaf-4: #93939d;
+  --city-trunk: #6d6d77;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.city__text {
+  padding-block: var(--section-padding) var(--space-4);
+}
+
+.city__caption {
+  padding-block: var(--space-2) var(--section-padding);
+}
+
+/* A outra legenda fica por baixo, invisível: a troca não empurra o que vem depois. */
+.city__message {
+  display: grid;
+  font-size: var(--text-meta);
+}
+
+.city__message > *,
+.city__message::after {
+  grid-area: 1 / 1;
+}
+
+.city__message::after {
+  max-width: var(--measure);
+  content: attr(data-other);
+  text-wrap: pretty;
+  visibility: hidden;
+}
+
+/* A cidade encosta na borda direita da janela; o que não couber sai pela esquerda. */
+.city__scene {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.city__map {
+  position: relative;
+  flex: none;
+  width: clamp(37.5rem, 100%, 50rem);
+}
+
+.city__svg {
+  /* Ruas e quadras se desfazem em cima e embaixo, em vez de terminar num corte. */
+  --fade: linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent);
+
+  width: 100%;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+
+@media (min-width: 50rem) {
+  .city__svg {
+    --fade:
+      linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent),
+      linear-gradient(to right, transparent 6%, #000 22%);
+
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Texto em 5/12 da largura; a cidade ocupa o resto e se desfaz antes de chegar nele. */
+@media (min-width: 60rem) {
+  .city {
+    --city-width: max(36rem, min(60vw, 54vw + 5rem, 108svh, 78rem));
+
+    display: grid;
+    align-content: center;
+    min-height: calc(var(--city-width) * 0.961);
+  }
+
+  .city__column,
+  .city__message {
+    width: 41.6667%;
+  }
+
+  .city__caption {
+    padding-top: 0;
+  }
+
+  .city__scene {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: var(--city-width);
+  }
+
+  .city__map {
+    width: 100%;
+  }
+}
+
+/* ---- Chão ---- */
+
+.city__grid {
+  fill: none;
+  stroke: var(--border-subtle);
+}
+
+.city__asphalt {
+  fill: var(--city-asphalt);
+}
+
+.city__median {
+  fill: var(--city-median);
+}
+
+/* A segunda saída do bairro só existe depois da flechada: um traço de luz e, sobre ele, o asfalto. */
+.city__opening {
+  transform: scaleX(0);
+}
+
+.city__opening--plan {
+  fill: var(--orange);
+}
+
+.city__scene[data-exit='open'] .city__opening {
+  transform: none;
+}
+
+.city__edge,
+.city__dashes,
+.city__stop {
+  fill: none;
+  stroke: var(--city-line);
+}
+
+.city__edge {
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.city__dashes {
+  stroke-width: 2;
+  stroke-dasharray: 24 24;
+}
+
+.city__stop {
+  stroke-width: 5;
+}
+
+.city__field {
+  fill: var(--surface-raised);
+}
+
+.city__chalk {
+  fill: none;
+  stroke: var(--city-line);
+  stroke-width: 1.5;
+}
+
+.city__goal {
+  fill: none;
+  stroke: var(--city-wall-line);
+  stroke-width: 1.5;
+}
+
+.city__players {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.city__players path {
+  fill: none;
+}
+
+.city__players .city__shirt {
+  stroke-width: 3.6;
+}
+
+.city__players circle {
+  stroke: none;
+}
+
+.city__ball {
+  fill: var(--orange);
+  stroke: none;
+}
+
+/* ---- Construções e árvores ---- */
+
+.city__terrace--ink {
+  fill: var(--city-deck-ink);
+  stroke: var(--city-deck-ink-line);
+}
+
+.city__terrace--steel {
+  fill: var(--city-deck-steel);
+  stroke: var(--city-deck-steel-line);
+}
+
+.city__pane--ink {
+  fill: var(--city-pane-ink);
+}
+
+.city__pane--steel {
+  fill: var(--city-pane-steel);
+}
+
+.city__pane--lit {
+  fill: var(--orange);
+}
+
+.city__wall {
+  stroke: var(--city-wall-line);
+}
+
+.city__wall .iso__left {
+  fill: var(--city-wall-left);
+}
+
+.city__wall .iso__right {
+  fill: var(--city-wall-right);
+}
+
+.city__roof {
+  stroke: var(--city-roof-line);
+}
+
+.city__roof .iso__left {
+  fill: var(--city-roof-left);
+}
+
+.city__roof .iso__right {
+  fill: var(--city-roof-right);
+}
+
+.city__fascia {
+  fill: var(--city-roof-line);
+}
+
+.city__trunk {
+  stroke: var(--city-trunk);
+  stroke-width: 3;
+}
+
+/* O contorno na cor da própria faceta fecha as emendas entre elas. */
+.city__crown polygon {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+}
+
+.city__leaf--high {
+  color: var(--city-leaf-1);
+}
+
+.city__leaf--mid {
+  color: var(--city-leaf-2);
+}
+
+.city__leaf--low {
+  color: var(--city-leaf-3);
+}
+
+.city__leaf--deep {
+  color: var(--city-leaf-4);
+}
+
+/* ---- Carros ---- */
+
+.city__glass {
+  stroke: var(--city-glass-line);
+}
+
+.city__glass .iso__left {
+  fill: var(--city-glass-left);
+}
+
+.city__glass .iso__right,
+.city__glass .iso__top {
+  fill: var(--city-glass-right);
+}
+
+.city__tire {
+  fill: var(--ink);
+}
+
+.city__lamp {
+  fill: var(--city-lamp);
+}
+
+.city__brake {
+  fill: var(--city-brake);
+}
+
+.city__brake--off {
+  fill: var(--city-brake-off);
+}
+
+.city__beam {
+  fill: url('#city-beam');
+}
+
+.city__pose--passing {
+  display: none;
+}
+
+/* Em camada própria, o carro desliza sem que as casas e os prédios sejam pintados de novo. */
+.city__car--moving {
+  will-change: transform;
+}
+
+/* ---- Marcador ---- */
+
+.city__glow {
+  fill: url('#city-glow');
+}
+
+.city__circle,
+.city__pulse {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 5;
+}
+
+.city__pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.city__pin path {
+  fill: var(--orange);
+  stroke: var(--paper);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.city__pin .city__pin-stem {
+  fill: var(--ink);
+  stroke-width: 3;
+}
+
+.city__pin .city__pin-mark {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.city__pin .city__pin-check {
+  fill: none;
+  stroke: var(--orange);
+  stroke-linecap: square;
+  stroke-width: 7;
+  opacity: 0;
+}
+
+/* ---- Flechada: o círculo se acalma e o alfinete mostra o verso ---- */
+
+.city__scene[data-traffic='free'] :is(.city__glow, .city__pin-mark) {
+  opacity: 0;
+}
+
+.city__scene[data-traffic='free'] .city__circle {
+  stroke: var(--city-line);
+  stroke-width: 2.5;
+  opacity: 0.6;
+}
+
+.city__scene[data-traffic='free'] .city__pin-head {
+  transform: scaleX(-1);
+}
+
+.city__scene[data-traffic='free'] .city__pin-head path:first-child {
+  fill: var(--ink);
+}
+
+.city__scene[data-traffic='free'] .city__pin-check {
+  opacity: 1;
+}
+
+/* Alvo invisível em volta do círculo e do alfinete, com alguma folga. */
+.city__target {
+  position: absolute;
+  top: calc(var(--foot-y) - 18.2%);
+  left: calc(var(--foot-x) - 5.6%);
+  width: 11.2%;
+  height: 22.6%;
+  padding: 0;
+  border: 0;
+  border-radius: 99rem;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * A ponta fica em (2, 2) da arte e entra um pouco no chão: o recorte esconde o que ficou enterrado.
+ * Onde a cidade é menor, a flecha cresce, para continuar visível.
+ */
+.city__arrow {
+  --lean: 190deg;
+  --size: 1.45;
+
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+  rotate: var(--lean);
+  scale: var(--size);
+  transform: translate(-5px, -5px);
+}
+
+@media (min-width: 60rem) {
+  .city__arrow {
+    --size: 1.12;
+  }
+}
+
+/* ---- Entrada: a cidade sobe do chão, a fila se forma e o alfinete aponta o começo dela ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .city__scene[data-entrance='waiting']
+    :is(
+      .city__players,
+      .city__rise,
+      .city__tree,
+      .city__car,
+      .city__ring,
+      .city__pin,
+      .city__target
+    ) {
+    visibility: hidden;
+  }
+
+  .city__scene[data-entrance='playing'] .city__rise {
+    animation: city-rise 600ms var(--ease-out) calc(var(--wave) * 800ms) backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__tree {
+    animation: city-grow 500ms var(--ease-out) calc(var(--wave) * 800ms + 100ms) backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__pane--lit {
+    animation: city-light 300ms linear calc(var(--wave) * 1200ms + 700ms) backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__players {
+    animation: city-light 300ms linear 900ms backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__pose {
+    animation: city-approach 1800ms cubic-bezier(0.25, 0.55, 0.35, 1)
+      calc(500ms + var(--order) * 110ms) backwards;
+  }
+
+  /* O outro sentido segue livre até a cena congelar. */
+  .city__scene[data-entrance='playing'] .city__car--free .city__pose {
+    --run: 26;
+
+    animation-duration: 4300ms;
+    animation-timing-function: cubic-bezier(0.35, 0.35, 0.55, 1);
+    animation-delay: 0ms;
+  }
+
+  /*
+   * Quem muda de direção tem um desenho por trecho: cada um anda em linha reta no trecho dele e só
+   * aparece enquanto o carro está ali.
+   */
+  .city__scene[data-entrance='playing'] .city__car--turning .city__pose {
+    --city-s: var(--stop);
+
+    display: inline;
+    transform: translate(
+      calc((var(--city-s) - var(--at)) * var(--dx) * 1px),
+      calc((var(--city-s) - var(--at)) * var(--dy) * 1px)
+    );
+    opacity: calc(
+      clamp(0, calc((var(--city-s) - var(--from)) * 1000 + 1), 1) *
+        clamp(0, calc((var(--to) - var(--city-s)) * 1000), 1)
+    );
+    animation-name: city-turn;
+  }
+
+  .city__scene[data-entrance='playing'] .city__pin {
+    animation: city-land 600ms linear 4s backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__ring {
+    animation: city-light 200ms linear 4.25s backwards;
+  }
+
+  .city__scene[data-entrance='playing'] .city__pulse {
+    animation: city-pulse 650ms var(--ease-out) 4.3s;
+  }
+
+  /* Só dá para acertar o alfinete depois que ele para no lugar. */
+  .city__scene[data-entrance='playing'] .city__target {
+    animation: city-arm 1ms linear 4.6s backwards;
+  }
+}
+
+/* ---- Movimento da flechada: impacto, alfinete, círculo e a rua que se abre ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .city__arrow {
+    animation: city-strike 700ms linear backwards;
+  }
+
+  .city__scene[data-traffic] .city__pulse {
+    animation: city-pulse 600ms var(--ease-out) 110ms;
+  }
+
+  .city__scene[data-traffic='free'] .city__pin {
+    animation: city-shake 640ms linear 110ms;
+  }
+
+  .city__scene[data-traffic='jammed'] .city__pin {
+    animation: city-shake-again 640ms linear 110ms;
+  }
+
+  .city__pin-head {
+    transition: transform 420ms cubic-bezier(0.45, 0, 0.3, 1) 140ms;
+  }
+
+  /* As duas faces trocam quando o alfinete está de perfil. */
+  .city__pin-head path {
+    transition:
+      opacity 1ms linear 310ms,
+      fill 1ms linear 310ms;
+  }
+
+  .city__glow,
+  .city__circle {
+    transition:
+      opacity 700ms linear 200ms,
+      stroke 700ms linear 200ms,
+      stroke-width 700ms linear 200ms;
+  }
+
+  .city__opening.city__asphalt {
+    transition: transform 420ms var(--ease);
+  }
+
+  .city__scene[data-exit='open'] .city__opening--plan {
+    transition: transform 420ms cubic-bezier(0.3, 0, 0.4, 1) 260ms;
+  }
+
+  .city__scene[data-exit='open'] .city__opening.city__asphalt {
+    transition: transform 620ms cubic-bezier(0.4, 0, 0.3, 1) 420ms;
+  }
+
+  .city__news {
+    animation: city-light 300ms linear;
+  }
+}
+
+@keyframes city-rise {
+  from {
+    transform: translateY(calc(var(--sunk) * 1px));
+  }
+}
+
+@keyframes city-grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Os dois jeitos de chegar percorrem a mesma distância, no mesmo ritmo: ninguém bate em ninguém. */
+@keyframes city-approach {
+  from {
+    transform: translate(
+      calc(var(--run, 15) * var(--dx) * 1px),
+      calc(var(--run, 15) * var(--dy) * 1px)
+    );
+  }
+}
+
+@keyframes city-turn {
+  from {
+    --city-s: calc(var(--stop) + 15);
+  }
+}
+
+@keyframes city-land {
+  from {
+    opacity: 0;
+    transform: translateY(-160px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+
+  50% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+
+  72% {
+    transform: translateY(-14px);
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes city-light {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes city-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@keyframes city-arm {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* A flecha chega na direção dela, crava e a cauda vibra. */
+@keyframes city-strike {
+  from {
+    opacity: 0;
+    transform: translate(120px, 120px);
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  16% {
+    rotate: var(--lean);
+    transform: translate(-5px, -5px);
+  }
+
+  26% {
+    rotate: calc(var(--lean) + 11deg);
+  }
+
+  38% {
+    rotate: calc(var(--lean) - 8deg);
+  }
+
+  50% {
+    rotate: calc(var(--lean) + 5deg);
+  }
+
+  63% {
+    rotate: calc(var(--lean) - 3deg);
+  }
+
+  78% {
+    rotate: calc(var(--lean) + 1.5deg);
+  }
+}
+
+/* Duas iguais, com nomes diferentes, para cada flechada recomeçar o tremor. */
+@keyframes city-shake {
+  12% {
+    transform: rotate(5deg);
+  }
+
+  32% {
+    transform: rotate(-3.6deg);
+  }
+
+  52% {
+    transform: rotate(2.2deg);
+  }
+
+  74% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes city-shake-again {
+  12% {
+    transform: rotate(5deg);
+  }
+
+  32% {
+    transform: rotate(-3.6deg);
+  }
+
+  52% {
+    transform: rotate(2.2deg);
+  }
+
+  74% {
+    transform: rotate(-1deg);
+  }
+}

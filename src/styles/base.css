@@ -27,6 +27,7 @@ body {
   font-stretch: var(--width-body);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
+  cursor: var(--cursor-default);
 }
 
 h1,
@@ -96,13 +97,17 @@ a {
   transition: color var(--duration-fast) var(--ease);
 }
 
-a:hover {
-  color: var(--text);
+/* Só com ponteiro: no toque, o hover fica preso depois que o dedo sai. */
+@media (hover: hover) {
+  a:hover {
+    color: var(--text);
+  }
 }
 
 a,
 button {
   touch-action: manipulation;
+  cursor: var(--cursor-action);
 }
 
 :focus-visible {

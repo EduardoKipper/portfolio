@@ -2,12 +2,13 @@
   "hero": {
     "role": "Full Stack Developer",
     "headline": "Development connected to the business.",
-    "summary": "I build web and mobile applications, automations and data solutions that connect business needs to day-to-day operations. My experience combines full stack development, technical leadership and financial analysis.",
+    "summary": "I build apps, automations and systems end to end. One that nobody asked for has already recovered R$ 400,000 in payments.",
     "location": "Florianópolis, Brazil",
     "stackLabel": "Main technologies",
     "stack": ["Python", "React", "React Native", "TypeScript", "Node.js"],
+    "projectsLabel": "Featured projects",
     "primaryAction": {
-      "label": "See projects",
+      "label": "See all projects",
       "anchor": "projetos"
     },
     "terminal": {
@@ -23,7 +24,7 @@
     }
   },
   "highlights": {
-    "title": "Featured results",
+    "title": "Results in numbers, just the way Finance likes them.",
     "items": [
       {
         "value": "R$ 400 thousand",
@@ -52,20 +53,20 @@
     ]
   },
   "projects": {
-    "title": "Solutions that are part of the operation.",
-    "intro": "Applications, automations and analyses built for real business needs.",
+    "title": "Everything here started with a problem.",
+    "intro": "Web systems, apps, automations and dashboards. For each project, I tell you what I did and how it turned out.",
     "moreTitle": "More projects"
   },
   "about": {
-    "title": "Technology with business context.",
+    "title": "One foot in finance, ten fingers on the keyboard.",
     "fullName": "Eduardo Kipper Della Santa Rubio",
-    "bio": "I am a Full Stack developer with hands-on experience in web and mobile applications, process automation and financial data analysis. At Rede Andrade, my role as Financial Analyst and Tech Lead connects operational needs to technology solutions, focusing on quality, observability and operational gains.",
+    "bio": "I'm a full stack developer, and I've been at Rede Andrade since 2024 as a Financial Analyst and Tech Lead. I build web systems, apps and automations, and I'm the technical lead for a team of 6. I live between finance and code: the alignment meeting between the two fits in one chair.",
     "location": "Florianópolis, Brazil",
     "approachTitle": "How I work",
     "workingApproach": [
-      "Understanding business needs",
-      "Reusable components",
-      "Technical organization and delivery follow-up"
+      "I look for where the problem starts. It isn't always where it shows up.",
+      "I write the spec before the code. Deleting a sentence is cheaper.",
+      "I automate whatever keeps repeating, before it becomes a tradition."
     ],
     "languagesTitle": "Languages",
     "languages": ["Advanced English", "Basic Spanish"]
@@ -92,7 +93,7 @@
     ]
   },
   "skills": {
-    "title": "Tools and knowledge.",
+    "title": "Tech inventory, potions not included.",
     "usedIn": "Used in",
     "hint": "Pick an item to see the projects linked to it, if any. The arrow keys work too.",
     "groups": [
@@ -197,37 +198,84 @@
     "showFewerCourses": "Show fewer courses"
   },
   "beyond": {
-    "title": "Away from the code.",
+    "title": "Quartet for piano, bow, traffic and engine.",
+    "intro": "My hobbies, from slowest to fastest. It's a two-minute read, if you can resist the piano.",
+    "teaser": {
+      "text": "I play the piano, turn into a stealth archer in RPGs and fix traffic in cities that don't exist.",
+      "link": "Read the story (it's short)"
+    },
     "items": [
       {
         "topic": "music",
-        "title": "Music",
-        "text": "I am a musician, and I really enjoy the piano."
+        "tempo": "Andante, in no hurry",
+        "title": "My grandmother's keyboard",
+        "text": "My grandmother was a piano teacher. I inherited her keyboard and taught myself to play, as I'd done with electric guitar, bass and ukulele. In college, I played to open three events: one about tech, one for freshmen and one for professors. That time, they got their notes from me. My go-to piece is Nuvole Bianche, by Ludovico Einaudi. I once swore I'd learn Golden Hour. I know the very beginning.",
+        "caption": ""
       },
       {
         "topic": "games",
-        "title": "Games",
-        "text": "My favorite hobby. I play a lot of RPGs and city builders; my favorites are Skyrim, GTA 6, Cities: Skylines and Manor Lords."
+        "tempo": "Moderato, without a sound",
+        "title": "This time he'll be a warrior",
+        "text": "In RPGs, I write the story first, then the character who fits it best, not always the strongest. In Skyrim, by coincidence, that tends to be a stealth archer: the conjured bow is way overpowered. My latest was born an Imperial warrior. I'm keeping an eye on him. I once beat the game in a day, on vacation, and got the platinum trophy in the famously hard Bloodborne. Patience with bugs? That I have.",
+        "caption": "Portrait of my stealth archer. It came out great: you can't see anyone. Hover or tap to look for him."
       },
       {
         "topic": "logic",
-        "title": "Logic",
-        "text": "I like factory games, where the challenge is building a production line until it runs on its own."
+        "tempo": "Allegro, traffic permitting",
+        "title": "The highway is innocent",
+        "text": "In city games like Cities: Skylines, what I really enjoy is the planning. When the highway jams, I look for where the line starts: it could be a neighborhood with no buses, or rush hour. At work, the line would be more than 3,000 hotel bookings a day, for two people to check. Nobody asked me for a system. Laziness did. Today HUNIT Control goes through about 10,000 in about 10 minutes, and the line keeps moving.",
+        "caption": "Miniature city with a line of cars on the highway. The neighborhood with one exit is looking the other way."
       },
       {
         "topic": "racing",
-        "title": "Racing",
-        "text": "I like WEC and Formula 1, mostly for the technology in the cars."
+        "tempo": "Presto, on a clear track",
+        "title": "I like my cars moving",
+        "text": "When I was little, my dad used to take me to see Stock Car races in Brazil. My favorite driver is Ayrton Senna, so I like McLaren. But in Formula 1 I root for Audi, because of Gabriel Bortoleto. And if I were the one racing, I'd be in a Ferrari in WEC, the world championship for long races, because I think those cars are gorgeous. That's three teams already. I'm open to an offer from yours.",
+        "caption": "A racetrack seen from above, with just one car on it. So far, I'm winning."
       }
     ],
     "piano": {
       "label": "Piano",
-      "hint": "Click or tap a piano key to start. Then you can also use your computer keyboard: A to K for the white ones, W, E, T, Y and U for the black ones."
+      "hint": "Your turn. Click or tap a piano key to start. Then use your computer keyboard too: A to K for white keys, W, E, T, Y and U for black ones. Even the beginning counts."
+    },
+    "stealth": {
+      "hidden": "Hidden",
+      "detected": "Detected",
+      "light": "Light the torch",
+      "unlight": "Put out the torch",
+      "shoot": "Shoot an arrow at him",
+      "dodges": ["“Must have been the wind.”", "“That wind has good aim.”"],
+      "fled": "“I used to be an adventurer like you, then I took an arrow in the knee.” He got tired of hiding and limped away.",
+      "gone": "Gone",
+      "callBack": "Call him back"
+    },
+    "traffic": {
+      "shoot": "Shoot an arrow at the start of the line",
+      "solved": "Traffic is moving. The neighborhood got a second exit and swears it was its own idea.",
+      "jamAgain": "Jam it again"
+    },
+    "lap": "One more lap",
+    "crash": {
+      "shoot": "Shoot an arrow at the car",
+      "message": "Flat tire. Strange, it worked in practice. Still in first place.",
+      "recover": "Get back on the track"
+    },
+    "coda": {
+      "tempo": "Coda, no encore",
+      "text": "It looks like I kept changing the subject. Reading it back, I never did: from the piano to HUNIT Control, it's about learning on my own, finding where the problem starts and fixing it before anyone asks. Imagine when someone does.",
+      "projectLink": {
+        "label": "See how HUNIT Control came to be",
+        "projectSlug": "hunit-control"
+      },
+      "contactLink": {
+        "label": "Go ahead and ask: contact me",
+        "anchor": "contato"
+      }
     }
   },
   "contact": {
-    "title": "Let's talk?",
-    "text": "Get in touch to talk about development, automation and opportunities in technology.",
+    "title": "You can start with a hi.",
+    "text": "I'm looking for a mid-level or senior full stack role, remote or in Florianópolis. If your team repeats a task every day, let's talk about it.",
     "emailLabel": "Send an email",
     "email": "eduardo.k.rubio@gmail.com",
     "whatsapp": {

@@ -7,7 +7,7 @@ O botão de baixar currículo entrega um PDF gerado com os textos do próprio si
 - `src/resume/buildResume.ts` monta o PDF com pdfkit a partir de `src/content/{pt,en}`. Só roda no Node: nunca importe em componente.
 - No build, `scripts/prerender.mjs` grava `dist/<resume.fileName>` de cada idioma. O link do portfólio usa `SITE_URL` (padrão `https://edukipper.dev`).
 - Em desenvolvimento, o plugin `resume-pdf` de `vite.config.ts` gera o arquivo a cada acesso: `/curriculo-eduardo-kipper.pdf` e `/resume-eduardo-kipper.pdf`.
-- Os títulos das seções e o nome do arquivo ficam em `site.json`, na chave `resume`.
+- Os títulos das seções, o nome do arquivo e o resumo profissional ficam em `site.json`, na chave `resume`. O resumo é próprio do PDF, em tom formal; a apresentação da página Sobre tem outra voz e não entra nele.
 - O espaçamento se ajusta sozinho para caber em duas páginas. Se o conteúdo crescer demais, o teste avisa.
 - O resultado de um projeto é omitido quando só repete as palavras da solução.
 

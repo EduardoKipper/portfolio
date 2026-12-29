@@ -1,4 +1,4 @@
-/* Geometria da linha de produção: coordenadas do mundo (x, y no chão; z para cima) → tela. */
+/* Geometria isométrica: coordenadas do mundo (x, y no chão; z para cima) → tela. */
 
 export type Point3 = readonly [x: number, y: number, z: number]
 

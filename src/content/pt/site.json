@@ -42,17 +42,20 @@
     "title": "Ir para",
     "searchLabel": "Buscar seção, projeto ou link",
     "placeholder": "Para onde você quer ir?",
-    "noResults": "Nada encontrado. Tente “projetos”, “contato” ou um caminho como /en.",
+    "noResults": "Nada com esse nome por aqui. Tente “projetos”, “contato” ou um caminho como /en.",
     "instructions": "↑ ↓ para escolher, Enter para abrir, Esc para fechar",
     "sectionsGroup": "Páginas",
     "projectsGroup": "Projetos",
     "actionsGroup": "Ações",
-    "switchLanguage": "Ver em inglês"
+    "switchLanguage": "Ver em inglês",
+    "systemCursor": "Voltar ao cursor normal",
+    "arrowCursor": "Usar a flecha como cursor"
   },
   "resume": {
     "label": "Baixar currículo",
     "fileName": "curriculo-eduardo-kipper.pdf",
     "portfolioLabel": "Portfólio",
+    "summary": "Sou desenvolvedor Full Stack com experiência prática em aplicações web e móveis, automação de processos e análise de dados financeiros. Na Rede Andrade, minha atuação como Analista Financeiro e Tech Lead conecta necessidades da operação a soluções de tecnologia, com foco em qualidade, observabilidade e ganho operacional.",
     "sections": {
       "summary": "Resumo profissional",
       "objective": "Objetivo",
@@ -76,19 +79,19 @@
     "resultsTitle": "Resultados",
     "processTitle": "Processo e evolução",
     "learnedTitle": "O que mudou ou aprendi",
-    "teamSize": "Equipe de {count} pessoas",
+    "teamSize": "Liderança técnica de uma equipe de {count} pessoas",
     "linksTitle": "Links",
     "repository": "Repositório",
     "demo": "Demonstração",
     "nextProject": "Próximo projeto"
   },
   "footer": {
-    "tagline": "Desenvolvimento conectado ao negócio.",
+    "tagline": "Nenhum dragão foi ferido na criação deste site. Ainda.",
     "backToTop": "Voltar ao início",
     "socialLabel": "Redes"
   },
   "notFound": {
-    "title": "Não encontrei esta página.",
+    "title": "Esta página não existe. Procurei até na moita.",
     "backHome": "Voltar ao portfólio"
   }
 }

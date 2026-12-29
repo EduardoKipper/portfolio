@@ -41,8 +41,14 @@ collections:
                 widget: list
                 i18n: true
                 field: { name: item, label: Tecnologia, widget: string }
+              - {
+                  name: projectsLabel,
+                  label: Título do teclado de projetos (leitores de tela),
+                  widget: string,
+                  i18n: true,
+                }
               - name: primaryAction
-                label: Ação principal
+                label: Última tecla (leva a todos os projetos)
                 widget: object
                 i18n: true
                 fields:
@@ -265,18 +271,26 @@ collections:
               - { name: showAllCourses, label: Botão ver todos, widget: string, i18n: true }
               - { name: showFewerCourses, label: Botão ver menos, widget: string, i18n: true }
           - name: beyond
-            label: Fora do código
+            label: Fora do código (história)
             widget: object
             i18n: true
             fields:
               - { name: title, label: Título, widget: string, i18n: true }
+              - { name: intro, label: Abertura, widget: text, required: false, i18n: true }
+              - name: teaser
+                label: Convite na página inicial
+                widget: object
+                i18n: true
+                fields:
+                  - { name: text, label: Frase, widget: text, i18n: true }
+                  - { name: link, label: Texto do link, widget: string, i18n: true }
               - name: items
-                label: Interesses
+                label: Movimentos
                 widget: list
                 i18n: true
                 fields:
                   - name: topic
-                    label: Tema (escolhe o desenho)
+                    label: Tema (escolhe a cena)
                     widget: select
                     options:
                       - { label: Música, value: music }
@@ -284,8 +298,16 @@ collections:
                       - { label: Lógica, value: logic }
                       - { label: Corrida, value: racing }
                     i18n: duplicate
+                  - { name: tempo, label: Andamento, widget: string, i18n: true }
                   - { name: title, label: Título, widget: string, i18n: true }
                   - { name: text, label: Texto, widget: text, i18n: true }
+                  - {
+                      name: caption,
+                      label: Legenda da cena,
+                      widget: string,
+                      required: false,
+                      i18n: true,
+                    }
               - name: piano
                 label: Piano
                 widget: object
@@ -293,6 +315,110 @@ collections:
                 fields:
                   - { name: label, label: Nome (leitores de tela), widget: string, i18n: true }
                   - { name: hint, label: Como tocar, widget: text, i18n: true }
+              - name: stealth
+                label: Cena dos jogos
+                widget: object
+                i18n: true
+                fields:
+                  - { name: hidden, label: Personagem escondido, widget: string, i18n: true }
+                  - { name: detected, label: Personagem encontrado, widget: string, i18n: true }
+                  - { name: light, label: Botão que ilumina, widget: string, i18n: true }
+                  - { name: unlight, label: Botão que apaga, widget: string, i18n: true }
+                  - { name: shoot, label: Flechada (leitores de tela), widget: string, i18n: true }
+                  - name: dodges
+                    label: Falas dele na 1ª e na 2ª flechada
+                    widget: list
+                    i18n: true
+                    min: 2
+                    max: 2
+                    field: { name: item, label: Fala, widget: string }
+                  - { name: fled, label: Mensagem quando ele foge, widget: string, i18n: true }
+                  - { name: gone, label: Personagem que fugiu, widget: string, i18n: true }
+                  - {
+                      name: callBack,
+                      label: Botão que o chama de volta,
+                      widget: string,
+                      i18n: true,
+                    }
+              - name: traffic
+                label: Segredo da cidade (flechada no começo da fila)
+                widget: object
+                i18n: true
+                fields:
+                  - { name: shoot, label: Flechada (leitores de tela), widget: string, i18n: true }
+                  - {
+                      name: solved,
+                      label: Legenda com o trânsito livre,
+                      widget: string,
+                      i18n: true,
+                    }
+                  - {
+                      name: jamAgain,
+                      label: Travar de novo (leitores de tela),
+                      widget: string,
+                      i18n: true,
+                    }
+              - { name: lap, label: Botão da pista (mais uma volta), widget: string, i18n: true }
+              - name: crash
+                label: Segredo da corrida (flechada no carro)
+                widget: object
+                i18n: true
+                fields:
+                  - { name: shoot, label: Flechada (leitores de tela), widget: string, i18n: true }
+                  - {
+                      name: message,
+                      label: Legenda com o carro fora da pista,
+                      widget: string,
+                      i18n: true,
+                    }
+                  - {
+                      name: recover,
+                      label: Voltar à pista (leitores de tela),
+                      widget: string,
+                      i18n: true,
+                    }
+              - name: coda
+                label: Coda (fecho)
+                widget: object
+                i18n: true
+                fields:
+                  - { name: tempo, label: Andamento, widget: string, i18n: true }
+                  - { name: text, label: Texto, widget: text, i18n: true }
+                  - name: projectLink
+                    label: Link para um projeto
+                    widget: object
+                    i18n: true
+                    fields:
+                      - { name: label, label: Texto, widget: string, i18n: true }
+                      - {
+                          name: projectSlug,
+                          label: Identificador do projeto (slug),
+                          widget: string,
+                          i18n: duplicate,
+                        }
+                  - name: contactLink
+                    label: Link para o contato
+                    widget: object
+                    i18n: true
+                    fields:
+                      - { name: label, label: Texto, widget: string, i18n: true }
+                      - {
+                          name: anchor,
+                          label: Seção,
+                          widget: select,
+                          options:
+                            [
+                              inicio,
+                              projetos,
+                              sobre,
+                              experiencia,
+                              competencias,
+                              formacao,
+                              alem,
+                              contato,
+                            ],
+                          i18n: duplicate,
+                        }
           - name: contact
             label: Contato
             widget: object
@@ -359,6 +485,23 @@ collections:
                 required: false
                 i18n: duplicate
               - { name: solution, label: Solução, widget: text, i18n: true }
+              - name: method
+                label: Método de trabalho (opcional)
+                widget: object
+                required: false
+                i18n: true
+                fields:
+                  - { name: title, label: Nome do método, widget: string, i18n: true }
+                  - { name: intro, label: Explicação, widget: text, i18n: true }
+                  - name: steps
+                    label: Passos, em ordem
+                    widget: list
+                    i18n: true
+                    summary: '{{fields.title}}'
+                    fields:
+                      - { name: title, label: Passo, widget: string, i18n: true }
+                      - { name: description, label: O que acontece, widget: text, i18n: true }
+                  - { name: note, label: Fecho, widget: text, required: false, i18n: true }
               - name: technologies
                 label: Tecnologias
                 widget: list
@@ -517,6 +660,8 @@ collections:
               - { name: projectsGroup, label: Grupo dos projetos, widget: string, i18n: true }
               - { name: actionsGroup, label: Grupo das ações, widget: string, i18n: true }
               - { name: switchLanguage, label: Trocar de idioma, widget: string, i18n: true }
+              - { name: systemCursor, label: Voltar ao cursor normal, widget: string, i18n: true }
+              - { name: arrowCursor, label: Usar a flecha como cursor, widget: string, i18n: true }
           - name: resume
             label: Currículo
             widget: object
@@ -531,6 +676,7 @@ collections:
                   i18n: true,
                 }
               - { name: portfolioLabel, label: Rótulo do link do site, widget: string, i18n: true }
+              - { name: summary, label: Resumo profissional do PDF, widget: text, i18n: true }
               - name: sections
                 label: Títulos das seções do PDF
                 widget: object

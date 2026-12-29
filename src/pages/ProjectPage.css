@@ -155,6 +155,31 @@
   }
 }
 
+/* Método: cada passo em uma linha, com o nome ao lado do que acontece nele */
+.method {
+  margin-block: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.method__step {
+  display: grid;
+  gap: 0.25rem var(--space-3);
+  padding-block: var(--space-2);
+  border-top: var(--rule);
+}
+
+.method__step:last-child {
+  border-bottom: var(--rule);
+}
+
+@media (min-width: 40rem) {
+  .method__step {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
 /* Processo: linha do tempo numerada */
 .process {
   --step-column: 2.75rem;

@@ -1,0 +1,681 @@
+/*
+ * Noite com um arqueiro escondido. O painel inteiro é a cena: o céu recebe o texto do movimento, a
+ * paisagem se apoia na base e, embaixo dela, uma faixa de chão traz o estado e o botão.
+ */
+.night {
+  /*
+   * O desenho (nightDrawing.tsx) tem 700 unidades de altura e --night-unit é uma delas na tela.
+   * Nas telas estreitas a câmera anda de lado: enquadra primeiro o capim e a torre juntos e, depois
+   * de cada flechada, o esconderijo seguinte (o pinheiro e o muro caído), sempre longe do ponto da
+   * tela em que ele estava, porque a luz pode ter ficado ali.
+   */
+  --night-height: clamp(27.5rem, 7.5rem + 100vw, 32rem); /* Menor só abaixo de 390 px */
+  --night-unit: calc(var(--night-height) / 700);
+  --night-pan-grass: 280;
+  --night-pan-pine: -620;
+  --night-pan-ruin: 630;
+  --night-pan: var(--night-pan-grass);
+  --night-room: calc(470 * var(--night-unit) + 1.5rem); /* Paisagem livre abaixo do texto */
+
+  /*
+   * Tocha: raio da luz e o ponto de descanso, no peito do arqueiro. O esconderijo dele (--night-hide-*)
+   * vem de NightScene.tsx.
+   */
+  --night-torch: 7.5rem;
+  --night-x: calc(
+    50cqw + (var(--night-hide-x) + 28 * var(--night-hide-scale) - 800 - var(--night-pan)) *
+      var(--night-unit)
+  );
+  --night-y: calc(
+    100cqh - (700 - var(--night-hide-y) + 112 * var(--night-hide-scale)) * var(--night-unit)
+  );
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.night[data-hits='1'] {
+  --night-pan: var(--night-pan-pine);
+}
+
+.night[data-hits='2'] {
+  --night-pan: var(--night-pan-ruin);
+}
+
+/* Paleta no escuro: os planos escurecem de longe para perto, até o preto da laca. */
+.night__drawing--dark {
+  --night-haze: #2c2c32; /* Névoa no pé da serra e do mato */
+
+  --night-moon: #2a2a30; /* Lua maior, quase apagada: disco, manchas e sombra */
+  --night-moon-sea: #232328;
+  --night-moon-shade: #17171a;
+
+  --night-range: #18181b; /* Serra: sombra, face voltada para a lua e neve */
+  --night-range-light: #25252a;
+  --night-range-snow: #3a3a42;
+
+  --night-woods-far: #141417; /* Mata e colina do fundo */
+  --night-hill-far: #121215;
+
+  --night-tower: #1f1f23; /* Torre, muro caído, lado de dentro e juntas das pedras */
+  --night-tower-wall: #19191c;
+  --night-tower-inside: #0d0d0f;
+  --night-tower-courses: #2e2e34;
+  --night-ruin: #131316; /* Muro caído em primeiro plano, à direita, e as juntas dele */
+  --night-ruin-courses: #222227;
+
+  --night-woods-near: #0d0d0f; /* Primeiro plano */
+  --night-hill-near: #0e0e10;
+  --night-grass-back: #0e0e10;
+  --night-thicket: var(--ink);
+  --night-grass-front: var(--ink);
+}
+
+.night__moon--small {
+  --night-moon: #c9c9cf; /* Lua menor, acesa */
+  --night-moon-sea: #a9a9b2;
+  --night-moon-shade: #5b5b64;
+}
+
+/* Paleta à luz da tocha: marrons, com os contornos em --orange-light. Não há serra nem céu. */
+.night__drawing--lit {
+  --night-woods-far: #241108; /* Mata e colina do fundo */
+  --night-hill-far: #221108;
+
+  --night-tower: #4a2611; /* Torre, muro caído, lado de dentro e juntas das pedras */
+  --night-tower-wall: #361b0d;
+  --night-tower-inside: #1f0f07;
+  --night-tower-courses: #a34a1c;
+  --night-ruin: #3a1c0d; /* Muro caído em primeiro plano, à direita, e as juntas dele */
+  --night-ruin-courses: #a34a1c;
+
+  --night-woods-near: #29140a; /* Primeiro plano */
+  --night-hill-near: #2e170b;
+  --night-grass-back: #3b1d0d;
+  --night-thicket: #241108;
+  --night-grass-front: #5a2c13;
+
+  /* Panos do arqueiro, do lado das costas (shade) ao lado do arco (light) */
+  --night-cloth-1-shade: #0a0402; /* Couro */
+  --night-cloth-1-light: #1f0e06;
+  --night-cloth-2-shade: #130804; /* Capa */
+  --night-cloth-2-light: #2c1409;
+  --night-cloth-3-shade: #160a05; /* Túnica */
+  --night-cloth-3-light: #41200e;
+  --night-cloth-4-shade: #1d0e06; /* Manto */
+  --night-cloth-4-light: #592b13;
+  --night-seam: #8f3f17; /* Costuras e dobras */
+  --night-face: #050201; /* Sombra dentro do capuz */
+
+  --night-string: #ffb485; /* Arco conjurado: corda e flecha, e o miolo quase branco */
+  --night-core: #ffe3d1;
+}
+
+/* No toque, deslizar de lado passeia com a luz; na vertical continua rolando a página. */
+.night__stage {
+  position: relative;
+  grid-area: 1 / 1;
+  touch-action: pan-y pinch-zoom;
+}
+
+.night__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.night__text {
+  position: relative;
+  padding-block: var(--section-padding) var(--night-room);
+}
+
+.night__drawing {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--night-height);
+  overflow: visible;
+  stroke-linejoin: round;
+}
+
+/* As duas paisagens e os efeitos andam juntos. */
+.night__camera {
+  transform: translateX(calc(var(--night-pan) * -1 * var(--night-unit)));
+}
+
+/* O céu está longe demais para sair do lugar: as luas nunca passam por trás do texto. */
+.night__sky {
+  transform: translateX(calc(var(--night-pan-grass) * -1 * var(--night-unit)));
+}
+
+/* ---- Céu ---- */
+
+.night__heights,
+.night__stars {
+  fill: var(--paper);
+}
+
+/* Só a faixa acima do texto: com qualquer tamanho de texto, nenhuma estrela encosta nas letras. */
+.night__heights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--section-padding);
+}
+
+.night__heights circle:nth-child(n + 6) {
+  display: none;
+}
+
+.night__stars--wide {
+  display: none;
+}
+
+/* Nas telas estreitas as luas descem para o vão entre o texto e a serra. */
+.night__moons {
+  transform: translate(490px, 60px);
+}
+
+.night__moon {
+  fill: var(--night-moon);
+}
+
+.night__moon-sea {
+  fill: var(--night-moon-sea);
+}
+
+.night__moon-shade {
+  fill: var(--night-moon-shade);
+}
+
+/* ---- Paisagem, de longe para perto ---- */
+
+.night__range {
+  fill: var(--night-range);
+}
+
+.night__range-light {
+  fill: var(--night-range-light);
+}
+
+.night__range-snow {
+  fill: var(--night-range-snow);
+}
+
+.night__woods-far {
+  fill: var(--night-woods-far);
+}
+
+.night__hill-far {
+  fill: var(--night-hill-far);
+}
+
+.night__tower-body {
+  fill: var(--night-tower);
+}
+
+.night__tower-wall {
+  fill: var(--night-tower-wall);
+}
+
+.night__tower-inside {
+  fill: var(--night-tower-inside);
+}
+
+.night__tower-courses {
+  fill: none;
+  stroke: var(--night-tower-courses);
+  stroke-width: 0.8;
+}
+
+.night__tower-door {
+  fill: var(--ink);
+}
+
+.night__window path {
+  fill: var(--orange);
+}
+
+.night__ruin {
+  fill: var(--night-ruin);
+}
+
+.night__ruin-courses {
+  fill: none;
+  stroke: var(--night-ruin-courses);
+}
+
+.night__woods-near {
+  fill: var(--night-woods-near);
+}
+
+.night__hill-near {
+  fill: var(--night-hill-near);
+}
+
+.night__grass-back {
+  fill: var(--night-grass-back);
+}
+
+.night__thicket {
+  fill: var(--night-thicket);
+}
+
+.night__grass-front {
+  fill: var(--night-grass-front);
+}
+
+/* Contornos acesos pela tocha, mais fortes no que está perto. */
+.night__drawing--lit
+  :is(.night__tower-body, .night__tower-wall, .night__tower-inside, .night__ruin) {
+  stroke: var(--orange-light);
+}
+
+.night__drawing--lit .night__tower-door {
+  stroke: var(--night-tower-courses);
+}
+
+.night__drawing--lit .night__hill-far {
+  stroke: var(--orange-light);
+  stroke-opacity: 0.3;
+}
+
+.night__drawing--lit .night__woods-far {
+  stroke: var(--orange-light);
+  stroke-opacity: 0.6;
+}
+
+.night__drawing--lit .night__woods-near {
+  stroke: var(--orange-light);
+  stroke-opacity: 0.8;
+}
+
+.night__drawing--lit .night__grass-back {
+  stroke: var(--orange-light);
+  stroke-opacity: 0.4;
+  stroke-width: 0.8;
+}
+
+.night__drawing--lit .night__thicket {
+  stroke: var(--orange-light);
+  stroke-opacity: 0.28;
+  stroke-width: 0.8;
+}
+
+.night__drawing--lit .night__grass-front {
+  stroke: var(--orange-light);
+  stroke-width: 0.9;
+}
+
+/* ---- Arqueiro ---- */
+
+.night__cloth,
+.night__fold {
+  stroke: var(--night-seam);
+  stroke-width: 0.9;
+}
+
+.night__fold {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.night__face {
+  fill: var(--night-face);
+}
+
+.night__eyes,
+.night__buckle,
+.night__bow,
+.night__sparks {
+  fill: var(--orange-light);
+}
+
+/* Bordas do corpo acesas pelo arco. */
+.night__rim {
+  fill: none;
+  stroke: var(--orange-light);
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+
+.night__rim--thin {
+  stroke-width: 1;
+}
+
+.night__aura {
+  fill: none;
+  stroke: var(--orange);
+  stroke-linecap: round;
+}
+
+.night__feather,
+.night__flames {
+  fill: var(--orange);
+}
+
+.night__shaft,
+.night__string {
+  fill: none;
+  stroke: var(--night-string);
+  stroke-width: 0.8;
+}
+
+.night__shaft {
+  stroke-width: 1.4;
+}
+
+.night__core {
+  fill: none;
+  stroke: var(--night-core);
+  stroke-linecap: round;
+  stroke-width: 1.1;
+}
+
+.night__hot {
+  fill: var(--night-core);
+}
+
+/* As labaredas e as faíscas só sobem quando alguém o encontra. */
+.night__flames,
+.night__sparks circle {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.night[data-detected='true'] :is(.night__flames, .night__sparks circle) {
+  opacity: 0.85;
+  transform: none;
+}
+
+/* ---- Tocha ---- */
+
+/*
+ * Um círculo de máscara fixa que anda por transform; dentro dele, a paisagem iluminada anda o mesmo
+ * tanto para o lado contrário e fica parada na tela. O deslocamento vem de NightScene.tsx. Sem o
+ * will-change, o navegador redesenharia a paisagem inteira a cada quadro. A luz é fraca de propósito:
+ * o texto apagado precisa de 4,5:1 mesmo com ela bem atrás.
+ */
+.night__torch,
+.night__world {
+  will-change: transform;
+}
+
+.night__torch {
+  position: absolute;
+  top: calc(var(--night-y) - var(--night-torch));
+  left: calc(var(--night-x) - var(--night-torch));
+  width: calc(2 * var(--night-torch));
+  height: calc(2 * var(--night-torch));
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--orange) 22%, transparent),
+    color-mix(in srgb, var(--orange) 11%, transparent) 60%,
+    transparent
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent);
+  mask-image: radial-gradient(closest-side, #000 52%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.night__world {
+  position: absolute;
+  top: calc(var(--night-torch) - var(--night-y));
+  left: calc(var(--night-torch) - var(--night-x));
+  width: 100cqw;
+  height: 100cqh;
+  overflow: hidden;
+}
+
+/* Mais forte no meio: clareia também o que é pintado na paisagem. */
+.night__torch::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--orange-light) 8%, transparent),
+    transparent 70%
+  );
+  content: '';
+}
+
+/* Centro da luz quando ela está no arqueiro: serve de medida para o ponteiro e para a entrada. */
+.night__spot {
+  position: absolute;
+  top: calc(var(--night-y) - 3rem);
+  left: calc(var(--night-x) - 3rem);
+  width: 6rem;
+  height: 6rem;
+  pointer-events: none;
+}
+
+/*
+ * Olhos que piscam no mato quando a cena entra na tela e quando ele volta para lá. Sem movimento,
+ * ninguém os vê.
+ */
+.night__peek {
+  opacity: 0;
+}
+
+.night[data-hits] .night__peek {
+  display: none;
+}
+
+/* ---- Faixa do chão ---- */
+
+.night__bar {
+  position: relative;
+  background: var(--bg);
+}
+
+/* O estado fica com a sobra da linha; se o botão não couber ao lado, ocupa a linha de baixo. */
+.night__bar-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 0.75rem;
+  padding-block: 0.875rem var(--space-3);
+}
+
+.night__eye {
+  flex-shrink: 0;
+  width: 2.75rem;
+  color: var(--text-muted);
+}
+
+.night__status {
+  flex-grow: 999;
+  font-weight: var(--font-weight-semibold);
+}
+
+.night[data-detected='true'] :is(.night__eye, .night__status) {
+  color: var(--accent);
+}
+
+.night__button {
+  flex-grow: 1;
+}
+
+/* A legenda e as falas dele dividem a célula, que já tem a altura da mais comprida. */
+.night__caption {
+  display: grid;
+  order: 1;
+  flex-basis: 100%;
+  max-width: none;
+}
+
+.night__caption > span,
+.night__caption::before,
+.night__caption::after {
+  grid-area: 1 / 1;
+}
+
+.night__caption::before,
+.night__caption::after {
+  visibility: hidden;
+}
+
+.night__caption::before {
+  content: attr(data-caption);
+}
+
+.night__caption::after {
+  content: attr(data-fled);
+}
+
+.night__caption[data-speech] {
+  color: var(--text);
+}
+
+@media (scripting: none) {
+  .night__button {
+    display: none;
+  }
+}
+
+/* No toque não há hover: sem isto, o botão fica branco depois de tocado. */
+@media (hover: none) {
+  .night__button:hover {
+    border-color: var(--border-strong);
+    background: transparent;
+    color: var(--text);
+  }
+}
+
+@media (min-width: 48rem) {
+  .night {
+    --night-height: 38rem;
+    --night-pan-grass: 150;
+    --night-pan-pine: -210;
+    --night-pan-ruin: 350;
+    --night-torch: 11rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .night {
+    /* Acima de 2700 px a altura acompanha a largura, para o desenho não acabar antes da borda. */
+    --night-height: max(42.5rem, 27.5vw);
+    --night-pan-grass: 40;
+    --night-pan-pine: -140;
+    --night-pan-ruin: 160;
+    --night-room: calc(330 * var(--night-unit) + 1.75rem);
+  }
+
+  .night__stars--wide,
+  .night__heights circle:nth-child(n) {
+    display: inline;
+  }
+
+  .night__stars--narrow {
+    display: none;
+  }
+
+  .night__moons {
+    transform: none;
+  }
+
+  .night__bar-content {
+    flex-wrap: nowrap;
+    padding-block: 0.875rem;
+  }
+
+  .night__status {
+    flex-grow: 0;
+    min-width: 5.75em;
+  }
+
+  .night__caption {
+    order: 0;
+    flex: 1;
+    align-items: center;
+    padding-inline: var(--space-2) var(--space-4);
+  }
+
+  .night__button {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 80rem) {
+  .night {
+    --night-pan-grass: 0;
+    --night-pan-pine: 0;
+    --night-pan-ruin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .night[data-entrance='waiting'] .night__window {
+    opacity: 0;
+  }
+
+  .night[data-entrance='playing'] .night__window {
+    transition: opacity 700ms var(--ease-out) 200ms;
+  }
+
+  /* Abrem, piscam duas vezes, olham mais um pouco e fecham. */
+  .night[data-entrance='playing'] .night__peek {
+    animation: night-peek 3.4s linear 900ms;
+  }
+
+  .night[data-entrance='playing'] .night__peek .night__eyes {
+    animation: night-blink 3.4s linear 900ms;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .night__flames,
+  .night__sparks circle {
+    transition:
+      opacity var(--duration-base) var(--ease),
+      transform var(--duration-base) var(--ease);
+  }
+
+  .night[data-detected='true'] :is(.night__flames, .night__sparks circle) {
+    transition-duration: 600ms, 900ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .night[data-detected='true'] .night__sparks circle {
+    transition-delay: 120ms;
+  }
+
+  .night[data-detected='true'] .night__sparks circle:nth-child(3n) {
+    transition-delay: 300ms;
+  }
+}
+
+@keyframes night-peek {
+  4%,
+  94% {
+    opacity: 1;
+  }
+}
+
+@keyframes night-blink {
+  0%,
+  35%,
+  48%,
+  100% {
+    transform: scaleY(0);
+  }
+
+  6%,
+  31%,
+  39%,
+  44%,
+  52%,
+  92% {
+    transform: none;
+  }
+}

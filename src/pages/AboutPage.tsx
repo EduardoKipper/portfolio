@@ -1,14 +1,14 @@
 import { NextPage } from '../components/NextPage'
 import { About } from '../sections/About'
-import { Beyond } from '../sections/Beyond'
 import { Skills } from '../sections/Skills'
+import { Story } from '../sections/story/Story'
 
 export function AboutPage() {
   return (
     <>
       <About titleAs="h1" />
+      <Story />
       <Skills />
-      <Beyond />
       <NextPage page="experiencia" />
     </>
   )

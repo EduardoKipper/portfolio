@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { routes } from './app/routes'
+import { usesArrow } from './cursor/usesArrow'
 
 // BASE_URL vem do `base` do Vite (ex.: /portfoly/ no GitHub Pages).
 const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
@@ -25,4 +26,9 @@ if (container.dataset.path === currentPath) {
 } else {
   container.replaceChildren()
   createRoot(container).render(app)
+}
+
+// Só enfeite: o cursor animado chega depois da página e só para quem usa mouse.
+if (usesArrow()) {
+  void import('./cursor/arrowCursor').then(({ startArrowCursor }) => startArrowCursor())
 }

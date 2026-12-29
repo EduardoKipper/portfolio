@@ -25,7 +25,7 @@ describe('metadados por rota', () => {
 
   it('marca páginas inexistentes', () => {
     expect(getRouteHead('/projetos/nao-existe').found).toBe(false)
-    expect(getRouteHead('/en/x').title).toBe("I couldn't find this page.")
+    expect(getRouteHead('/en/x').title).toBe(getContent('en').site.notFound.title)
   })
 
   it('lista todas as páginas para pré-renderizar', () => {

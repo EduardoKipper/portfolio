@@ -137,6 +137,21 @@ export function ProjectPage() {
               <h2 id="solucao">{labels.solutionTitle}</h2>
               <p>{project.solution}</p>
             </section>
+            {project.method && (
+              <section aria-labelledby="metodo">
+                <h2 id="metodo">{project.method.title}</h2>
+                <p>{project.method.intro}</p>
+                <ol className="method">
+                  {project.method.steps.map((step) => (
+                    <li key={step.title} className="method__step">
+                      <h3 className="heading-4">{step.title}</h3>
+                      <p>{step.description}</p>
+                    </li>
+                  ))}
+                </ol>
+                {project.method.note && <p>{project.method.note}</p>}
+              </section>
+            )}
             <section aria-labelledby="resultados">
               <h2 id="resultados">{labels.resultsTitle}</h2>
               <p>{project.result}</p>

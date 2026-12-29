@@ -10,6 +10,12 @@
 Publicação contínua ✓: CI pelo GitHub Actions; deploy em `https://edukipper.dev` pelo Cloudflare Workers (antes, GitHub Pages).
 
 7. **Identidade Preto Piano e currículo** ✓: visual novo para recrutadores, currículo em PDF gerado do conteúdo, inventário de habilidades e piano.
+8. **Personalidade** (decisão 014):
+   1. Projetos na primeira tela e história dos interesses ✓
+   2. Um minijogo de até 30 segundos por movimento da história: piano, arqueiro, trânsito e corrida
+   3. Combate escondido com o dragão, por classes (bardo, arqueiro, guerreiro e conjurador)
+
+   Cursor em forma de flecha (decisão 016) e um segredo para ela em cada cena (decisão 017) ✓, adiantados a pedido dele. Os segredos do arqueiro e do trânsito já cobrem parte da etapa 2.
 
 ## Pendências que dependem de material
 

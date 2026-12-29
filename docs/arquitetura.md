@@ -14,7 +14,9 @@ src/
   app/          Rotas e layouts (LocaleLayout define o idioma da árvore)
   pages/        Uma página por rota: HomePage, ProjectsPage, AboutPage, ExperiencePage, ContactPage, ProjectPage, NotFoundPage
   sections/     Seções reutilizadas pelas páginas (Hero, Projects, About...) e seus estilos
-  components/   Peças reutilizáveis: Header, Footer, CommandPalette, PageLink, NextPage, Piano
+    story/      História dos interesses: Story, o convite da página inicial e uma cena por movimento
+  components/   Peças reutilizáveis: Header, Footer, CommandPalette, PageLink, NextPage, ProjectKeys, Piano
+  cursor/       Flecha que serve de cursor, em TypeScript puro, carregada depois da página
   resume/       Currículo em PDF, gerado só no build e no servidor de desenvolvimento
   lib/          Utilitários sem layout (assetUrl, resumeUrl, techIcons, som do piano)
   i18n/         Idiomas, caminhos por idioma e acesso ao conteúdo
@@ -27,15 +29,15 @@ docs/           Esta documentação
 
 ## Rotas
 
-| Português         | Inglês               | Página                                        |
-| ----------------- | -------------------- | --------------------------------------------- |
-| `/`               | `/en`                | Início: apresentação e resultados em destaque |
-| `/projetos`       | `/en/projects`       | Lista de projetos                             |
-| `/projetos/:slug` | `/en/projects/:slug` | Detalhe de projeto                            |
-| `/sobre`          | `/en/about`          | Sobre, competências e interesses pessoais     |
-| `/experiencia`    | `/en/experience`     | Experiência e formação (`#formacao`)          |
-| `/contato`        | `/en/contact`        | Contato                                       |
-| qualquer outra    | `/en/*`              | Página não encontrada, no idioma do prefixo   |
+| Português         | Inglês               | Página                                               |
+| ----------------- | -------------------- | ---------------------------------------------------- |
+| `/`               | `/en`                | Início: projetos, resultados e o convite da história |
+| `/projetos`       | `/en/projects`       | Lista de projetos                                    |
+| `/projetos/:slug` | `/en/projects/:slug` | Detalhe de projeto                                   |
+| `/sobre`          | `/en/about`          | Sobre, história (`#alem`) e competências             |
+| `/experiencia`    | `/en/experience`     | Experiência e formação (`#formacao`)                 |
+| `/contato`        | `/en/contact`        | Contato                                              |
+| qualquer outra    | `/en/*`              | Página não encontrada, no idioma do prefixo          |
 
 - O português é o idioma padrão e fica na raiz; o inglês usa o prefixo `/en`.
 - Cada grupo de rotas é envolvido por um `LocaleLayout`, que fornece o idioma via contexto, ajusta `<html lang>` e renderiza o link "pular para o conteúdo".
@@ -78,5 +80,7 @@ O workflow `.github/workflows/ci.yml` não publica nada: em todo push e pull req
 - `src/app/routes.test.tsx`: rotas, seções, menu móvel, troca de idioma, cursos e contato.
 - `src/app/accessibility.test.tsx`: axe-core nas páginas principais dos dois idiomas (o contraste fica a cargo de `src/styles/contrast.test.ts`, porque o jsdom não calcula estilos).
 - `src/app/routeHead.test.ts`: metadados e lista de páginas pré-renderizadas.
+- `src/sections/story/*.test.tsx`: a história, o convite e cada cena (o que dá para fazer com teclado, o que os leitores de tela recebem, as flechadas, a fila que anda sem batidas e a derrapagem em qualquer ponto da volta).
+- `src/cursor/*.test.ts`: quando a flecha aparece, acende e sai de cena, e a física do voo.
 - `src/i18n/content.test.ts`: schema e paridade do conteúdo entre idiomas.
 - `src/content/adminConfig.test.ts`: sincronia entre o painel admin e o schema.
