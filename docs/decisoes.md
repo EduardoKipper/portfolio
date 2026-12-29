@@ -130,3 +130,8 @@ Pedido do usuário: já que o mouse é uma flecha, ela precisa acertar alguma co
 - **Pista**: uma flechada no carro em movimento o faz derrapar e sair da pista para a direita, ali onde ele estava. Um clique nele e ele volta. A legenda é o "na minha máquina funciona" dos programadores em versão de corrida: "nos treinos funcionava".
 - **São segredos**: nenhum texto do site os anuncia. A única pista é a flecha acender sobre o alvo.
 - **Alcançáveis por qualquer pessoa**: cada alvo é um botão de verdade, então toque, teclado e leitor de tela também funcionam. As mensagens tomam o lugar da legenda da cena e ficam no conteúdo (`stealth`, `traffic` e `crash`, em `home.json`).
+
+## 018 · Tecnologias em Experiência e capa sem caso (29/12/2026)
+
+- **As tecnologias saíram de Sobre e foram para Experiência**, entre os trabalhos e a formação, a pedido do usuário. Sobre fica com a pessoa e a história; Experiência, com o que quem recruta procura. A âncora continua `#competencias`.
+- **A frase da capa não cita mais um caso.** A capa diz o que Eduardo faz, sem autoelogio, e os resultados aparecem logo abaixo, em cada projeto.

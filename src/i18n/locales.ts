@@ -55,8 +55,8 @@ const anchorTargets: Record<Anchor, { page: Page | null; hash?: string }> = {
   sobre: { page: 'sobre' },
   experiencia: { page: 'experiencia' },
   contato: { page: 'contato' },
-  competencias: { page: 'sobre', hash: '#competencias' },
   alem: { page: 'sobre', hash: '#alem' },
+  competencias: { page: 'experiencia', hash: '#competencias' },
   formacao: { page: 'experiencia', hash: '#formacao' },
 }
 
