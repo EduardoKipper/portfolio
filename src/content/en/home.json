@@ -262,13 +262,13 @@
     },
     "coda": {
       "tempo": "Coda, no encore",
-      "text": "It looks like I kept changing the subject. Reading it back, I never did: from the piano to HUNIT Control, it's about learning on my own, finding where the problem starts and fixing it before anyone asks. Imagine when someone does.",
+      "text": "It looks like I kept changing the subject. Reading it back, I never did: from the piano to HUNIT Control, it was always about figuring out how things work. Especially when they don't.",
       "projectLink": {
         "label": "See how HUNIT Control came to be",
         "projectSlug": "hunit-control"
       },
       "contactLink": {
-        "label": "Go ahead and ask: contact me",
+        "label": "Start a conversation",
         "anchor": "contato"
       }
     }
