@@ -111,23 +111,23 @@ describe('páginas', () => {
     expect(links[0]).toHaveAttribute('href', `/projetos/${items[0].slug}`)
   })
 
-  it('reúne na página Sobre a história e, depois dela, as competências', () => {
+  it('conta a história na página Sobre, sem as competências', () => {
     renderRoute('/sobre')
     const { about, beyond, skills } = pt.home
     expect(h1()).toHaveTextContent(about.title)
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
-    expect(titles.filter((title) => [beyond.title, skills.title].includes(title!))).toEqual([
-      beyond.title,
-      skills.title,
-    ])
+    expect(screen.getByRole('heading', { level: 2, name: beyond.title })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: skills.title })).not.toBeInTheDocument()
   })
 
-  it('reúne Experiência e Formação na página Experiência', () => {
+  it('reúne na página Experiência os trabalhos, as competências e a formação', () => {
     renderRoute('/experiencia')
+    const { skills, education } = pt.home
     expect(h1()).toHaveTextContent('Experiência')
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Formação e desenvolvimento' }),
-    ).toBeInTheDocument()
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+    expect(titles.filter((title) => [skills.title, education.title].includes(title!))).toEqual([
+      skills.title,
+      education.title,
+    ])
   })
 
   it('usa os caminhos em inglês nas páginas em inglês', () => {

@@ -107,6 +107,7 @@
   max-width: 35rem;
   margin-top: 0.625rem;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .hero__actions {

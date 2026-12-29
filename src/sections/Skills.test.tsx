@@ -128,8 +128,8 @@ describe('inventário de habilidades', { timeout: 20_000 }, () => {
     expect(option(third.title, third.name)).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('não tem violações do axe em /sobre, com e sem projetos no painel', async () => {
-    const { container } = renderRoute('/sobre')
+  it('não tem violações do axe em /experiencia, com e sem projetos no painel', async () => {
+    const { container } = renderRoute('/experiencia')
     // O jsdom não calcula estilos; o contraste é verificado em src/styles/contrast.test.ts.
     const options: axe.RunOptions = { rules: { 'color-contrast': { enabled: false } } }
     expect((await axe.run(container, options)).violations).toEqual([])

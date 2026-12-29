@@ -2,7 +2,7 @@
   "hero": {
     "role": "Full Stack Developer",
     "headline": "Development connected to the business.",
-    "summary": "I build apps, automations and systems end to end. One that nobody asked for has already recovered R$ 400,000 in payments.",
+    "summary": "I build apps, automations and systems end to end, from the database to the screen.",
     "location": "Florianópolis, Brazil",
     "stackLabel": "Main technologies",
     "stack": ["Python", "React", "React Native", "TypeScript", "Node.js"],

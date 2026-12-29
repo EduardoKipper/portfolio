@@ -14,7 +14,7 @@ describe('locales', () => {
     expect(pagePath('en', 'contato')).toBe('/en/contact')
     expect(anchorTarget('pt', 'inicio')).toEqual({ pathname: '/', hash: undefined })
     expect(anchorTarget('en', 'competencias')).toEqual({
-      pathname: '/en/about',
+      pathname: '/en/experience',
       hash: '#competencias',
     })
   })

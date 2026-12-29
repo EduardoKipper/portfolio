@@ -34,8 +34,8 @@ docs/           Esta documentação
 | `/`               | `/en`                | Início: projetos, resultados e o convite da história |
 | `/projetos`       | `/en/projects`       | Lista de projetos                                    |
 | `/projetos/:slug` | `/en/projects/:slug` | Detalhe de projeto                                   |
-| `/sobre`          | `/en/about`          | Sobre, história (`#alem`) e competências             |
-| `/experiencia`    | `/en/experience`     | Experiência e formação (`#formacao`)                 |
+| `/sobre`          | `/en/about`          | Sobre e história (`#alem`)                           |
+| `/experiencia`    | `/en/experience`     | Experiência, competências e formação                 |
 | `/contato`        | `/en/contact`        | Contato                                              |
 | qualquer outra    | `/en/*`              | Página não encontrada, no idioma do prefixo          |
 
@@ -43,7 +43,7 @@ docs/           Esta documentação
 - Cada grupo de rotas é envolvido por um `LocaleLayout`, que fornece o idioma via contexto, ajusta `<html lang>` e renderiza o link "pular para o conteúdo".
 - Um slug que não existe no conteúdo mostra a página não encontrada.
 - Os caminhos são montados por `homePath`, `pagePath`, `projectPath` e `anchorTarget` em `src/i18n/locales.ts`; não escreva URLs fixas nos componentes. Os segmentos de cada página por idioma ficam em `pageSegments`, e `alternatePath` os traduz ao trocar de idioma.
-- O conteúdo continua indexado pelos mesmos identificadores (`inicio`, `projetos`, `sobre`, `experiencia`, `competencias`, `formacao`, `alem`, `contato`). `anchorTarget` diz em que página cada um mora: competências ficam em `/sobre#competencias`, interesses pessoais em `/sobre#alem` e formação em `/experiencia#formacao`. Links usam `PageLink`, que funciona a partir de qualquer página.
+- O conteúdo continua indexado pelos mesmos identificadores (`inicio`, `projetos`, `sobre`, `experiencia`, `competencias`, `formacao`, `alem`, `contato`). `anchorTarget` diz em que página cada um mora: interesses pessoais ficam em `/sobre#alem`, competências em `/experiencia#competencias` e formação em `/experiencia#formacao`. Links usam `PageLink`, que funciona a partir de qualquer página.
 - O item ativo do menu é a página aberta (`aria-current="page"`); o detalhe de um projeto marca "Projetos".
 - A seção que abre cada página recebe `titleAs="h1"`, e os subtítulos dela descem um nível (classes `heading-3` e `heading-4` mantêm o tamanho visual).
 - O `ScrollRestoration` do React Router leva ao topo ao abrir uma página, rola até a âncora da URL (`#formacao`) e restaura a posição ao voltar.
