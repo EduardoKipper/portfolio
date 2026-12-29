@@ -262,13 +262,13 @@
     },
     "coda": {
       "tempo": "Coda, sem bis",
-      "text": "Parece que fiquei mudando de assunto. Relendo, era sempre o mesmo, do piano ao HUNIT Control: aprender sozinho, achar onde o problema começa e resolver antes de alguém pedir. Imagina quando alguém pedir.",
+      "text": "Parece que fiquei mudando de assunto. Relendo, era sempre o mesmo, do piano ao HUNIT Control: gosto de descobrir como as coisas funcionam. Principalmente quando não funcionam.",
       "projectLink": {
         "label": "Ver como nasceu o HUNIT Control",
         "projectSlug": "hunit-control"
       },
       "contactLink": {
-        "label": "Pode pedir: fale comigo",
+        "label": "Puxar assunto comigo",
         "anchor": "contato"
       }
     }
