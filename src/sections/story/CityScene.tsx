@@ -47,7 +47,8 @@ function useTraffic(isAnimated: boolean) {
 export function CityScene({ caption, children }: SceneProps) {
   const labels = useContent().home.beyond.traffic
   const scene = useRef<HTMLDivElement>(null)
-  const entrance = useEntrance(scene)
+  // Os carros só andam depois que a folha pousa: as duas animações juntas travavam no celular.
+  const entrance = useEntrance(scene, 0.85)
   const { traffic, shots, isOpen, shoot } = useTraffic(entrance !== undefined)
   const isSolved = shots % 2 === 1
   const message = isSolved ? labels.solved : caption

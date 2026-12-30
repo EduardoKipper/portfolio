@@ -39,6 +39,16 @@ html:has(.dragon-game[open]) {
   font-size: 1rem;
 }
 
+/* Do outro lado da saída, para um não ser apertado no lugar do outro. */
+.dragon-game__sound {
+  right: auto;
+  left: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: calc(-1 * var(--space-1));
+}
+
 /* ---- Escolha da classe ---- */
 
 .dragon-choice {

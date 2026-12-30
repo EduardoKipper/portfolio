@@ -1,5 +1,5 @@
 /*
- * A página Sobre em folhas (useSheets.ts): cada folha fica presa na tela e a próxima chega por cima.
+ * As páginas em folhas (useSheets.ts): cada folha fica presa na tela e a próxima chega por cima.
  * Sem JavaScript, com movimento reduzido ou em janela baixa, as partes vêm uma embaixo da outra.
  */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
@@ -9,6 +9,16 @@
 
   .sheets .story {
     gap: 0;
+  }
+
+  /* Sem caixa própria, a seção deixa as folhas presas até o fim da pilha, e não só até o fim dela. */
+  .sheets .sheets__group {
+    display: contents;
+  }
+
+  /* A folha já centraliza: o respiro da seção só evita que o texto encoste na borda. */
+  .sheets .sheet > .section {
+    padding-block: var(--space-5);
   }
 
   .sheets .sheet {
@@ -22,7 +32,7 @@
   }
 
   /* A borda de cima do papel, a lápis; a primeira folha não cobre ninguém. */
-  .sheets .story .sheet::before {
+  .sheets .sheet:not(.sheet--first)::before {
     position: absolute;
     z-index: 1;
     top: 0;

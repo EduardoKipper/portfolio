@@ -1,5 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cueSound, playSound, SOUND_NAMES, stopSounds, turnSound } from './sounds'
+import {
+  cueSound,
+  isMuted,
+  playSound,
+  setMuted,
+  SOUND_NAMES,
+  stopSounds,
+  turnSound,
+} from './sounds'
 import { CLASSES } from './types'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -10,6 +18,29 @@ it('sem WebAudio, a luta segue em silêncio', () => {
     SOUND_NAMES.forEach(playSound)
     stopSounds()
   }).not.toThrow()
+})
+
+it('no mudo nada toca, e a escolha fica guardada', () => {
+  const created = vi.fn()
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      constructor() {
+        created()
+        throw new Error('sem som')
+      }
+    },
+  )
+  setMuted(true)
+  playSound('fire')
+  expect(created).not.toHaveBeenCalled()
+  expect(localStorage.getItem('dragon-sound')).toBe('off')
+
+  setMuted(false)
+  playSound('fire')
+  expect(isMuted()).toBe(false)
+  expect(created).toHaveBeenCalled()
+  expect(localStorage.getItem('dragon-sound')).toBeNull()
 })
 
 it('cada classe acerta com um som próprio', () => {

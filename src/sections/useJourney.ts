@@ -32,7 +32,12 @@ const LOOK_AHEAD = 0.3
 const PULL_BACK = 0.16
 
 /** Duração das cenas, em ms: a folha que cai, de uma estação à outra, a caixa e o fim da página. */
-const TIMES = { sheet: 2600, station: 2000, box: 2300, end: 900, focus: 700 } as const
+const TIMES = { cover: 800, sheet: 2600, station: 2000, box: 2300, end: 900, focus: 700 } as const
+
+/** Capa que passa da tela menos que isto, em parte dela, não gasta um gesto só para mostrar o pé. */
+const SPARE = 0.08
+/** Quanto da tela cada gesto anda numa capa mais alta que ela. */
+const STRIDE = 0.8
 
 /** Distância do olho à folha, em pixels: quanto menor, mais ela se deita. */
 const EYE = 1300
@@ -131,8 +136,12 @@ function measure({ journey, hero, line, stage, drawing, teaser, bush }: Parts, c
   }
 
   const [journeyBox, bushBox] = [journey.getBoundingClientRect(), bush.getBoundingClientRect()]
+  /** A capa alta também anda por gestos: o embalo do dedo não pode derrubar a folha junto. */
+  const coverSteps = start > height * SPARE ? Math.ceil(start / (height * STRIDE)) : 0
+  const cover = Array.from({ length: coverSteps }, (_, i) => (start * i) / coverSteps)
   const stops = [
-    start,
+    ...cover,
+    coverSteps ? start : 0,
     ...Array.from({ length: count }, (_, i) => start + (i + 1) * step),
     teaserStop,
   ]
@@ -148,6 +157,8 @@ function measure({ journey, hero, line, stage, drawing, teaser, bush }: Parts, c
     release,
     teaserStop,
     stops,
+    /** Quantas paradas vêm antes da primeira estação. */
+    firstStation: coverSteps + 1,
     scale,
     /** Até que distância da câmera, em estações, uma estação aparece (com ela no mais longe). */
     reach: hero.offsetWidth / 2 / scale / GAP / (1 - PULL_BACK) + 0.4,
@@ -206,7 +217,8 @@ export function useJourney(count: number) {
       if (!page) return
       const { origin, scale, from, full, heroSize, paperWidth } = page
       const held = part > 0 && part < 1
-      hero.style.willChange = held ? 'transform, opacity' : ''
+      // A camada fica pronta antes: criada no primeiro quadro, ela travava o começo da queda.
+      hero.style.willChange = part < 1 ? 'transform, opacity' : ''
       hero.style.pointerEvents = part > 0.02 ? 'none' : ''
       sheet.style.display = held ? 'block' : 'none'
       if (!held) {
@@ -345,10 +357,9 @@ export function useJourney(count: number) {
     /** Próxima parada nessa direção; nula quando a rolagem é livre (capa alta e fim da página). */
     const stopFrom = (way: number) => {
       if (!page) return null
-      const { stops, start, teaserStop } = page
+      const { stops, teaserStop } = page
       const y = window.scrollY
-      if (way > 0) return y < start - 3 ? null : (stops.find((stop) => stop > y + 3) ?? null)
-      if (y <= start + 3) return null
+      if (way > 0) return stops.find((stop) => stop > y + 3) ?? null
       const loose = stops.at(-1) === teaserStop && y > teaserStop + 160
       return loose ? null : (stops.filter((stop) => stop < y - 3).at(-1) ?? null)
     }
@@ -359,7 +370,8 @@ export function useJourney(count: number) {
       const [low, high] = [Math.min(window.scrollY, target), Math.max(window.scrollY, target)]
       const back = target < window.scrollY ? 0.75 : 1
       let time: number = TIMES.station
-      if (low <= start + 3) time = TIMES.sheet
+      if (high <= start + 3) time = TIMES.cover
+      else if (low <= start + 3) time = TIMES.sheet
       else if (high > teaserStop + 3) time = TIMES.end
       else if (high > release) time = TIMES.box
       return time * back
@@ -384,7 +396,7 @@ export function useJourney(count: number) {
     }
 
     reach.current = (index) => {
-      if (page) scenes.go(page.stops[index + 1], TIMES.focus)
+      if (page) scenes.go(page.stops[index + page.firstStation], TIMES.focus)
     }
 
     refresh()

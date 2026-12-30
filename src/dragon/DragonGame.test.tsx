@@ -22,7 +22,7 @@ vi.mock('./challenges', () => {
   return { challenges: { warrior: Stub, archer: Stub, sorcerer: Stub, bard: Stub } }
 })
 
-const { classes, footer, lost, title, leave, otherClass } = texts.pt
+const { classes, footer, lost, title, leave, otherClass, mute, unmute } = texts.pt
 
 function choose(name: string) {
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
@@ -86,6 +86,14 @@ describe('dragão do rodapé', () => {
     fireEvent.click(screen.getByRole('button', { name: 'errar' }))
     expect(screen.getByRole('status')).toHaveTextContent(classes.archer.misses.late ?? '')
     expect(screen.getByRole('img', { name: /2 de 3 corações/ })).toBeInTheDocument()
+  })
+
+  it('liga e desliga o som, também no meio da luta', () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: mute }))
+    choose(classes.archer.name)
+    fireEvent.click(screen.getByRole('button', { name: unmute }))
+    expect(screen.getByRole('button', { name: mute })).toBeInTheDocument()
   })
 
   it('sai a qualquer momento', () => {

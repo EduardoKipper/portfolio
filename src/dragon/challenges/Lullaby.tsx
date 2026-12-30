@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { playNote, unlockSound } from '../../lib/pianoSound'
 import { Marks } from '../../sections/story/Bush'
 import { sketch, type Dot, type Pencil } from '../../sections/story/pencil'
+import { isMuted } from '../sounds'
 import type { ChallengeProps } from '../types'
 import './lullaby.css'
 
@@ -142,7 +143,7 @@ export function Lullaby({ level, labels, hint, stage, calm, onCue, onDone }: Cha
     const good = calm ? late >= 0 && late <= CALM_WINDOW : Math.abs(late) <= WINDOW
     const nearest = index < 0 ? notes.find((note) => note.lane === lane) : notes[index]
     // Fora do tempo, a mesma nota sai meio tom abaixo
-    playNote((nearest?.midi ?? 60 + lane * 4) - (good ? 0 : 1))
+    if (!isMuted()) playNote((nearest?.midi ?? 60 + lane * 4) - (good ? 0 : 1))
     setDown({ lane, good })
     timers.current.push(window.setTimeout(() => setDown(null), 160))
     if (good) judge(index, 'hit')
