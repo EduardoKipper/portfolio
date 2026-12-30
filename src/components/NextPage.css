@@ -8,36 +8,63 @@
 
 .next-page__hint {
   color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: 1.125rem;
 }
 
 .next-page__label {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: 0.1em;
-  border-bottom: 2px solid var(--text);
-  font-size: clamp(2.75rem, 1.2rem + 7vw, 8rem);
-  font-stretch: var(--width-display);
-  font-weight: var(--font-weight-light);
-  letter-spacing: -0.045em;
+  gap: var(--space-1);
+  padding-bottom: 0.16em;
+  background: var(--line-strong-bottom);
+  font-family: var(--font-line);
+  font-size: clamp(2.5rem, 1.2rem + 7vw, 8rem);
   line-height: 1.05;
-  transition:
-    border-color var(--duration-base) var(--ease),
-    color var(--duration-base) var(--ease);
+  text-indent: -0.05em; /* Desconta o respiro da letra: a palavra começa na coluna do texto */
+}
+
+/* Ao passar o mouse, a régua é riscada de novo em laranja, da esquerda para a direita. */
+.next-page__label::after {
+  position: absolute;
+  right: -1.2%;
+  bottom: -1px;
+  left: -0.4%;
+  height: 9px;
+  background: var(--line-orange-bottom);
+  clip-path: inset(0 100% 0 0);
+  content: '';
+  transition: clip-path 400ms var(--ease);
 }
 
 .next-page__arrow {
-  width: 0.6em;
-  height: 0.6em;
-  transition: transform var(--duration-base) var(--ease-out);
+  flex-shrink: 0;
+  width: 0.8em;
+  height: 0.8em;
+  transition:
+    color var(--duration-base) var(--ease),
+    transform var(--duration-base) var(--ease-out);
 }
 
-.next-page__link:hover .next-page__label {
-  border-color: var(--orange);
+@media (prefers-reduced-motion: reduce) {
+  .next-page__label::after {
+    transition: none;
+  }
 }
 
-.next-page__link:hover .next-page__arrow {
-  color: var(--orange);
-  transform: translateX(-0.35em);
+@media (hover: hover) {
+  .next-page__link:hover .next-page__label::after {
+    clip-path: inset(0);
+  }
+
+  .next-page__link:hover .next-page__arrow {
+    color: var(--orange);
+    transform: translateX(-0.2em);
+  }
+}
+
+.next-page__link:focus-visible .next-page__label::after {
+  clip-path: inset(0);
 }

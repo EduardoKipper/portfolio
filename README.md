@@ -12,7 +12,7 @@ Site pessoal com projetos, experiência e currículo em PDF, em português e ing
 ![Vite 8](https://img.shields.io/badge/Vite-8-0a0a0c?logo=vite)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-0a0a0c?logo=cloudflare)
 
-<a href="https://edukipper.dev"><img src="docs/imagens/inicio.webp" alt="Página inicial: nome, cargo, foto e os projetos em destaque como teclas de um piano" width="100%" /></a>
+<a href="https://edukipper.dev"><img src="docs/imagens/inicio.webp" alt="Página inicial desenhada a lápis: nome em letra de bloco, retrato a grafite e os projetos em destaque como teclas de um piano" width="100%" /></a>
 
 </div>
 
@@ -25,11 +25,13 @@ Site pessoal com projetos, experiência e currículo em PDF, em português e ing
 - **Currículo em PDF gerado do conteúdo.** Editou um texto do site, o próximo build já sai com o currículo atualizado, legível por leitores automáticos (ATS).
 - **Painel de edição sem servidor.** Em `/admin`, o Sveltia CMS grava cada mudança como um commit.
 - **Acessibilidade testada.** axe-core nas páginas principais, contraste das cores conferido em teste, navegação por teclado e respeito a quem prefere menos movimento.
-- **Ilustrações em código.** A linha de produção, a cidade, a noite e a pista são SVG e CSS, sem biblioteca de desenho. O piano toca de verdade.
+- **Desenhado a lápis, em código.** Letras, botões, linhas e cenas usam o mesmo traço, medido em desenhos que fiz em 2020. As cenas são SVG e CSS, sem biblioteca de desenho. O piano toca de verdade.
+- **Página inicial em cenas.** Uma rolagem leva a esteira até a próxima parada. Quem conduz é a rolagem normal da página, com roda, toque ou teclado.
+- **Um segredo no rodapé.** Só é baixado por quem encontra.
 
-|                                      Projetos                                       |                               Piano tocável                               |                                Cidade em miniatura                                 |
-| :---------------------------------------------------------------------------------: | :-----------------------------------------------------------------------: | :--------------------------------------------------------------------------------: |
-| <img src="docs/imagens/projetos.webp" alt="Lista de projetos com prévia ao lado" /> | <img src="docs/imagens/piano.webp" alt="Piano tocável na página Sobre" /> | <img src="docs/imagens/cidade.webp" alt="Cidade isométrica com fila na rodovia" /> |
+|                                             Projetos                                             |                                    Piano tocável                                    |                                 Cidade a lápis                                  |
+| :----------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: |
+| <img src="docs/imagens/projetos.webp" alt="Lista de projetos com uma ficha desenhada ao lado" /> | <img src="docs/imagens/piano.webp" alt="Piano a lápis, tocável, na página Sobre" /> | <img src="docs/imagens/cidade.webp" alt="Cidade a lápis com fila na rodovia" /> |
 
 ## Tecnologias
 
@@ -72,9 +74,10 @@ src/
   components/  Peças reutilizáveis
   content/     Textos do site, em pt/ e en/, e o formato deles (schema.ts)
   resume/      Currículo em PDF
-  styles/      Cores, tipografia e estilos globais
+  styles/      Cores, letras, peças a lápis e estilos globais
+  fonts/       As três letras desenhadas
 public/        Imagens e painel de edição
-scripts/       Pré-renderização das páginas
+scripts/       Pré-renderização das páginas e gerador das peças a lápis
 docs/          Documentação
 ```
 
@@ -84,7 +87,7 @@ Para mudar um texto, edite `src/content/` ou use o painel. Nenhum texto do site 
 
 - [Arquitetura](docs/arquitetura.md): pastas, rotas, pré-renderização e publicação.
 - [Conteúdo e idiomas](docs/conteudo-e-idiomas.md): como os textos são organizados.
-- [Identidade visual](docs/identidade-visual.md): cores, tipografia e componentes.
+- [Identidade visual](docs/identidade-visual.md): o traço, as cores, as letras e os desenhos.
 - [Currículo em PDF](docs/curriculo.md): como ele é gerado.
 - [Painel de edição](docs/painel-admin.md): como editar pelo navegador.
 - [Decisões](docs/decisoes.md): o que foi escolhido e por quê.

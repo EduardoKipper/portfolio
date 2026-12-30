@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { SectionProps } from './SectionProps'
 import { ProjectPreview, ProjectRow } from '../components/ProjectRow'
 import type { Project } from '../content/schema'
@@ -11,23 +11,8 @@ export function Projects({ titleAs: Title = 'h2' }: SectionProps) {
   const others = projects.items.filter((project) => !project.featured)
   const first = featured[0] ?? projects.items[0]
 
-  const sectionRef = useRef<HTMLElement>(null)
   const [activeSlug, setActiveSlug] = useState(first.slug)
   const active = projects.items.find((project) => project.slug === activeSlug) ?? first
-
-  // Leva o disco de luz até a altura do projeto ativo, também quando a janela muda de tamanho.
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    const placeLight = () => {
-      const row = section.querySelector<HTMLElement>('[data-active="true"]')
-      if (!row) return
-      section.style.setProperty('--light-y', `${row.offsetTop + row.offsetHeight / 2}px`)
-    }
-    placeLight()
-    window.addEventListener('resize', placeLight)
-    return () => window.removeEventListener('resize', placeLight)
-  }, [activeSlug])
 
   // Sob um h1 os subtítulos descem um nível a menos, para a hierarquia não pular o h2.
   const [Sub, featuredLevel, otherLevel] =
@@ -49,13 +34,7 @@ export function Projects({ titleAs: Title = 'h2' }: SectionProps) {
   )
 
   return (
-    <section
-      id="projetos"
-      ref={sectionRef}
-      className="panel scene-dark projects"
-      aria-labelledby="projetos-titulo"
-    >
-      <div className="projects__light" aria-hidden="true" />
+    <section id="projetos" className="projects" aria-labelledby="projetos-titulo">
       <div className="container projects__layout">
         <div className="projects__identity">
           <header className="projects__header">
@@ -69,10 +48,10 @@ export function Projects({ titleAs: Title = 'h2' }: SectionProps) {
         <div className="projects__index">
           {renderRows(featured, featuredLevel)}
           {others.length > 0 && (
-            <>
+            <div className="projects__others">
               <Sub className="projects__subtitle">{home.projects.moreTitle}</Sub>
               {renderRows(others, otherLevel)}
-            </>
+            </div>
           )}
         </div>
       </div>

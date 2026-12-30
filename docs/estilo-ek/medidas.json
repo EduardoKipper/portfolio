@@ -1,0 +1,89 @@
+{
+  "grifo": {
+    "tracos": 1084,
+    "diagonal_px": 886,
+    "largura_mil": [1.6, 3.39, 5.65],
+    "pontas_soltas_pct": 25,
+    "variacao_no_traco": 0.322,
+    "ponta_sobre_meio": [0.899, 1.164, 1.579],
+    "comprimento_mil": [12, 16, 25, 53],
+    "reta_mil": [8, 12, 22],
+    "corda_sobre_arco": [0.906, 0.948, 0.972],
+    "reto_pct": 31,
+    "giro_por_quina": [25.364, 35.647, 49.674, 65.825],
+    "direcoes_15graus": [11, 5, 5, 5, 4, 5, 11, 11, 10, 11, 11, 12],
+    "pressao": [0.424, 0.671, 0.788],
+    "tom_dentro_pct": {
+      "papel": 18,
+      "claro": 20,
+      "medio": 36,
+      "preto": 27
+    },
+    "preto_cheio_pct": 3.0,
+    "hachura": {
+      "janelas": 1032,
+      "passo_px_print": [3.8, 5.0, 6.5],
+      "passo_mil": [4.2, 5.6, 7.3],
+      "coerencia": [0.637],
+      "direcoes_15graus_pct": [6, 2, 2, 1, 0, 1, 2, 3, 39, 23, 13, 8]
+    }
+  },
+  "raposa": {
+    "tracos": 48,
+    "diagonal_px": 388,
+    "largura_mil": [5.47, 8.16, 11.89],
+    "pontas_soltas_pct": 26,
+    "variacao_no_traco": 0.312,
+    "ponta_sobre_meio": [0.978, 1.181, 1.441],
+    "comprimento_mil": [46, 95, 138, 312],
+    "reta_mil": [33, 51, 100],
+    "corda_sobre_arco": [0.896, 0.959, 0.974],
+    "reto_pct": 39,
+    "giro_por_quina": [15.947, 25.01, 40.296, 65.111],
+    "direcoes_15graus": [11, 4, 12, 8, 5, 17, 20, 4, 6, 8, 3, 3],
+    "pressao": [0.4, 0.6, 0.847],
+    "tom_dentro_pct": {
+      "papel": 10,
+      "claro": 58,
+      "medio": 28,
+      "preto": 4
+    },
+    "preto_cheio_pct": 0.9,
+    "hachura": {
+      "janelas": 39,
+      "passo_px_print": [2.2, 5.5, 6.8],
+      "passo_mil": [5.8, 14.2, 17.4],
+      "coerencia": [0.538],
+      "direcoes_15graus_pct": [10, 3, 13, 23, 5, 0, 3, 8, 3, 23, 5, 5]
+    }
+  },
+  "coruja": {
+    "tracos": 102,
+    "diagonal_px": 630,
+    "largura_mil": [3.17, 4.36, 6.17],
+    "pontas_soltas_pct": 37,
+    "variacao_no_traco": 0.232,
+    "ponta_sobre_meio": [0.948, 1.08, 1.376],
+    "comprimento_mil": [24, 41, 120, 225],
+    "reta_mil": [19, 31, 65],
+    "corda_sobre_arco": [0.935, 0.967, 0.979],
+    "reto_pct": 51,
+    "giro_por_quina": [13.043, 19.52, 30.61, 43.383],
+    "direcoes_15graus": [16, 4, 4, 7, 7, 21, 18, 9, 6, 3, 2, 4],
+    "pressao": [0.286, 0.455, 0.765],
+    "tom_dentro_pct": {
+      "papel": 32,
+      "claro": 56,
+      "medio": 11,
+      "preto": 1
+    },
+    "preto_cheio_pct": 0.3,
+    "hachura": {
+      "janelas": 50,
+      "passo_px_print": [3.6, 5.5, 7.4],
+      "passo_mil": [5.7, 8.7, 11.8],
+      "coerencia": [0.699],
+      "direcoes_15graus_pct": [8, 0, 18, 24, 8, 6, 14, 8, 10, 4, 0, 0]
+    }
+  }
+}

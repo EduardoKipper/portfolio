@@ -16,6 +16,19 @@ interface ProjectRowProps {
   onActivate?: () => void
 }
 
+/**
+ * Nome a lápis que é riscado de laranja por trás, linha por linha, quando o link recebe o mouse ou
+ * o foco. A cópia do texto só dá a medida da pintura: vem do CSS e ninguém a lê.
+ */
+export function SwipedName({ children }: { children: string }) {
+  return (
+    <span className="swiped">
+      <span className="swiped__paint" data-text={children} aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
 /** Projeto na lista: o nome é o único link e a área clicável cobre a linha toda. */
 export function ProjectRow({
   project,
@@ -35,7 +48,7 @@ export function ProjectRow({
           onMouseEnter={onActivate}
           onFocus={onActivate}
         >
-          {project.title}
+          <SwipedName>{project.title}</SwipedName>
         </Link>
       </Heading>
       <p className="project-row__meta">
@@ -72,7 +85,7 @@ export function ProjectResult({ value }: { value: string }) {
   )
 }
 
-/** Prévia do projeto em foco. Só visual: o mesmo conteúdo está na lista e no detalhe. */
+/** Ficha do projeto em foco. Só visual: o mesmo conteúdo está na lista e no detalhe. */
 export function ProjectPreview({ project }: { project: Project }) {
   const result = project.results[0]
   // React e React Native usam o mesmo desenho; na prévia ele aparece uma vez só.
@@ -91,7 +104,7 @@ export function ProjectPreview({ project }: { project: Project }) {
         {icons.length > 0 && (
           <div className="project-preview__icons">
             {icons.map((Icon, index) => (
-              <Icon key={index} {...iconProps} size="1.5rem" />
+              <Icon key={index} {...iconProps} className="icon sketch-icon" size="1.75rem" />
             ))}
           </div>
         )}

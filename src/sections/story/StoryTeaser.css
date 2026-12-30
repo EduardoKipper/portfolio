@@ -1,19 +1,22 @@
-/* Convite para a história: a frase grande no escuro, e alguém escondido olhando de volta. */
+/* Convite para a história: a frase grande e, na moita, alguém escondido olhando de volta. */
+.teaser {
+  position: relative;
+  overflow: hidden;
+}
+
 .teaser__layout {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
   padding-block: var(--section-padding);
 }
 
 .teaser__text {
   max-width: 17em;
-  font-size: clamp(1.75rem, 1.05rem + 3vw, 4rem);
-  font-stretch: var(--width-heading);
-  font-weight: var(--font-weight-light);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+  font-family: var(--font-line);
+  font-size: clamp(1.875rem, 1.25rem + 2.3vw, 3.5rem);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.12;
 }
 
 .teaser__link {
@@ -40,31 +43,73 @@
   transform: translateX(4px);
 }
 
-.teaser__eyes {
-  position: absolute;
-  right: max(var(--gutter) * 2, 9vw);
-  bottom: 22%;
-  width: clamp(3.25rem, 5vw, 5rem);
-  fill: var(--orange);
-  filter: drop-shadow(0 0 0.5rem var(--orange));
+.teaser__bush {
+  position: relative;
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: end;
+  width: min(100%, 26rem);
 }
 
-/* Abre os olhos quando o painel aparece e pisca uma vez; a pessoa faz piscar de novo. */
+/* O recorte fica na mesma célula da moita, com o pé no chão dela. */
+.teaser__paper {
+  position: relative;
+  grid-row: 3;
+  grid-column: 1;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 26rem);
+  height: 118%;
+  margin-bottom: 1.75rem;
+}
+
+.teaser__eye {
+  fill: var(--orange);
+}
+
+/* A moita ocupa a direita, do alto da frase ao pé do convite. */
+@media (min-width: 60rem) {
+  .teaser__layout {
+    grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 35%);
+    column-gap: var(--space-6);
+    padding-block: var(--space-8);
+  }
+
+  .teaser__text {
+    grid-row: 2;
+  }
+
+  .teaser__link {
+    grid-row: 3;
+  }
+
+  .teaser__bush,
+  .teaser__paper {
+    grid-area: 1 / 2 / -1;
+    width: 100%;
+  }
+
+  .teaser__paper {
+    height: 108%;
+  }
+}
+
+/* Abre os olhos quando a moita aparece e pisca uma vez; a pessoa faz piscar de novo. */
 @media (prefers-reduced-motion: no-preference) {
   .teaser[data-entrance='waiting'] .teaser__eyes {
     opacity: 0;
   }
 
-  .teaser__eyes path {
+  .teaser__eye {
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  .teaser[data-entrance='playing'] .teaser__eyes path {
+  .teaser[data-entrance='playing'] .teaser__eye {
     animation: teaser-wake 2.4s 500ms both;
   }
 
-  .teaser:hover .teaser__eyes path {
+  .teaser:hover .teaser__eye {
     animation: teaser-blink 260ms;
   }
 }

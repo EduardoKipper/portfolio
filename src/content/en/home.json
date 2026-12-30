@@ -17,10 +17,10 @@
       "stackKey": "stack"
     },
     "photo": {
-      "src": "/images/hero-eduardo-kipper.webp",
-      "alt": "Eduardo Kipper smiling, wearing an orange hoodie",
-      "width": 1400,
-      "height": 788
+      "src": "/images/retrato-eduardo-kipper.avif",
+      "alt": "Pencil portrait of Eduardo Kipper smiling, wearing an orange hoodie",
+      "width": 1080,
+      "height": 1031
     }
   },
   "highlights": {
@@ -53,7 +53,7 @@
     ]
   },
   "projects": {
-    "title": "Everything here started with a problem.",
+    "title": "Everything here started with a problem.",
     "intro": "Web systems, apps, automations and dashboards. For each project, I tell you what I did and how it turned out.",
     "moreTitle": "More projects"
   },
@@ -234,7 +234,7 @@
         "tempo": "Allegro, traffic permitting",
         "title": "The highway is innocent",
         "text": "In city games like Cities: Skylines, what I really enjoy is the planning. When the highway jams, I look for where the line starts: it could be a neighborhood with no buses, or rush hour. At work, the line was made of hotel bookings, checked by hand, one by one. Opening another street wasn't an option, so I built HUNIT Control. Today it goes through the bookings, and the line keeps moving.",
-        "caption": "Miniature city with a line of cars on the highway. The neighborhood with one exit is looking the other way."
+        "caption": "Pencil-drawn city with a line of cars on the highway. The neighborhood with one exit is looking the other way."
       },
       {
         "topic": "racing",
@@ -246,7 +246,7 @@
     ],
     "piano": {
       "label": "Piano",
-      "hint": "Your turn. Click or tap a piano key to start. Then use your computer keyboard too: A to K for white keys, W, E, T, Y and U for black ones. Even the beginning counts."
+      "hint": "Your turn. Click or tap a piano key to start. On a computer, the letters on your keyboard play too. Even the beginning counts."
     },
     "stealth": {
       "hidden": "Hidden",

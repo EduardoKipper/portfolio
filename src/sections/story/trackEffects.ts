@@ -1,4 +1,4 @@
-/* O que voa quando o pneu estoura: fumaça, faíscas e a flecha. Só existe depois da flechada. */
+/* O que voa quando o pneu estoura: rabiscos de fumaça, faíscas e a flecha. Só existe depois da flechada. */
 import arrow from '../../cursor/arrow-lit.svg'
 import type { Point } from './trackCourse'
 
@@ -20,16 +20,28 @@ function flash(shape: Element, frames: Keyframe[], options: KeyframeAnimationOpt
   else shape.remove()
 }
 
+/** Rolo de fumaça rabiscado: uma volta de lápis por cima da outra, em retas curtas. */
+const scribble = (turns: number, lean: number) => {
+  const steps = Math.round(turns * 9)
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const angle = lean + (step * 2 * Math.PI) / 9
+    const radius = 5 + (16 * step) / steps + 3.5 * Math.sin(step * 1.7 + lean)
+    const [x, y] = [radius * Math.cos(angle), 0.8 * radius * Math.sin(angle)]
+    return `${step ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+  }).join('')
+}
+const scribbles = [scribble(2.2, 0), scribble(1.7, 2), scribble(2.6, 4)]
+
 /** Nuvem que nasce debaixo do pneu, cresce, anda um pouco com o carro e se desfaz. */
 export function puff(layer: Element, { x, y }: Point, heading: number, dust: boolean) {
-  const shape = draw(layer, 'circle', {
+  const shape = draw(layer, 'path', {
     class: dust ? 'track__puff track__puff--dust' : 'track__puff',
-    r: between(20, 32).toFixed(1),
+    d: scribbles[Math.floor(Math.random() * scribbles.length)],
   })
   const turned = heading + between(-0.7, 0.7)
   const drift = between(14, 34)
   const [endX, endY] = [x + drift * Math.cos(turned), y + drift * Math.sin(turned)]
-  const strength = between(0.4, 0.8)
+  const strength = between(0.45, 0.9)
   flash(
     shape,
     [

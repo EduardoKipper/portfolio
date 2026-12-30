@@ -17,6 +17,11 @@ html {
   }
 }
 
+::selection {
+  background: color-mix(in srgb, var(--orange) 44%, var(--paper));
+  color: var(--ink);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -24,7 +29,6 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-body);
-  font-stretch: var(--width-body);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   cursor: var(--cursor-default);
@@ -35,29 +39,49 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-stretch: var(--width-heading);
+  font-family: var(--font-label);
   font-weight: var(--font-weight-bold);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: var(--leading-tight);
   text-wrap: balance;
 }
 
+/* Títulos grandes em letra de forma hachurada; abaixo de 2,5rem os riscos se misturariam. */
+h1,
+h2 {
+  font-family: var(--font-block);
+}
+
+/*
+ * Em camada própria o texto não usa subpixel, que tinge a hachura fina de azul e vermelho. Com
+ * transform o título prenderia a área clicável dos links (::after), que passa dele. Os títulos em
+ * outra letra não precisam da camada.
+ */
+:is(h1, h2):not(
+  .visually-hidden,
+  .project-row__title,
+  .project-spec__title,
+  .teaser__text,
+  .line__title,
+  .not-found__title
+) {
+  will-change: opacity;
+}
+
 h1 {
   font-size: var(--text-h1);
-  letter-spacing: -0.035em;
 }
 
 h2 {
   font-size: var(--text-h2);
-  letter-spacing: -0.03em;
 }
 
 /* Classes para manter o tamanho de h3/h4 quando o nível do título é deslocado por acessibilidade. */
 h3,
 .heading-3 {
   font-size: var(--text-h3);
+  font-family: var(--font-label);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
@@ -113,11 +137,6 @@ button {
 :focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
   outline-offset: var(--focus-offset);
-}
-
-::selection {
-  background: var(--orange);
-  color: var(--ink);
 }
 
 button,

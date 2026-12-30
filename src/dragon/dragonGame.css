@@ -1,0 +1,281 @@
+/* O dragão do rodapé, em tela cheia: a cena em cima e o que se aperta embaixo. */
+.dragon-game {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* A página de trás não rola enquanto se joga. */
+html:has(.dragon-game[open]) {
+  overflow: hidden;
+}
+
+.dragon-game__title {
+  margin: 0;
+  font-family: var(--font-block);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  line-height: var(--leading-tight);
+}
+
+.dragon-game__leave {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--gutter);
+  min-height: var(--target-min);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  cursor: var(--cursor-action);
+  font-family: var(--font-label);
+  font-size: 1rem;
+}
+
+/* ---- Escolha da classe ---- */
+
+.dragon-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--gutter));
+  min-height: 100%;
+  padding: var(--space-6) var(--gutter) var(--space-3);
+  margin-inline: auto;
+}
+
+.dragon-choice__opening {
+  display: grid;
+  align-items: end;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+}
+
+.dragon-choice__intro {
+  max-width: 34ch;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lead);
+}
+
+.dragon-choice__dragon {
+  width: auto;
+  max-width: 100%;
+  height: min(44dvh, 26rem);
+  overflow: visible;
+}
+
+.dragon-choice__label {
+  padding-top: var(--space-2);
+  margin: 0 0 var(--space-1);
+  background: var(--line-top);
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
+}
+
+.dragon-choice__classes {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.class-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  background: none;
+  border-image: var(--frame);
+  color: var(--text);
+  cursor: var(--cursor-action);
+  font: inherit;
+  gap: 0.25rem;
+  isolation: isolate;
+  text-align: left;
+}
+
+.dragon-choice__classes li:nth-child(even) .class-card {
+  border-image: var(--frame-b);
+}
+
+/* A pintura do cartão apontado, quase lisa por causa do texto. */
+.class-card::before {
+  position: absolute;
+  z-index: -1;
+  background: var(--hatch-orange-soft);
+  clip-path: var(--painted);
+  content: '';
+  inset: 1px;
+  opacity: 0;
+}
+
+.class-card:hover::before,
+.class-card:focus-visible::before {
+  opacity: 1;
+}
+
+.class-card__hero {
+  width: 100%;
+  height: clamp(6rem, 19dvh, 11rem);
+  overflow: visible;
+}
+
+.class-card__name {
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
+}
+
+.class-card__about {
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.class-card:hover .class-card__about,
+.class-card:focus-visible .class-card__about {
+  color: var(--text);
+}
+
+/* ---- Luta: placar em cima, cena no meio e o que se aperta embaixo, perto do polegar ---- */
+
+.dragon-battle {
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  max-width: 78rem;
+  min-height: 100%;
+  padding: var(--space-6) var(--gutter) var(--space-3);
+  margin-inline: auto;
+}
+
+.dragon-battle__panel {
+  display: grid;
+  align-content: start;
+  min-height: var(--panel, 13.5rem);
+  padding-top: var(--space-1);
+}
+
+/* Altura do maior estado de cada classe: a cena fica parada de uma rodada para a outra. */
+.dragon-battle[data-hero='bard'] {
+  --panel: 21rem;
+}
+
+.dragon-battle[data-hero='sorcerer'] {
+  --panel: 17rem;
+}
+
+/* Sempre ocupa a linha: o painel não pula quando a frase aparece. */
+.dragon-battle__news {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.dragon-battle__news:empty {
+  min-height: 0;
+}
+
+.dragon-battle__end {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.dragon-battle__end p {
+  margin: 0;
+  font-size: var(--text-lead);
+}
+
+.dragon-battle__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--space-1);
+  gap: var(--space-1) var(--space-2);
+}
+
+@media (max-width: 47.99rem) {
+  .dragon-choice {
+    justify-content: start;
+  }
+
+  .dragon-choice__opening {
+    gap: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .dragon-choice__dragon {
+    height: 20dvh;
+    justify-self: end;
+  }
+
+  .dragon-choice__classes {
+    gap: var(--space-1);
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .class-card {
+    padding: var(--space-1) 0.75rem 0.75rem;
+  }
+
+  .class-card__hero {
+    height: 6rem;
+  }
+
+  .class-card__about {
+    font-size: var(--text-meta);
+  }
+
+  .dragon-battle {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Janela baixa: a pauta do bardo encolhe para a cena não sair da tela. */
+@media (max-height: 46rem) {
+  .dragon-battle[data-hero='bard'] {
+    --panel: 17.5rem;
+  }
+
+  /* A mesma proporção de antes: mais larga, ela cortaria a primeira e a última trilha. */
+  .dragon-battle .lullaby__staff {
+    width: min(26.5rem, 100%);
+    height: 7rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dragon-game[open] {
+    animation: dragon-page 260ms var(--ease-out);
+  }
+
+  .class-card::before {
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+}
+
+@keyframes dragon-page {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

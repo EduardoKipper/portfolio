@@ -1,0 +1,27 @@
+/*
+ * Letras a lápis, geradas por docs/estilo-ek/letras.py a partir da Mona Sans (licença OFL em
+ * src/fonts/OFL.txt). Cada uma tem um peso só: as faixas largas evitam negrito e largura falsos.
+ */
+@font-face {
+  font-family: 'EK Bloco';
+  src: url('../fonts/ek-bloco.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EK Linha';
+  src: url('../fonts/ek-linha.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EK Letra';
+  src: url('../fonts/ek-letra.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}

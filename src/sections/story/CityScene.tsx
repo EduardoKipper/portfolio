@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { useContent } from '../../i18n/LocaleContext'
 import { CityDrawing } from './cityDrawing'
-import { VIEW, screen } from './cityGeometry'
 import { markerSpot } from './cityPlan'
 import { createTraffic } from './cityTraffic'
+import { VIEW, project } from './cityView'
 import type { SceneProps } from './SceneProps'
 import { useEntrance } from './useEntrance'
 import './CityScene.css'
 
 /** Pé do alfinete, em fração do desenho. */
-const [footX, footY] = screen(markerSpot)
+const [footX, footY] = project(...markerSpot)
 const foot = {
-  '--foot-x': `${(((footX - VIEW.x) / VIEW.w) * 100).toFixed(2)}%`,
-  '--foot-y': `${(((footY - VIEW.y) / VIEW.h) * 100).toFixed(2)}%`,
+  '--foot-x': `${((footX / VIEW.w) * 100).toFixed(2)}%`,
+  '--foot-y': `${((footY / VIEW.h) * 100).toFixed(2)}%`,
 } as CSSProperties
 
 /** Liga o trânsito ao relógio da tela; sem animação, ele pula direto para o fim. */
@@ -41,7 +41,7 @@ function useTraffic(isAnimated: boolean) {
 }
 
 /**
- * Cidade isométrica: a fila enche a rodovia, mas nasce na única rua que sai do bairro. Segredo: uma
+ * Cidade a lápis: a fila enche a rodovia, mas nasce na única rua que sai do bairro. Segredo: uma
  * flechada nesse ponto abre a segunda saída, e a fila anda; outra trava tudo de novo.
  */
 export function CityScene({ caption, children }: SceneProps) {

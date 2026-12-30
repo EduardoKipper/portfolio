@@ -1,7 +1,7 @@
-/* Liga a corrida simulada ao desenho: onde pôr o carro, o rastro e as marcas a cada quadro. */
+/* Liga a corrida simulada ao desenho: onde pôr o carro, os riscos de velocidade e as marcas a cada quadro. */
 import { ahead, round, toTheRight, type CircuitName, type Point, type Pose } from './trackCourse'
 import { draw, puff, spark, stickArrow } from './trackEffects'
-import { createLap, planOf, WHEELBASE } from './trackLap'
+import { createLap, planOf, TREAD, WHEELBASE } from './trackLap'
 import { createDetour, createSkid, SKID_TIME, type Detour, type Skid } from './trackSkid'
 
 /** O que acontece se clicarem no carro: outra volta, uma flechada no pneu ou a volta à pista. */
@@ -11,8 +11,8 @@ export type Action = 'lap' | 'shoot' | 'recover'
 export const place = ({ x, y, heading }: Pose) =>
   `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((heading * 180) / Math.PI).toFixed(2)})`
 
-/** Rastro das lanternas: o mesmo traço em camadas cada vez mais curtas, que somadas o desfazem. */
-export const TRAIL = { layers: 12, seconds: 0.4, steps: 24 }
+/** Riscos de velocidade: o mesmo traço em camadas mais curtas, que somadas o apagam no fim. */
+export const TRAIL = { layers: 4, seconds: 0.4, steps: 24 }
 
 /** Por quanto tempo, em segundos, o lugar por onde o carro passou ainda vale como acerto. */
 const LATE_SHOT = 0.35
@@ -58,8 +58,8 @@ function createDriver(
   const { circuit, line, poseAt, start } = plan
   const { car: size, width, height } = circuit
   const car = traffic.querySelector('.track__car')!
-  const beams = traffic.querySelector('.track__beams')!
-  const trail = [...traffic.querySelectorAll('.track__trail > g')]
+  const flash = traffic.querySelector('.track__flash')!
+  const trail = [...traffic.querySelectorAll('.track__trail > path')]
   const ground = traffic.querySelector('.track__marks')!
   const air = traffic.querySelector('.track__smoke')!
 
@@ -90,19 +90,19 @@ function createDriver(
 
   /** Roda de trás: a da direita (1) é a que leva a flechada. */
   const wheel = (pose: Pose, side: number) =>
-    toTheRight(ahead(pose, (-size * WHEELBASE) / 2), side * size * 0.165)
+    toTheRight(ahead(pose, (-size * WHEELBASE) / 2), side * size * TREAD)
 
   function drawTrail(isMoving: boolean) {
     const poses = Array.from({ length: TRAIL.steps + 1 }, (_, step) =>
       poseAgo((TRAIL.seconds * step) / TRAIL.steps),
     )
     const [left, right] = [-1, 1].map((side) =>
-      poses.map((pose) => toTheRight(ahead(pose, -size / 2), side * size * 0.14)),
+      poses.map((pose) => toTheRight(ahead(pose, -size / 2), side * size * 0.105)),
     )
     trail.forEach((layer, index) => {
       const steps = Math.max(1, Math.round(TRAIL.steps * (1 - index / TRAIL.layers) ** 1.4))
       const d = isMoving ? smooth(left.slice(0, steps + 1)) + smooth(right.slice(0, steps + 1)) : ''
-      for (const path of layer.children) path.setAttribute('d', d)
+      layer.setAttribute('d', d)
     })
   }
 
@@ -110,7 +110,19 @@ function createDriver(
   function drawScar({ traveled, poseAfter }: Skid) {
     const distance = traveled(slid)
     const poses = [0, ...marksBetween(0, distance, 5), distance].map(poseAfter)
-    const tracks = [-1, 1].map((side) => smooth(poses.map((pose) => wheel(pose, side))))
+    // Rabisco: cada pneu são duas passadas de lápis, que se abrem e se fecham sem acertar uma à outra.
+    const tracks = [-1, 1].flatMap((side) =>
+      [-1, 1].map((pass) =>
+        smooth(
+          poses.map((pose, step) =>
+            toTheRight(
+              { ...pose, ...wheel(pose, side) },
+              pass * (1.6 + Math.sin(step * 2.4 + pass)),
+            ),
+          ),
+        ),
+      ),
+    )
     scar?.setAttribute('d', tracks.join(''))
   }
 
@@ -188,7 +200,7 @@ function createDriver(
     isHurried = false
     scar = draw(ground, 'path', { class: 'track__scar' })
     arrow?.remove()
-    arrow = stickArrow(car, { x: (-size * WHEELBASE) / 2, y: size * 0.165 })
+    arrow = stickArrow(car, { x: (-size * WHEELBASE) / 2, y: size * TREAD })
     while (ground.childElementCount >= 2 * SCARS) ground.firstElementChild?.remove()
     offer('recover')
     if (!isStill) return run()
@@ -210,7 +222,7 @@ function createDriver(
     skid = undefined
     detour = createDetour(plan, rest, lap.distance())
     lap.rejoin(detour.start, detour.end)
-    beams.animate?.({ opacity: [0.2, 1, 0.2, 1] }, 320)
+    flash.animate?.({ opacity: [0, 1, 0, 1, 0] }, 420)
     offer('shoot')
     run()
   }
@@ -220,8 +232,8 @@ function createDriver(
       isHurried = true
       return recover()
     }
-    // No meio de uma volta, ele pisca o farol: ouviu o pedido e vai passar direto pela linha.
-    if (lap.running) beams.animate?.({ opacity: [1, 0.1, 1, 0.1, 1] }, 420)
+    // No meio de uma volta, ele dá um sinal: ouviu o pedido e vai passar direto pela linha.
+    if (lap.running) flash.animate?.({ opacity: [0, 1, 0, 1, 0] }, 520)
     lap.request()
     offer('shoot')
     run()

@@ -6,27 +6,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getContent } from '../../i18n/content'
 import { CityScene } from './CityScene'
 import {
-  EXIT,
-  HIGHWAY,
   LENGTH,
-  MEDIAN,
-  SECOND_EXIT,
   cars,
   houses,
   isBehind,
   lanes,
   marker,
-  mouths,
   pieces,
   poseAt,
-  shells,
-  streets,
   type Car,
-  type Footprint,
   type Piece,
   type Pose,
 } from './cityPlan'
+import { MEDIAN, laneLines, streets } from './cityShapes'
 import { createTraffic, type Traffic } from './cityTraffic'
+import { SCALE, VIEW, leanOf, project } from './cityView'
 
 const follows = (first: Element, second: Element) =>
   Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -75,22 +69,36 @@ function outline({ model }: Car, { x, y, heading }: Pose) {
     x + ahead * dx - right * dy,
     y + ahead * dy + right * dx,
   ]
-  const base = (back: number, front: number, wide: number) => [
-    at(front, -wide),
-    at(front, wide),
-    at(back, wide),
-    at(back, -wide),
-  ]
   const [long, wide] = [LENGTH[model] / 2, model === 'truck' ? 0.23 : 0.2]
-  const corners = base(-long, long, wide)
-  // O volume desenhado, para saber o que um carro esconde do outro.
-  const blocks = [{ base: corners, height: 0.62 }]
-  if (model !== 'truck') {
-    const { width, belt, cabin } = shells[model]
-    blocks[0] = { base: base(-long, long, width / 2), height: belt }
-    blocks.push({ base: base(...cabin.low, width / 2 - 0.02), height: cabin.z })
-  }
-  return { at: at(0, 0), heading, dx, dy, corners, blocks }
+  const corners = [at(long, -wide), at(long, wide), at(-long, wide), at(-long, -wide)]
+  const drawn = drawnBox(model, { x, y, heading })
+  // As rodas são os dois cantos de baixo do desenho, um pouco para dentro.
+  const [back, front] = drawn
+  const wheels = [0.2, 0.8].map((part): Spot => [
+    back[0] + (front[0] - back[0]) * part,
+    back[1] + (front[1] - back[1]) * part,
+  ])
+  return { at: at(0, 0), heading, dx, dy, corners, drawn, wheels }
+}
+
+/** Contorno do desenho na tela, com a mesma inclinação que ele recebe na cena. */
+function drawnBox(model: Car['model'], { x, y, heading }: Pose): Spot[] {
+  const [turn, stretch] = leanOf(heading)
+    .match(/-?[\d.]+/g)!
+    .map(Number)
+  const angle = (turn * Math.PI) / 180
+  const [cx, cy] = project(x, y)
+  const [half, top] = [(LENGTH[model] / 2) * SCALE, model === 'truck' ? -70 : -40]
+  const box: Spot[] = [
+    [-half, 0],
+    [half, 0],
+    [half, top],
+    [-half, top],
+  ]
+  return box.map(([px, py]) => [
+    cx + px * stretch * Math.cos(angle) - py * Math.sin(angle),
+    cy + px * stretch * Math.sin(angle) + py * Math.cos(angle),
+  ])
 }
 
 type Outline = ReturnType<typeof outline>
@@ -102,63 +110,48 @@ const parked = (car: Car) => inQueue.get(car)!
 const isNear = ({ at: [x, y] }: Outline, { at: [otherX, otherY] }: Outline) =>
   Math.hypot(x - otherX, y - otherY) < 2.7
 
-/** Dois retângulos só se tocam quando se sobrepõem em todas as direções dos lados deles. */
-const collide = (first: Outline, second: Outline) =>
-  [first, second].every(({ dx, dy }) =>
-    [
-      [dx, dy],
-      [-dy, dx],
-    ].every(([ax, ay]) => {
-      const [a, b] = [first, second].map(({ corners }) => corners.map(([x, y]) => x * ax + y * ay))
+/** Duas figuras só se tocam quando se sobrepõem em todas as direções dos lados delas. */
+const meet = (first: Spot[], second: Spot[]) =>
+  [first, second].every((shape) =>
+    shape.every(([x, y], index) => {
+      const [nextX, nextY] = shape[(index + 1) % shape.length]
+      const [ax, ay] = [nextY - y, x - nextX]
+      const [a, b] = [first, second].map((spots) => spots.map(([sx, sy]) => sx * ax + sy * ay))
       return Math.max(...a) > Math.min(...b) && Math.max(...b) > Math.min(...a)
     }),
   )
 
-/** Se `first` está na frente de `second` para quem olha: há uma linha no chão que separa os dois. */
-function isInFront(first: Outline, second: Outline) {
-  const nearer = [first, second].flatMap(({ dx, dy }) =>
-    [
-      [dx, dy],
-      [-dy, dx],
-    ].flatMap(([ax, ay]) => {
-      if (Math.abs(ax + ay) < 0.05) return []
-      const side = Math.sign(ax + ay)
-      const [a, b] = [first, second].map(({ corners }) =>
-        corners.map(([x, y]) => (x * ax + y * ay) * side),
-      )
-      if (Math.min(...a) >= Math.max(...b)) return [true]
-      return Math.min(...b) >= Math.max(...a) ? [false] : []
-    }),
-  )
-  return nearer.length > 0 && nearer.every(Boolean)
+const collide = (first: Outline, second: Outline) => meet(first.corners, second.corners)
+
+/** Quem está mais embaixo na tela está mais perto de quem olha. Meia roda não conta. */
+const isInFront = (first: Outline, second: Outline) =>
+  project(...first.at)[1] > project(...second.at)[1] + 4
+
+/** Folga em volta da rua, em pixels do desenho: a grossura do traço e a roda que passa dela. */
+const SLACK = 6
+
+/** Dentro da figura ou encostado nela. */
+function isOn(shape: Spot[], [x, y]: Spot) {
+  let isInside = false
+  let closest = Infinity
+  shape.forEach(([ax, ay], index) => {
+    const [bx, by] = shape[(index + 1) % shape.length]
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) isInside = !isInside
+    const along = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)
+    const part = Math.min(1, Math.max(0, along))
+    closest = Math.min(closest, Math.hypot(x - ax - part * (bx - ax), y - ay - part * (by - ay)))
+  })
+  return isInside || closest < SLACK
 }
 
-/** Se o desenho de um carro chega a cobrir parte do outro na tela. */
-function overlapOnScreen(first: Outline, second: Outline) {
-  const project = ([x, y]: Spot, z = 0): Spot => [(x - y) * 0.866, (x + y) / 2 - z]
-  const pointsOf = ({ base, height }: Outline['blocks'][number]) =>
-    base.flatMap((corner) => [project(corner), project(corner, height)])
-  const sides = [first, second].flatMap(({ dx, dy }) => [project([dx, dy]), project([-dy, dx])])
-  const meet = (a: Spot[], b: Spot[]) =>
-    [...sides, [0, 1] as Spot].every(([sx, sy]) => {
-      const [p, q] = [a, b].map((points) => points.map(([x, y]) => y * sx - x * sy))
-      return Math.max(...p) > Math.min(...q) && Math.max(...q) > Math.min(...p)
-    })
-  return first.blocks.some((block) =>
-    second.blocks.some((other) => meet(pointsOf(block), pointsOf(other))),
-  )
-}
-
-const inside = ({ x0, x1, y0, y1 }: Footprint, [x, y]: Spot) => x > x0 && x < x1 && y > y0 && y < y1
-
-/** Asfalto da rodovia, das ruas do bairro ou da esquina arredondada entre elas. */
-function isAsphalt(spot: Spot) {
-  const { half, radius } = mouths[0]
-  const [aside, above] = [half + radius - Math.abs(spot[0]), spot[1] + radius]
-  const isCorner =
-    aside > 0 && above > 0 && spot[1] <= HIGHWAY.y0 && Math.hypot(aside, above) > radius
-  const isStreet = [...streets, SECOND_EXIT].some((street) => inside(street, spot))
-  return (inside(HIGHWAY, spot) && !inside(MEDIAN, spot)) || isStreet || isCorner
+/** Se a roda está em alguma rua do desenho: a do bairro, a da frente dele, a ponte ou a rodovia. */
+function isOnStreet(wheel: Spot) {
+  const [, y] = wheel
+  const { fast, backFast, back } = laneLines
+  const isOnHighway =
+    (y > streets.slope[2][1] - SLACK && y < fast + SLACK) ||
+    (y > backFast - SLACK && y < back + SLACK)
+  return isOnHighway || Object.values(streets).some((street) => isOn(street, wheel))
 }
 
 const lineOf = (name: Car['lane']) => cars.filter(({ lane }) => lane === name)
@@ -189,7 +182,7 @@ describe('cena da cidade', () => {
     const pin = shapeOf(marker)
     expect(pin.querySelector('.city__pin')).not.toBeNull()
 
-    const asphalt = [...container.querySelectorAll('.city__asphalt')]
+    const asphalt = [...container.querySelectorAll('.city__roads')]
     expect(asphalt.length).toBeGreaterThan(0)
     for (const road of asphalt) {
       expect(follows(road, ring)).toBe(true)
@@ -201,13 +194,16 @@ describe('cena da cidade', () => {
     for (const house of behind) expect(follows(shapeOf(house), pin)).toBe(true)
   })
 
-  it('assenta a cidade no chão: sombras por cima da rua e por baixo de todas as peças', () => {
-    const { container, ring } = renderCity()
-    const shadows = container.querySelector('.city__shadows')!
-    expect(follows(container.querySelector('.city__asphalt')!, shadows)).toBe(true)
-    expect(follows(shadows, ring)).toBe(true)
-    // Filtro refeito a cada quadro pesaria na animação: a borda macia é só traço.
-    expect(container.querySelector('filter')).toBeNull()
+  it('não usa filtro, que seria refeito a cada quadro da animação', () => {
+    expect(renderCity().container.querySelector('filter')).toBeNull()
+  })
+
+  it('não estaciona ninguém fora do quadro', () => {
+    const outside = cars.filter((car) => {
+      const across = parked(car).drawn.map(([x]) => x)
+      return Math.min(...across) >= VIEW.w || Math.max(...across) <= 0
+    })
+    expect(outside.map(nameOf)).toEqual([])
   })
 
   it('pinta de trás para a frente: nada cobre o que está na frente dele', () => {
@@ -220,12 +216,11 @@ describe('cena da cidade', () => {
 
   it('vira cada carro para onde a faixa dele anda, na mão certa', () => {
     const { shapeOf } = renderCity()
-    const middle = (MEDIAN.y0 + MEDIAN.y1) / 2
     for (const car of cars) {
       const { at, heading, dx, dy } = parked(car)
       const [x, y] = at
       // No Brasil se dirige pela direita: o meio da rua fica à esquerda de quem dirige.
-      expect(y < HIGHWAY.y0 ? -x * dy : (y - middle) * dx).toBeGreaterThan(0)
+      expect(y < 0 ? -x * dy : (project(x, y)[1] - MEDIAN) * dx).toBeGreaterThan(0)
 
       const drawn = [...shapeOf(car).querySelectorAll('use')]
       expect(drawn).toHaveLength(1)
@@ -235,8 +230,9 @@ describe('cena da cidade', () => {
 
   it('forma a fila da rua do bairro para trás, cada carro virado para o da frente', () => {
     const exit = lineOf('exit').map(parked)
-    expect(exit[0].at[1]).toBeLessThan(EXIT.y1)
-    expect(exit.at(-1)!.at[1]).toBeGreaterThan(HIGHWAY.y0)
+    // A rua do bairro encontra a rodovia na origem da planta.
+    expect(exit[0].at[1]).toBeLessThan(0)
+    expect(exit.at(-1)!.at[1]).toBeGreaterThan(0)
 
     for (const line of [exit, lineOf('fast').map(parked)]) {
       line.slice(1).forEach(({ at, heading }, index) => {
@@ -250,7 +246,7 @@ describe('cena da cidade', () => {
     }
   })
 
-  it('para os carros perto uns dos outros, sem bater nem subir na calçada', () => {
+  it('para os carros perto uns dos outros, sem bater nem sair da rua desenhada', () => {
     for (const name of ['exit', 'fast'] as const) {
       const line = lineOf(name)
       line.slice(1).forEach(({ stop, model }, index) => {
@@ -263,9 +259,19 @@ describe('cena da cidade', () => {
 
     const all = cars.map(parked)
     all.forEach((car, index) => {
-      expect(car.corners.filter((corner) => !isAsphalt(corner))).toEqual([])
+      expect(car.wheels.filter((wheel) => !isOnStreet(wheel))).toEqual([])
       expect(all.slice(index + 1).filter((other) => collide(car, other))).toEqual([])
     })
+  })
+
+  it('na rodovia, as rodas ficam na linha do chão da faixa', () => {
+    const straight = cars.filter((car) => parked(car).heading % 180 === 0)
+    expect(new Set(straight.map(({ lane }) => lane)).size).toBe(4)
+    for (const car of straight) {
+      for (const [, y] of parked(car).wheels) {
+        expect(Math.abs(y - laneLines[car.lane])).toBeLessThan(4)
+      }
+    }
   })
 
   it('na entrada, cada carro da curva tem um desenho por trecho, sem buraco no caminho', () => {
@@ -394,7 +400,7 @@ describe('segredo da cidade: a flechada que destrava', () => {
     expect(scene).toHaveAttribute('data-entrance', 'playing')
 
     const [first, second] = lineOf('exit')
-    const isParked = (car: Car) => shapeOf(car).querySelector('use') !== null
+    const isParked = (car: Car) => !shapeOf(car).matches('.city__car--moving')
     fireEvent.click(screen.getByRole('button'))
     expect(scene).not.toHaveAttribute('data-entrance')
     expect([first, second].map(isParked)).toEqual([true, true])
@@ -463,8 +469,8 @@ describe('segredo da cidade: a flechada que destrava', () => {
       const list = [...now]
       list.forEach(([car, shape], index) => {
         const note = (problem: string) => problems.add(`${nameOf(car)} ${problem}`)
-        const inView = shape.corners.filter(([x]) => x > HIGHWAY.x0 && x < HIGHWAY.x1)
-        if (!inView.every(isAsphalt)) note(`fora da rua em ${time.toFixed(2)} s`)
+        const inView = shape.wheels.filter(([x]) => x > 0 && x < VIEW.w)
+        if (!inView.every(isOnStreet)) note(`fora da rua em ${time.toFixed(2)} s`)
         for (const [other, otherShape] of list.slice(index + 1)) {
           if (!isNear(shape, otherShape)) continue
           if (collide(shape, otherShape)) note(`bate em ${nameOf(other)} em ${time.toFixed(2)} s`)
@@ -494,8 +500,7 @@ describe('segredo da cidade: a flechada que destrava', () => {
       painted.forEach((first, index) => {
         for (const later of painted.slice(index + 1)) {
           const [under, over] = [now.get(first)!, now.get(later)!]
-          if (!isNear(under, over)) continue
-          if (!isInFront(under, over) || !overlapOnScreen(under, over)) continue
+          if (!isInFront(under, over) || !meet(under.drawn, over.drawn)) continue
           problems.add(`${nameOf(later)} por cima de ${nameOf(first)} em ${time.toFixed(2)} s`)
         }
       })

@@ -662,6 +662,12 @@ collections:
               - { name: switchLanguage, label: Trocar de idioma, widget: string, i18n: true }
               - { name: systemCursor, label: Voltar ao cursor normal, widget: string, i18n: true }
               - { name: arrowCursor, label: Usar a flecha como cursor, widget: string, i18n: true }
+              - {
+                  name: dragon,
+                  label: Enfrentar o dragão (segredo da busca),
+                  widget: string,
+                  i18n: true,
+                }
           - name: resume
             label: Currículo
             widget: object

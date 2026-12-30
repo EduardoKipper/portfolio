@@ -15,17 +15,18 @@ src/
   pages/        Uma página por rota: HomePage, ProjectsPage, AboutPage, ExperiencePage, ContactPage, ProjectPage, NotFoundPage
   sections/     Seções reutilizadas pelas páginas (Hero, Projects, About...) e seus estilos
     story/      História dos interesses: Story, o convite da página inicial e uma cena por movimento
-  components/   Peças reutilizáveis: Header, Footer, CommandPalette, PageLink, NextPage, ProjectKeys, Piano
+  components/   Peças reutilizáveis: Header, Footer, CommandPalette, PageLink, NextPage, ProjectKeys, Piano, PencilIcon
   cursor/       Flecha que serve de cursor, em TypeScript puro, carregada depois da página
   resume/       Currículo em PDF, gerado só no build e no servidor de desenvolvimento
   lib/          Utilitários sem layout (assetUrl, resumeUrl, techIcons, som do piano)
   i18n/         Idiomas, caminhos por idioma e acesso ao conteúdo
   content/      Textos do site, um diretório por idioma (pt/, en/)
-  styles/       Tokens e estilos globais (ver identidade-visual.md)
+  styles/       Tokens, kit a lápis e estilos globais (ver identidade-visual.md)
+  fonts/        As três letras desenhadas e a licença delas
   test/         Configuração e utilitários de teste
-scripts/        Pré-renderização das páginas, no fim do build
+scripts/        Pré-renderização das páginas, no fim do build, e gerador do kit a lápis (rodado à mão)
 public/         Arquivos servidos sem processamento: favicon, admin/ (painel) e images/ (mídia do painel)
-docs/           Esta documentação; imagens/ guarda as capturas do README
+docs/           Esta documentação; imagens/ guarda as capturas do README e estilo-ek/, as medidas do traço
 ```
 
 ## Rotas

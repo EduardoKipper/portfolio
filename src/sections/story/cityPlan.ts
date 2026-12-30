@@ -1,7 +1,9 @@
+import { planX } from './cityView'
+
 /*
- * Planta da cidade, em unidades do mundo (x e y no chão; ver isometric.ts). Na origem, a única rua
- * do bairro encontra a rodovia: o bairro fica em y negativo e o centro, do outro lado da rodovia.
- * Direções em graus, de x para y: 180 sobe para a esquerda na tela e 270 sobe para a direita.
+ * Planta da cidade, em unidades do mundo (x e y no chão; cityView.ts diz como ela aparece na tela).
+ * Na origem, a única rua do bairro encontra a rodovia; quanto maior o y, mais perto de quem olha.
+ * Direções em graus, de x para y: 180 anda para a esquerda e 270 sobe para o bairro.
  */
 
 /** Retângulo ocupado no chão. */
@@ -21,73 +23,21 @@ const lot = (x: number, y: number, w: number, d: number): Footprint => ({
 
 /* ---- Ruas ---- */
 
-export const HIGHWAY = lot(-18, 0, 40, 3.52)
-export const MEDIAN = lot(-18, 1.54, 40, 0.44)
 /** Centro de cada faixa da rodovia, do lado do bairro para o lado do centro. */
 const LANES = { exit: 0.46, fast: 1.14, backFast: 2.38, back: 3.06 } as const
-
-/** A única rua que liga o bairro à rodovia, até o meio da rua em que ela chega. */
-export const EXIT = lot(-0.66, -3.9, 1.32, 3.9)
-/** Faixa de parada no fim dela. */
-export const STOP_LINE = -3.2
-
-export const streets: Footprint[] = [
-  EXIT,
-  // Bairro: um anel de ruas que só se liga ao resto da cidade pela saída
-  lot(-3.1, -4.3, 5.5, 0.8),
-  lot(-3.1, -7.5, 5.5, 0.8),
-  lot(-3.1, -7.5, 0.8, 4),
-  lot(1.6, -7.5, 0.8, 4),
-  // Centro
-  lot(-18, 6.4, 40, 0.8),
-  lot(1.9, 3.3, 0.8, 14),
-  lot(8.7, 3.3, 0.8, 14),
-]
 
 /**
  * Segunda saída do bairro, que só existe depois de uma flechada no começo da fila. Continua a rua
  * da frente até fora da cena.
  */
-export const SECOND_EXIT = lot(2.3, -4.3, 7.2, 0.8)
-
-/** Encontro de uma rua com a rodovia: centro, meia largura, lado e raio das esquinas. */
-export interface Mouth {
-  x: number
-  half: number
-  side: 'bairro' | 'centro'
-  radius: number
-}
-
-export const mouths: Mouth[] = [
-  { x: 0, half: EXIT.x1, side: 'bairro', radius: 0.5 },
-  { x: 2.3, half: 0.4, side: 'centro', radius: 0.35 },
-  { x: 9.1, half: 0.4, side: 'centro', radius: 0.35 },
-]
-
-/** Campinho de futebol, ao lado do bairro. */
-export const FIELD = lot(-5.4, -3, 2.5, 1.6)
+export const SECOND_EXIT = lot(2.3, -4.3, 8.6, 0.8)
 
 /* ---- Trânsito ---- */
 
+/** Comprimento de cada modelo. */
 export const LENGTH = { sedan: 0.9, hatch: 0.76, suv: 0.86, pickup: 0.98, truck: 1.62 } as const
 
 export type Model = keyof typeof LENGTH
-
-interface Shell {
-  width: number
-  /** Altura do capô. */
-  belt: number
-  /** Vidros: do capô até o teto, que é mais curto e estreito. */
-  cabin: { low: [back: number, front: number]; high: [back: number, front: number]; z: number }
-}
-
-/** Carroceria de cada carro; o caminhão tem desenho próprio. */
-export const shells: Record<Exclude<Model, 'truck'>, Shell> = {
-  sedan: { width: 0.38, belt: 0.18, cabin: { low: [-0.35, 0.21], high: [-0.23, 0.06], z: 0.31 } },
-  hatch: { width: 0.37, belt: 0.18, cabin: { low: [-0.36, 0.19], high: [-0.32, 0.04], z: 0.32 } },
-  suv: { width: 0.4, belt: 0.21, cabin: { low: [-0.41, 0.21], high: [-0.385, 0.08], z: 0.38 } },
-  pickup: { width: 0.4, belt: 0.21, cabin: { low: [-0.1, 0.29], high: [-0.07, 0.15], z: 0.38 } },
-}
 
 /** Trecho reto de uma faixa. As distâncias são contadas do começo da fila para trás. */
 export interface Stretch {
@@ -244,8 +194,6 @@ export const cars: Car[] = [
     // Caminhão não cabe nas ruas do bairro: ele e os de trás só querem a rodovia livre
     'truck',
     'suv',
-    'sedan',
-    'hatch',
   ]),
   ...queue({ name: 'fast', first: 5, through: 1 }, [
     // O espertinho
@@ -255,212 +203,72 @@ export const cars: Car[] = [
     'hatch',
     'pickup',
     'sedan',
-    'suv',
-    'sedan',
-    'hatch',
   ]),
-  free('backFast', 'sedan', 1.7, 0),
-  free('back', 'suv', 6.3, 1),
-  free('backFast', 'hatch', 10.2, 2),
+  free('backFast', 'sedan', 1.6, 0),
+  free('back', 'suv', 3.3, 1),
+  free('backFast', 'hatch', -4.4, 2),
 ]
 
-/* ---- Marcador, construções e árvores ---- */
+/* ---- Marcador e construções ---- */
 
 interface Marker extends Footprint {
   kind: 'marker'
 }
 
 /** Onde a saída encontra o bairro: é ali que o problema começa. */
-export const marker: Marker = { kind: 'marker', ...lot(-0.1, -4, 0.2, 0.2) }
+export const marker: Marker = { kind: 'marker', ...lot(-0.1, -3.5, 0.2, 0.1) }
 
 /** Pé do alfinete e centro do círculo. */
-export const markerSpot = [0, -3.9, 0] as const
+export const markerSpot = [0, -3.45] as const
 
-export interface Tower extends Footprint {
-  kind: 'tower'
-  h: number
-  /** Cor das paredes: uma das classes city__paint em CityScene.css. */
-  paint: 'sand' | 'clay' | 'slate' | 'cream'
-  /** Largura e altura de cada janela, com a moldura. */
-  pane: readonly [width: number, height: number]
-  roof?: 'mast' | 'deck'
-  /** Redondo, com andares em faixas. */
-  round?: boolean
-  /** Toldo na loja do térreo. */
-  shop?: boolean
-}
-
-const tower = (place: Footprint, shape: Omit<Tower, 'kind' | keyof Footprint>): Tower => ({
-  kind: 'tower',
-  ...place,
-  ...shape,
-})
-
-const towers: Tower[] = [
-  // Entre a rodovia e a avenida
-  tower(lot(-2.7, 4.2, 1.3, 1.4), { h: 1.5, paint: 'sand', pane: [0.34, 0.36] }),
-  tower(lot(-0.8, 4.2, 1.5, 1.6), { h: 2.5, paint: 'slate', pane: [0.34, 0.36], roof: 'deck' }),
-  tower(lot(3.3, 4.2, 1.3, 1.3), { h: 1.7, shop: true, paint: 'clay', pane: [0.6, 0.3] }),
-  tower(lot(5.1, 4.3, 1.4, 1.3), { h: 1.2, shop: true, paint: 'sand', pane: [0.34, 0.36] }),
-  tower(lot(7, 4.3, 1.1, 1.3), { h: 0.8, paint: 'cream', pane: [0.34, 0.36] }),
-  tower(lot(10.1, 4.3, 1.3, 1.2), { h: 1.1, shop: true, paint: 'clay', pane: [0.5, 0.3] }),
-  // Depois da avenida
-  tower(lot(3.2, 7.6, 1.5, 1.5), { h: 4.7, paint: 'sand', pane: [0.3, 0.36], roof: 'mast' }),
-  tower(lot(5.2, 7.6, 1.3, 1.4), { h: 3.1, paint: 'cream', pane: [0.34, 0.36], round: true }),
-  tower(lot(7, 7.6, 1.2, 1.2), { h: 1.9, shop: true, paint: 'clay', pane: [0.5, 0.3] }),
-]
-
-export interface House extends Footprint {
-  kind: 'house'
-  /** Direção da cumeeira. */
-  ridge: 'x' | 'y'
-  /** Tem alguém em casa. */
-  lit: boolean
-  /** O que ela tem de diferente das vizinhas. */
-  roof?: 'slate' | 'taupe'
-  chimney?: boolean
-  /** Alguém na janela, olhando a fila. */
-  watcher?: boolean
-}
-
-type Quirks = Pick<House, 'roof' | 'chimney' | 'watcher'>
-
-const house = (
-  place: Footprint,
-  ridge: House['ridge'],
-  lit = false,
-  quirks: Quirks = {},
-): House => ({
-  kind: 'house',
-  ...place,
-  ridge,
-  lit,
-  ...quirks,
-})
-
-/** Altura das paredes das casas. */
-export const WALLS = 0.6
-/** Inclinação do telhado, acima de 45°: a água de trás não aparece. */
-export const PITCH = 1.06
-
-export function houseHeight({ x0, x1, y0, y1, ridge }: House): number {
-  return WALLS + (PITCH * (ridge === 'x' ? y1 - y0 : x1 - x0)) / 2
-}
-
-export const houses: House[] = [
-  house(lot(-2.4, -8.6, 1, 0.85), 'x'),
-  house(lot(-0.8, -8.7, 0.9, 0.95), 'y', true, { chimney: true }),
-  house(lot(-1.95, -6.5, 1, 0.8), 'x'),
-  house(lot(0.35, -6.5, 1, 0.8), 'x', false, { roof: 'slate' }),
-  house(lot(-2, -5.3, 0.85, 0.8), 'y', true, { roof: 'taupe' }),
-  house(lot(-0.75, -5.3, 1, 0.8), 'x'),
-  house(lot(0.6, -5.3, 0.85, 0.8), 'y'),
-  house(lot(-4.4, -5.6, 0.95, 0.95), 'y', true, { chimney: true }),
-  house(lot(-2.5, -3.15, 1, 0.85), 'x', false, { roof: 'slate', chimney: true }),
-  house(lot(1.75, -3.15, 0.9, 0.85), 'y', true, { watcher: true }),
-]
-
-interface Tree extends Footprint {
-  kind: 'tree'
-  /** Pé da árvore. */
+/** Peça que fica parada num lugar; `shape` é o nome do desenho dela em cityShapes.ts. */
+export interface Prop extends Footprint {
+  kind: 'house' | 'tower' | 'tree'
+  shape: string
   x: number
   y: number
-  /** Qual das copas desenhadas. */
-  crown: number
   size: number
 }
 
-const tree = (x: number, y: number, crown: number, size = 1): Tree => ({
-  kind: 'tree',
-  ...lot(x - 0.2 * size, y - 0.2 * size, 0.4 * size, 0.4 * size),
-  x,
-  y,
-  crown,
-  size,
-})
+/** Põe a peça em `screenX` na tela, a essa profundidade. */
+function prop(kind: Prop['kind'], shape: string, screenX: number, y: number, size = 1): Prop {
+  const x = planX(screenX, y)
+  return { kind, shape, x, y, size, ...lot(x - 0.3, y - 0.02, 0.6, 0.04) }
+}
 
-const trees: Tree[] = [
-  tree(-5.2, -5.2, 0, 1.1),
-  tree(-3.7, -6.5, 1, 0.85),
-  tree(-0.5, -6.1, 0, 0.8),
-  tree(-6.1, -2.7, 2, 1.1),
-  tree(-6, -1.5, 0, 0.9),
-  tree(-4.9, -0.5, 1),
-  tree(-3.4, -0.45, 2, 0.9),
-  tree(-2.2, -0.75, 0, 0.9),
-  tree(-1.3, -1.3, 1),
-  tree(2.1, -1.5, 0),
-  tree(2.4, -0.7, 1, 0.85),
-  tree(3.5, -1, 2, 1.1),
-  tree(3.4, -2.8, 0, 1.1),
-  tree(4.7, -1.2, 1, 0.9),
-  tree(5.6, -0.8, 2, 1.1),
-  tree(3.2, -5.2, 0),
-  tree(3.4, -6.5, 1, 0.9),
+/** Alto do morro, atrás da rua da frente do bairro. */
+const HILLTOP = -3.98
+
+export const houses: Prop[] = [
+  prop('house', 'house-1', 34, HILLTOP, 1.12),
+  prop('house', 'house-2', 122, HILLTOP, 1.2),
+  prop('house', 'house-3', 276, HILLTOP, 1.12),
+  prop('house', 'house-1', 344, HILLTOP, 0.98),
 ]
 
-/* ---- Vida no bairro ---- */
+/** Prédio largo, na tela: a ponte passa por trás dele, e ali os carros somem de vista. */
+export const WIDE_TOWER = { at: 960, left: 164 } as const
 
-/** Varal no quintal da casa ao lado do campinho. */
-interface Laundry extends Footprint {
-  kind: 'laundry'
-}
-
-const laundry: Laundry = { kind: 'laundry', ...lot(-4.75, -4.32, 1.4, 0.08) }
-
-/** Carro largado torto na grama: o dono está jogando bola. */
-interface Abandoned extends Footprint {
-  kind: 'abandoned'
-  x: number
-  y: number
-  heading: number
-}
-
-const abandoned: Abandoned = {
-  kind: 'abandoned',
-  ...lot(-5.05, -3.85, 0.9, 0.6),
-  x: -4.6,
-  y: -3.55,
-  heading: 158,
-}
-
-/** Postes e gente na calçada. */
-interface Prop extends Footprint {
-  kind: 'lamp' | 'person'
-  x: number
-  y: number
-}
-
-const prop = (kind: Prop['kind'], x: number, y: number): Prop => ({
-  kind,
-  ...lot(x - 0.04, y - 0.04, 0.08, 0.08),
-  x,
-  y,
-})
+/** O centro, entre o morro e a rodovia. */
+const DOWNTOWN = -0.55
 
 const props: Prop[] = [
-  prop('lamp', -6.6, -0.14),
-  prop('lamp', -3.6, -0.14),
-  prop('lamp', 3, -0.14),
-  prop('lamp', 6, -0.14),
-  prop('lamp', -1.1, 3.68),
-  prop('lamp', 4.9, 3.68),
-  prop('lamp', 8.3, 3.68),
-  prop('person', 1.15, 3.72),
-  prop('person', 1.35, 3.8),
-  prop('person', 3.3, 3.72),
-  prop('person', 6.75, 3.76),
-  prop('person', -0.95, -2.6),
+  ...houses,
+  prop('tree', 'tree', 80, HILLTOP - 0.05, 0.9),
+  prop('tree', 'tree', 232, HILLTOP - 0.05, 1.05),
+  prop('tree', 'tree', 390, HILLTOP + 0.04, 0.6),
+  prop('tower', 'tower-low', 770, DOWNTOWN - 0.1),
+  prop('tower', 'tower-left', 700, DOWNTOWN),
+  prop('tower', 'tower-right', 1184, DOWNTOWN - 0.1),
+  prop('tower', 'tower-wide', WIDE_TOWER.at, DOWNTOWN),
+  prop('tree', 'tree', 652, DOWNTOWN + 0.2, 0.8),
+  prop('tree', 'tree', 1140, DOWNTOWN + 0.3, 0.95),
 ]
 
 /* ---- Ordem de pintura ---- */
 
 /** `first` fica atrás de `second` e pode ser encoberto por ele. */
-export function isBehind(first: Footprint, second: Footprint): boolean {
-  const besides =
-    first.x1 - first.y0 <= second.x0 - second.y1 || second.x1 - second.y0 <= first.x0 - first.y1
-  return !besides && (first.x1 <= second.x0 || first.y1 <= second.y0)
-}
+export const isBehind = (first: Footprint, second: Footprint) => first.y1 <= second.y0
 
 /** De trás para a frente: cada peça entra depois de todas as que ela pode encobrir. */
 function paintOrder<T extends Footprint>(pieces: T[]): T[] {
@@ -476,15 +284,6 @@ function paintOrder<T extends Footprint>(pieces: T[]): T[] {
   return order
 }
 
-export type Piece = Abandoned | Car | House | Laundry | Marker | Prop | Tower | Tree
+export type Piece = Car | Marker | Prop
 
-export const pieces: Piece[] = paintOrder<Piece>([
-  ...houses,
-  ...trees,
-  marker,
-  ...cars,
-  ...towers,
-  laundry,
-  abandoned,
-  ...props,
-])
+export const pieces: Piece[] = paintOrder<Piece>([...props, marker, ...cars])

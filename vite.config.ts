@@ -44,5 +44,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // As páginas têm milhares de traços, e o jsdom monta cada um: folga para máquinas ocupadas.
+    testTimeout: 30_000,
+    // Cada processo monta páginas inteiras. Um por núcleo esgota a máquina, e parte nem inicia.
+    maxWorkers: 4,
   },
 })

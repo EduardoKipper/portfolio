@@ -1,62 +1,109 @@
-/* Título na largura toda; o texto e a lista vêm abaixo, em duas colunas. */
+/* O topo tem o mesmo respiro do contato. */
+.about {
+  padding-top: clamp(var(--space-5), 1rem + 4.5vw, var(--space-10));
+}
+
+/* Título na largura toda; a apresentação e o jeito de trabalhar vêm abaixo, em duas colunas. */
 .about__title {
-  font-size: clamp(2.5rem, 1.1rem + 6.6vw, 7.25rem);
-  font-stretch: var(--width-display);
-  font-weight: var(--font-weight-display);
-  letter-spacing: -0.04em;
+  margin-left: -0.02em;
+  font-size: clamp(3.25rem, 1.2rem + 9.2vw, 9.75rem);
+  letter-spacing: -0.01em;
+  line-height: 0.98;
 }
 
 .about__body {
   display: grid;
-  gap: var(--space-8);
-  margin-top: var(--space-6);
+  gap: var(--space-5) var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .about__bio {
   max-width: 34em;
 }
 
+/* Um embaixo do outro, no começo da coluna: lado a lado, os idiomas caíam fora do grid. */
+.about__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .about__name {
   display: block;
-  font-weight: var(--font-weight-semibold);
+  margin-bottom: 0.25rem;
+  font-family: var(--font-label);
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.about__approach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .about__photo {
   width: 100%;
+  border: 1px solid transparent;
+  border-image: var(--frame);
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: var(--radius) var(--radius) var(--notch) var(--radius);
-  corner-shape: round round bevel round;
 }
 
 .about__steps {
   padding: 0;
+  background: var(--line-bottom);
   list-style: none;
 }
 
 .about__step {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  align-items: center;
   padding-block: var(--space-2);
-  border-top: var(--rule);
+  background: var(--line-top);
+  font-size: var(--text-lead);
+  line-height: 1.4;
 }
 
-.about__step:last-child {
-  border-bottom: var(--rule);
-}
-
+/* Número dentro de uma volta de lápis, cada uma virada para um lado. */
 .about__step-number {
+  position: relative;
+  display: grid;
   flex: none;
-  width: 1ch;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-semibold);
+  width: 3.25rem;
+  height: 3.25rem;
+  font-family: var(--font-label);
+  font-size: 1.5rem;
+  line-height: 1;
+  place-items: center;
+}
+
+.about__step-number::before {
+  position: absolute;
+  inset: 0;
+  background: var(--ring-orange);
+  content: '';
+}
+
+.about__step:nth-child(2) .about__step-number::before {
+  transform: rotate(130deg);
+}
+
+.about__step:nth-child(3) .about__step-number::before {
+  transform: rotate(-105deg);
 }
 
 @media (min-width: 64rem) {
   .about__body {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-10);
-    margin-top: var(--space-10);
+    /* As mesmas colunas da história (Story.css): a página inteira se alinha por uma linha só. */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    margin-top: var(--space-6);
+  }
+
+  .about__approach {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }

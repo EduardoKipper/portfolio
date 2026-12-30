@@ -283,7 +283,11 @@ describe('busca rápida', () => {
     await user.keyboard('{Escape}')
     cleanup()
 
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn() }))
+    // Tem mouse e pede menos movimento: a página inicial fica na versão parada.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: /hover: hover|motion: reduce/.test(query),
+      addEventListener: vi.fn(),
+    }))
     startArrowCursor()
     renderRoute('/')
     await user.keyboard('{Control>}k{/Control}')

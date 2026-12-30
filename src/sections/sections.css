@@ -39,15 +39,16 @@
 
 .marker-list li {
   position: relative;
-  padding-left: var(--space-3);
+  padding-left: 1.75rem;
 }
 
+/* Marcador: um rabisco de lápis laranja. */
 .marker-list li::before {
   position: absolute;
-  top: 0.6em;
+  top: calc(0.8em - 0.625rem);
   left: 0;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--orange);
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--scribble);
   content: '';
 }

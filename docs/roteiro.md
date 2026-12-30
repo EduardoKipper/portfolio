@@ -13,11 +13,13 @@ Publicação contínua ✓: CI pelo GitHub Actions; deploy em `https://edukipper
 8. **Personalidade** (decisão 014):
    1. Projetos na primeira tela e história dos interesses ✓
    2. Um minijogo de até 30 segundos por movimento da história: piano, arqueiro, trânsito e corrida
-   3. Combate escondido com o dragão, por classes (bardo, arqueiro, guerreiro e conjurador)
+   3. Combate escondido com o dragão, por classes (bardo, arqueiro, guerreiro e feiticeiro) ✓ (decisão 025)
 
    Cursor em forma de flecha (decisão 016) e um segredo para ela em cada cena (decisão 017) ✓. Os segredos do arqueiro e do trânsito já cobrem parte da etapa 2.
 
+9. **Identidade a lápis** ✓: letras, peças de interface, páginas e cenas no traço do Eduardo, com retrato a grafite na capa (decisões 021 e 022).
+
 ## Pendências que dependem de material
 
-- Fotos da apresentação e do "Sobre", otimizadas em WebP/AVIF (enviar pelo painel, em `photo`).
+- Foto ou desenho para o "Sobre", em WebP ou AVIF (enviar pelo painel, em `photo`).
 - Capturas de tela e links de repositório ou demonstração dos projetos, quando puderem ser publicados.

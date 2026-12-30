@@ -1,0 +1,35 @@
+.hud {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hud__side {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hud__side--dragon {
+  justify-items: end;
+  text-align: right;
+}
+
+.hud__name {
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem);
+  line-height: 1.1;
+}
+
+.hud__gauge {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.hud__mark {
+  width: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+  height: auto;
+  aspect-ratio: 1;
+}

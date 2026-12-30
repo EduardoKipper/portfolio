@@ -143,3 +143,49 @@ Já que o mouse é uma flecha, ela precisa acertar alguma coisa. Cada cena da hi
 - **Desde dezembro de 2026, o cargo é Desenvolvedor de Sistemas.** O site e o currículo me apresentam primeiro como desenvolvedor.
 - O financeiro entra como experiência anterior na apresentação, no resumo do currículo e num cargo próprio em Experiência, onde ficam os trabalhos feitos naquele período.
 - O título de Sobre passa a ser "Prazer, Eduardo.", e o das competências vira "Stack e tecnologias".
+
+## 021 · A cidade no meu traço (30/12/2026)
+
+- **A versão isométrica saiu.** Blocos isométricos são um visual que qualquer ferramenta gera. A cidade agora é um desenho a lápis, visto de lado.
+- **O traço é medido, não inventado.** Largura, falhas, pressão e hachura vêm de três desenhos que fiz em 2020. Os números estão em `docs/estilo-ek/`, e um teste confere que o código usa os mesmos.
+- **O telhado é de cidade**: caixa d'água, varal e antena. O grifo original chegou a ficar ali e saiu, porque não combinava com a cena.
+- **O trânsito não mudou.** A fila, a flechada e a segunda saída funcionam como antes; a saída nova virou uma ponte.
+
+## 022 · O site inteiro no meu traço (30/12/2026)
+
+A cidade a lápis deu ao site uma cara que é minha. O resto ainda era preto laqueado, e as duas coisas brigavam. Agora tudo é desenhado com o mesmo traço. Substitui a Preto Piano (decisão 012), inclusive nas cenas; a estrutura das páginas e os textos continuam.
+
+- **Uma folha branca e dois lápis**: grafite para tudo, laranja para um destaque por vez. Saíram os painéis pretos, os degradês, os brilhos e os cantos chanfrados. Só a noite e a busca rápida continuam escuras, como papel coberto de grafite.
+- **As letras também são desenhadas.** Três versões da Mona Sans (contorno hachurado, linha e cheia) passaram pelas mesmas medidas do traço. O texto corrido continua na Mona Sans comum, porque precisa ser lido rápido.
+- **O retrato da capa é um desenho a grafite**, no lugar da foto. Uma versão feita por algoritmo foi testada e descartada: o rosto ficava estranho.
+- **Um motor para as linhas.** `pencil.ts` desenha as cenas e os ícones, e `scripts/pencil-kit.mjs` usa o mesmo código para gravar molduras e réguas. As letras repetem os números em Python, e as hachuras de ladrilho e dos logos têm contas próprias. O passo a passo para mudar o traço está em [identidade visual](identidade-visual.md#mudar-o-traço).
+- **Leitura vence textura.** Atrás de texto, a pintura tem risco e fundo quase do mesmo tom. A primeira versão do botão laranja era listrada e atrapalhava a letra.
+- **Leve por escolha.** Nada de biblioteca de desenho nem filtro SVG nas cenas: tudo é linha comum, com sorteio de semente fixa, igual no servidor e no navegador.
+
+## 023 · A página inicial em cenas (30/12/2026)
+
+A linha de produção andava aos poucos com a rolagem, e a capa e o convite ficavam fora dela. Agora a página inicial é uma história só: a capa é uma folha, a folha cai na esteira, a esteira passa pelos resultados e a última caixa cai na moita do convite. As referências de ritmo são wtower.ru e prevint.pt; nenhum desenho, texto ou código foi copiado.
+
+- **Um giro, uma cena.** A roda, o dedo ou o teclado toca a cena inteira até a próxima parada. Girar várias vezes seguidas não pula etapa; insistir depois de meio segundo só acelera.
+- **A rolagem continua sendo a da página.** Nesses sites a página fica travada e o teclado, a barra e o botão de voltar deixam de funcionar. Aqui o desenho sai da posição da rolagem, e a animação só leva a rolagem até a parada.
+- **Quem não quer movimento não perde nada.** Com movimento reduzido, sem JavaScript ou em janela baixa, as três seções aparecem paradas, uma embaixo da outra.
+- **Leve por escolha.** Nada de 3D nem de biblioteca de animação: são os mesmos desenhos em SVG. Só as estações em cena são desenhadas a cada quadro.
+
+## 024 · Recortes de papel (30/12/2026)
+
+- **A textura fica só nos recortes.** São formas geométricas de papel de desenho, com grão e fibras, atrás do retrato, das estações da linha, da moita, das latas do contato, da mesa da experiência e da 404. O resto da página continua branco e liso.
+- **Todo recorte está atrás de um desenho, e nunca atrás de um texto.** Forma solta, só para enfeitar, não entra.
+- **O retrato foi recortado** para o rosto continuar branco: com o papel por baixo do desenho inteiro, o grão parecia estar na pele.
+- **Um ladrilho de 10 kB** para o site todo, gerado por `docs/estilo-ek/papel.py`, sem filtro no navegador.
+
+## 025 · O dragão do rodapé (30/12/2026)
+
+O rodapé dizia "Nenhum dragão foi ferido na criação deste site. Ainda." A última palavra agora é um botão, e o dragão acorda.
+
+- **Continua sendo um segredo.** Nada na página anuncia o jogo: só o risco laranja embaixo de "Ainda." e um comando que a busca mostra a quem procura por "dragão" ou "rpg". Quem está avaliando o portfólio não esbarra nele.
+- **Quatro classes, quatro jeitos de jogar.** O guerreiro apara na hora certa, o arqueiro mira a escama que falta, o feiticeiro repete runas e o bardo toca uma canção de ninar. Trocar de classe é trocar de jogo, e não de roupa.
+- **Curto.** Quatro acertos vencem e três erros perdem, em cerca de meio minuto. Só o acerto deixa a rodada seguinte mais difícil.
+- **O rodapé conta como terminou.** Com o bardo, nenhum dragão se fere e a frase continua verdadeira.
+- **Só pesa para quem joga.** Desenhos, regras e textos ficam em `src/dragon` e são baixados no clique. Os textos não passam pelo painel, porque não falam do portfólio.
+- **Dá para jogar sem movimento e sem mouse.** Com movimento reduzido, nada desliza: os sinais aparecem no lugar, com mais tempo. Tudo funciona no teclado e no toque.
+- **A canção é a de ninar de Brahms**, em domínio público, no mesmo som do piano da página Sobre.

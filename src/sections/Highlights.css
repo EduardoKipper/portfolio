@@ -1,13 +1,13 @@
 /*
  * Resultados como linha de produção. Sem movimento (ou sem JavaScript) a seção é estática: a
  * linha pronta em cima e os resultados embaixo. Com movimento permitido, o palco fica fixo
- * enquanto a rolagem percorre a linha (--s e --cam vêm de Highlights.tsx).
+ * enquanto a rolagem percorre a linha (useJourney.ts move o desenho e escreve --sheet).
  */
 .line {
-  /* Linha inteira pronta, com a câmera no meio; --count vem do número de resultados. */
+  /* Linha pronta, com a câmera na primeira estação; --count vem do número de resultados. */
   --s: calc(var(--count) - 0.12);
-  --cam: calc((var(--count) - 1) / 2);
-  --zoom: min(0.52, calc(1.56 / var(--count)));
+  --cam: 0;
+  --pace: 1;
 
   position: relative;
 }
@@ -20,10 +20,10 @@
 }
 
 .line__scene {
-  /* Esmaece em cima e embaixo, para a linha não acabar num corte seco. */
-  --fade: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+  /* A linha continua para os dois lados e some no papel, sem corte seco. */
+  --fade: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 
-  height: min(70vw, 34rem);
+  height: min(80vw, 24rem);
   overflow: hidden;
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
@@ -41,9 +41,12 @@
 }
 
 .line__title {
+  font-family: var(--font-label);
   font-size: var(--text-h3);
-  font-stretch: var(--width-body);
-  letter-spacing: -0.015em;
+}
+
+.line__title span {
+  display: block;
 }
 
 .line__list {
@@ -68,7 +71,6 @@
 
 .line__number {
   font-size: var(--text-number);
-  font-stretch: var(--width-display);
   font-weight: var(--font-weight-display);
   letter-spacing: -0.06em;
   line-height: 0.9;
@@ -76,13 +78,23 @@
 
 .line__unit {
   font-size: var(--text-h3);
-  font-stretch: var(--width-heading);
+}
+
+/* Com largura, a câmera vai para o meio e a linha inteira cabe na tela. */
+@media (min-width: 48rem) {
+  .line {
+    --cam: calc((var(--count) - 1) / 2);
+  }
+
+  .line__scene {
+    height: min(26rem, calc(62vw / var(--count)));
+  }
 }
 
 /* Lado a lado, valores, legendas e projetos começam nas mesmas três linhas da grade. */
 @media (min-width: 48rem) {
   .line__list {
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 0;
   }
 
@@ -102,14 +114,21 @@
   }
 }
 
+/* Um resultado embaixo da estação dele. */
+@media (min-width: 75rem) {
+  .line__list {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}
+
 /* Resultado sem número, como "Menos retrabalho" */
 .line__text {
   display: block;
   overflow-wrap: anywhere;
+  font-family: var(--font-label);
   font-size: var(--text-h2);
-  font-stretch: var(--width-heading);
   font-weight: var(--font-weight-display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   line-height: var(--leading-tight);
 }
 
@@ -126,10 +145,19 @@
 }
 
 .line__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: var(--target-min);
+  display: inline-block;
+  padding-block: 0.625rem;
+  line-height: 1.5;
+}
+
+.line__link-end {
+  white-space: nowrap;
+}
+
+.line__link .icon {
+  display: inline-block;
+  margin-left: 0.5em;
+  vertical-align: -0.15em;
 }
 
 .line__link .icon {
@@ -144,112 +172,16 @@
   display: none;
 }
 
-/* ---- Desenho ---- */
-
-/* 0,866 e 0,5: cosseno e seno de 30°, a projeção isométrica (ver isometric.ts). */
-.line__world {
-  transform: scale(var(--zoom))
-    translate(
-      calc(var(--cam) * var(--gap) * var(--unit) * -0.866 * 1px),
-      calc(var(--cam) * var(--gap) * var(--unit) * -0.5 * 1px)
-    );
-}
-
-.line__floor polyline {
-  fill: none;
-  stroke: var(--border-subtle);
-  stroke-width: 1;
-}
-
-.line__rail {
-  fill: none;
-  stroke: var(--orange);
-  stroke-width: 2;
-}
-
-.line__cable {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-
-.line__mouth {
-  fill: var(--orange);
-}
-
-.line__socket {
-  fill: #26262b;
-}
-
-.line__light {
-  fill: var(--orange);
-}
-
-/*
- * O mesmo item existe em cada trecho da linha e só aparece no dele, de --start a --end (o centro
- * das máquinas): a troca acontece dentro da máquina, onde ninguém vê.
- */
-.line__item {
-  /* Uma estação por passo de --s: em todas, o primeiro item chega no mesmo ponto da montagem. */
-  --x: calc(var(--from) + var(--s) * var(--gap));
-
-  transform: translate(
-    calc(var(--x) * var(--unit) * 0.866 * 1px),
-    calc(var(--x) * var(--unit) * 0.5 * 1px)
-  );
-  opacity: calc(
-    clamp(0, calc((var(--x) - var(--start)) * 4), 1) *
-      clamp(0, calc((var(--end) - var(--x)) * 4), 1)
-  );
-}
-
-.line__item--paper polygon {
-  fill: var(--paper);
-  stroke: #85858f;
-  stroke-width: 1.5;
-}
-
-/*
- * Tempo de cada estação, em frações da distância até a próxima: monta de -0,5 a -0,05 (enquanto
- * a câmera chega) e acende de 0 a 0,62.
- */
-.line__station {
-  --build: calc((var(--s) - var(--i) + 0.5) / 0.45);
-  --glow: calc((var(--s) - var(--i)) / 0.62);
-}
-
-.line__part,
-.line__cable {
-  --k: clamp(0, calc((var(--build) - var(--at)) * 2.4), 1);
-
-  opacity: var(--k);
-}
-
-.line__part {
-  transform: translateY(calc((1 - var(--k)) * -90px));
-}
-
-.line__light {
-  opacity: clamp(0, calc((var(--glow) - var(--at)) * 14), 1);
-}
-
-.line__slab {
-  --k: clamp(0, calc((var(--glow) - var(--at)) * 9), 1);
-
-  opacity: var(--k);
-  transform: translateY(calc((1 - var(--k)) * -120px));
-}
-
 /* ---- Palco fixo durante a rolagem ---- */
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
   .line {
-    --s: -0.55;
+    --s: -0.6;
     --cam: 0;
-    --zoom: 1;
+    --pace: 0.7;
 
-    /* Uma tela e meia de rolagem por resultado, mais a tela do próprio palco. */
-    height: calc(100svh - var(--header-height) + var(--count) * 95svh);
+    /* Um passo de rolagem por resultado, meio para a última caixa e a tela do próprio palco. */
+    height: calc(100svh - var(--header-height) + (var(--count) + 0.5) * 95svh);
   }
 
   .line__stage {
@@ -262,16 +194,43 @@
   }
 
   .line__scene {
-    /* Em cima esmaece mais, porque o título fica sobre a cena. */
-    --fade: linear-gradient(to bottom, transparent 2.75rem, #000 5.5rem, #000 78%, transparent);
-
     position: absolute;
-    inset: 0 0 44%;
+    /* A folga de baixo é a altura do resultado, para nada passar por cima do desenho. */
+    inset: 0 0 max(36%, 14.5rem);
     height: auto;
+    /* Faixa do título: o desenho para antes dela, mas as peças descem por ali sem corte. */
+    padding-top: 5.5rem;
+    /* Na queda da folha a câmera chega tão perto que o desenho ocupa o palco todo. */
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* A linha some no papel dos dois lados. */
+  .line__stage::before,
+  .line__stage::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: 11%;
+    background: linear-gradient(to right, var(--bg), transparent);
+    content: '';
+    pointer-events: none;
+  }
+
+  .line__stage::after {
+    inset: 0 0 0 auto;
+    transform: scaleX(-1);
+  }
+
+  .line__title,
+  .line__steps {
+    opacity: clamp(0, calc((var(--sheet, 0) - 0.8) * 6), 1);
   }
 
   .line__content {
     position: relative;
+    z-index: 2;
     flex: 1;
     justify-content: space-between;
     gap: var(--space-2);
@@ -290,17 +249,21 @@
     grid-area: 1 / 1;
     padding-bottom: 0;
     opacity: 0;
-    transform: translateY(1.5rem);
+    clip-path: inset(-1rem 100% -1rem -1rem);
     pointer-events: none;
     transition:
-      opacity 320ms var(--ease-out),
-      transform 320ms var(--ease-out);
+      opacity 160ms linear,
+      clip-path 0s 160ms;
   }
 
+  /* Escrito da esquerda para a direita, como na capa. */
   .line__result[data-active='true'] {
     opacity: 1;
-    transform: none;
+    clip-path: inset(-1rem -1rem -1rem -1rem);
     pointer-events: auto;
+    transition:
+      opacity 0s 180ms,
+      clip-path 760ms 180ms var(--ease-out);
   }
 
   .line__number {
@@ -319,20 +282,17 @@
   .line__steps span {
     flex: 1;
     max-width: 6rem;
-    height: 3px;
-    background: var(--border-subtle);
-    transition: background-color var(--duration-base) var(--ease);
+    height: 7px;
+    background: var(--line-middle);
   }
 
   .line__steps span[data-active='true'] {
-    background: var(--orange);
+    background: var(--line-orange-bottom);
   }
 
   @media (min-width: 60rem) {
     .line__scene {
-      --fade: linear-gradient(to right, transparent, #000 24%);
-
-      inset: 0 0 0 30%;
+      inset: 0 0 max(29%, 14rem);
     }
 
     .line__content {
@@ -341,11 +301,22 @@
 
     /* Antes do começo da esteira */
     .line__title {
-      max-width: 14em;
+      font-family: var(--font-label);
+      max-width: 17em;
     }
 
     .line__result {
-      max-width: 30rem;
+      max-width: 48rem;
+    }
+
+    /* Título, e não texto corrido: não segue a largura de leitura. */
+    .line__value {
+      max-width: none;
+    }
+
+    /* Só aqui a letra é grande o bastante para a versão hachurada. */
+    .line__text {
+      font-family: var(--font-block);
     }
   }
 }

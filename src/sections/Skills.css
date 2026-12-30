@@ -1,10 +1,16 @@
-/* Habilidades como inventário: grade de espaços à esquerda, detalhe do item à direita. */
+/* Habilidades como inventário: grade de espaços à esquerda, ficha do item à direita. */
 
-/* Coluna flex no celular: a barra de detalhe pode grudar no rodapé ao longo da seção inteira. */
+/* Coluna flex no celular: a ficha pode grudar no rodapé ao longo da seção inteira. */
 .skills {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+}
+
+.skills__paints {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
 .skills__groups {
@@ -20,90 +26,137 @@
 }
 
 .skill-group__title {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 .skill-group__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-  gap: var(--space-1);
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  gap: 0.75rem 0.5rem;
 }
 
-/* Espaço do inventário */
+/* Espaço do inventário: um quadrado a lápis, com a pintura por dentro */
 .skill-slot {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   min-width: 0;
-  min-height: 6.5rem;
-  padding: 0.5rem 0.25rem;
+  min-height: 6.75rem;
+  padding: 0.5rem 0.125rem;
   border: 1px solid transparent;
-  border-radius: var(--radius) var(--radius) 0.875rem var(--radius);
-  corner-shape: round round bevel round;
-  background: var(--surface);
-  color: var(--text);
+  border-image: var(--frame);
   text-align: center;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    transform var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  cursor: var(--cursor-action);
+}
+
+/* Três contornos diferentes: em grade, um só pareceria carimbo. */
+.skill-slot:nth-child(3n + 2) {
+  border-image: var(--frame-b);
+}
+
+.skill-slot:nth-child(3n) {
+  border-image: var(--frame-c);
+}
+
+.skill-slot::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--hatch-orange-soft);
+  clip-path: var(--painted);
+  opacity: 0;
+  content: '';
 }
 
 .skill-slot__name {
   font-size: var(--text-meta);
-  /* Um pouco mais estreita: as palavras longas cabem inteiras no espaço. */
-  font-stretch: 88%;
+  /* Um pouco mais junta: as palavras longas cabem inteiras no espaço. */
+  letter-spacing: -0.03em;
   line-height: 1.2;
   text-wrap: balance;
 }
 
-.skill-slot:focus-visible {
-  border-color: var(--text);
-  transform: translateY(-2px);
+.skill-slot:focus-visible::before {
+  opacity: 1;
 }
 
 /* Só com ponteiro: no toque o hover ficaria preso no último espaço tocado. */
 @media (hover: hover) {
-  .skill-slot:hover {
-    border-color: var(--text);
-    transform: translateY(-2px);
+  .skill-slot:hover::before {
+    opacity: 1;
   }
 }
 
 .skill-slot[aria-selected='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border-image: var(--frame-strong);
 }
 
-.skill-slot__icon {
-  transition: color var(--duration-fast) var(--ease);
+.skill-slot[aria-selected='true']::before {
+  background: var(--hatch-orange);
+  opacity: 1;
 }
 
-.skill-slot[aria-selected='true'] .skill-slot__icon {
-  color: var(--orange);
+.skill-slot[aria-selected='true'] .skill-slot__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* O contorno passa um pouco da caixa do logo. */
+.skill-slot__icon,
+.skill-detail__icon {
+  overflow: visible;
+}
+
+/* Logos com letras ou recortes miúdos: pintura mais fechada e contorno fino, para o vazado ler. */
+.skill-slot__icon--dense path {
+  fill: url('#hachura-densa');
+  stroke-width: 0.7px;
+}
+
+/* Sobre a pintura laranja o logo fica em papel, para os riscos dos dois não se misturarem. */
+.skill-slot[aria-selected='true'] .skill-slot__icon path {
+  fill: var(--paper);
 }
 
 /* Em alto contraste os fundos somem; a borda grossa marca o item escolhido. */
 @media (forced-colors: active) {
   .skill-slot[aria-selected='true'] {
     border: 3px solid Highlight;
+    border-image: none;
   }
 }
 
-/* Painel de detalhe: barra compacta no celular. */
-.skill-detail.panel {
+/* Ficha do item: barra compacta no celular. */
+.skill-detail {
   position: sticky;
-  bottom: var(--space-1);
+  bottom: 0.875rem;
   z-index: 1;
-  margin-inline: 0;
   padding: 0.75rem var(--space-2) 0.75rem 0.75rem;
-  border-radius: var(--radius) var(--radius) var(--notch) var(--radius);
+}
+
+/*
+ * O papel cobre até a sobra do contorno e, embaixo, até o fim da tela: a grade passa por trás sem
+ * aparecer nos cantos nem numa fresta.
+ */
+.skill-detail::before,
+.skill-detail::after {
+  position: absolute;
+  z-index: -1;
+  inset: -0.5rem -0.5rem -0.875rem;
+  background: var(--bg);
+  content: '';
+}
+
+.skill-detail::after {
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: var(--frame-strong);
+  background: none;
 }
 
 .skill-detail__item {
@@ -122,22 +175,20 @@
   place-items: center;
   width: 4rem;
   height: 4rem;
-  border-radius: var(--radius) var(--radius) 0.75rem var(--radius);
-  corner-shape: round round bevel round;
-  background: var(--surface-raised);
 }
 
 .skill-detail__icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  color: var(--orange);
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.skill-detail__icon path {
+  fill: url('#hachura-ficha');
 }
 
 .skill-detail__name {
-  font-size: 1.125rem;
-  font-stretch: var(--width-heading);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.015em;
+  font-family: var(--font-label);
+  font-size: 1.25rem;
   line-height: 1.15;
 }
 
@@ -153,7 +204,7 @@
   gap: var(--space-2);
   min-height: var(--target-min);
   color: var(--text);
-  font-size: var(--text-meta);
+  font-size: 1rem;
   line-height: 1.3;
 }
 
@@ -162,12 +213,21 @@
   transition: transform var(--duration-fast) var(--ease);
 }
 
-.skill-detail__link:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .skill-detail__link:hover {
+    color: var(--accent);
+  }
+
+  .skill-detail__link:hover .icon {
+    transform: translateX(3px);
+  }
 }
 
-.skill-detail__link:hover .icon {
-  transform: translateX(3px);
+/* Abaixo de 2,5rem a hachura da letra de forma se mistura: o título usa a letra cheia. */
+@media (max-width: 55.99rem) {
+  .skills__title {
+    font-family: var(--font-label);
+  }
 }
 
 @media (max-width: 63.99rem) {
@@ -183,7 +243,7 @@
     display: none;
   }
 
-  /* Item sem projetos: o nome fica centralizado na altura da moldura. */
+  /* Item sem projetos: o nome fica centralizado na altura do logo. */
   .skill-detail__heading:last-child {
     grid-row: 1 / span 2;
   }
@@ -198,19 +258,19 @@
   }
 
   .skill-group__grid {
-    grid-template-columns: repeat(auto-fill, 6.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    column-gap: 0.625rem;
   }
 
-  .skill-detail.panel {
+  .skill-detail {
     top: calc(var(--header-height) + var(--space-3));
     bottom: auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-3);
-    min-height: 34rem;
+    min-height: 32rem;
     padding: var(--space-3);
-    border-radius: var(--radius) var(--radius) var(--notch-large) var(--radius);
   }
 
   .skill-detail__item {
@@ -223,47 +283,66 @@
   .skill-detail__frame {
     grid-row: auto;
     width: 100%;
-    height: 11rem;
-    border-radius: var(--radius) var(--radius) var(--notch) var(--radius);
+    height: 12rem;
+    padding-bottom: var(--space-3);
+    background: var(--line-strong-bottom);
   }
 
   .skill-detail__icon {
-    width: 6.5rem;
-    height: 6.5rem;
+    width: 8.5rem;
+    height: 8.5rem;
   }
 
   .skill-detail__name {
-    font-size: 1.875rem;
-    letter-spacing: -0.025em;
+    font-size: 2rem;
   }
 
   .skill-detail__group {
-    margin-top: 0.625rem;
+    margin-top: 0.5rem;
     color: var(--text-muted);
     font-size: var(--text-meta);
   }
 
   .skill-detail__used-title {
     margin-bottom: 0.25rem;
-    color: var(--text-muted);
-    font-size: var(--text-meta);
+    font-family: var(--font-label);
   }
 
   .skill-detail__projects li {
-    /* --rule é resolvido na raiz, com a cor da cena clara; aqui a cor vem da cena escura. */
-    border-top: 1px solid var(--border-subtle);
+    background: var(--line-top);
   }
 
   .skill-detail__link {
-    padding-block: 0.5rem;
+    padding-block: 0.625rem;
   }
 
   .skill-detail__hint {
-    /* O canto chanfrado corta a direita: o texto termina antes dele. */
-    padding-right: var(--space-3);
     color: var(--text-muted);
     font-size: var(--text-meta);
     line-height: 1.45;
+  }
+}
+
+/* Notebook baixo: a ficha inteira cabe abaixo do cabeçalho. */
+@media (min-width: 64rem) and (max-height: 47.99rem) {
+  .skill-detail {
+    gap: var(--space-2);
+    min-height: 0;
+    padding-block: var(--space-2);
+  }
+
+  .skill-detail__item {
+    row-gap: var(--space-2);
+  }
+
+  .skill-detail__frame {
+    height: 8rem;
+    padding-bottom: var(--space-2);
+  }
+
+  .skill-detail__icon {
+    width: 5.5rem;
+    height: 5.5rem;
   }
 }
 
@@ -274,15 +353,26 @@
   }
 
   .skill-group {
-    grid-template-columns: 10rem minmax(0, 1fr);
-    padding-top: var(--space-2);
-    border-top: var(--rule);
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    padding-top: var(--space-3);
+    background: var(--line-top);
+  }
+
+  /* A falha do traço muda de lugar de uma linha para a outra. */
+  .skill-group:nth-child(even) {
+    background-position: 70% top;
+    background-size: 140% 5px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .skill-slot::before {
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+
+  /* O logo da ficha é riscado de novo a cada troca. */
   .skill-detail__icon {
-    animation: skill-equip var(--duration-base) var(--ease-out);
+    animation: skill-draw 420ms var(--ease-out);
   }
 
   /* Os espaços entram em sequência curta conforme a linha aparece na tela. */
@@ -302,9 +392,12 @@
   }
 }
 
-@keyframes skill-equip {
+@keyframes skill-draw {
   from {
-    opacity: 0;
-    transform: scale(0.8);
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }

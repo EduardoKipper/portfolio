@@ -16,6 +16,8 @@ const SAMPLES = 240
 
 /** Distância entre os eixos, em relação ao comprimento do carro. */
 export const WHEELBASE = 0.63
+/** Do meio do carro ao meio de um pneu de trás, também em relação ao comprimento. */
+export const TREAD = 0.145
 
 export interface RacingLine {
   x: number[]
@@ -157,6 +159,8 @@ export interface Plan {
   axis: Point[]
   /** Os lugares da arquibancada. */
   crowd: Point[]
+  /** Copas das árvores, onde ele também não para. */
+  trees: readonly Point[]
   line: RacingLine
   /** Lugar e direção do carro a essa distância da linha de chegada. */
   poseAt: (distance: number) => Pose
@@ -177,6 +181,7 @@ export function planOf(name: CircuitName): Plan {
     course,
     axis: Array.from({ length: Math.ceil(course.length / 8) }, (_, i) => courseAt(course, i * 8)),
     crowd: grandstand(course, circuit.road).rows.flatMap(({ seats }) => seats),
+    trees: circuit.trees,
     line,
     poseAt: (distance: number) => poseOn(line, distance, circuit.car * WHEELBASE),
     start: -(circuit.car / 2 + 14),

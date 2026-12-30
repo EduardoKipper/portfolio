@@ -1,77 +1,163 @@
-/* Painel alto, como uma tela de encerramento: título em cima, ficha de dados no pé. */
+/* Uma folha só: título enorme, os botões e, no pé, a ficha de dados entre réguas. */
 .contact {
   display: flex;
-  min-height: min(calc(100svh - var(--header-height) - var(--panel-inset)), 56rem);
-  padding-block: clamp(var(--space-6), 1.5rem + 5vw, var(--space-14)) var(--space-5);
+  min-height: min(calc(100svh - var(--header-height)), 56rem);
+  padding-block: clamp(var(--space-5), 1rem + 4.5vw, var(--space-10)) var(--space-5);
 }
 
 .contact__inner {
+  --title-size: clamp(3.25rem, 1.4rem + 8.6vw, 8.5rem);
+
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 
 .contact__title {
   margin-left: -0.02em;
-  font-size: clamp(2.75rem, 1rem + 8.8vw, 8rem);
-  font-stretch: var(--width-display);
-  font-weight: var(--font-weight-display);
-  letter-spacing: -0.045em;
+  font-size: var(--title-size);
+  letter-spacing: -0.01em;
   line-height: 0.98;
 }
 
 .contact__text {
   max-width: 44ch;
   margin-top: var(--space-4);
-  color: var(--text-muted);
 }
 
 .contact__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+/* O botão ocupa a coluna inteira: a folga vem dela, não do recuo. */
+.contact__actions .button {
+  padding-inline: var(--space-1);
 }
 
 .contact__links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
-  margin-block: var(--space-2) var(--space-6);
+  margin-block: var(--space-2) var(--space-5);
 }
 
-/* Fica no pé do painel mesmo quando sobra altura. */
+/* Ao passar o mouse, o nome da rede é sublinhado a lápis. */
+.contact__link {
+  background: var(--line-orange-bottom);
+  background-size: 0 7px;
+  transition:
+    background-size var(--duration-base) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .contact__link:hover {
+    background-size: 100% 7px;
+  }
+}
+
+/* As latas e a ficha ficam no pé da folha mesmo quando sobra altura: as latas, em cima da régua. */
+.contact .tin-phone--flat {
+  margin-top: auto;
+}
+
 .contact__details {
   display: grid;
-  gap: var(--space-1) var(--space-4);
-  margin-top: auto;
-  padding: var(--space-3) 0 0;
-  border-top: 1px solid var(--border-strong);
+  padding: 0;
   font-size: 1rem;
   line-height: 1.45;
   list-style: none;
 }
 
 .contact__details li {
+  padding: 0.875rem var(--space-3) 0.875rem 0;
+  background: var(--line-top);
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 39.99rem) {
+  .contact__inner {
+    --title-size: clamp(2.5rem, 0.6rem + 11.5vw, 5rem);
+  }
+
   .contact__actions {
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.875rem;
   }
 }
 
+/* Os botões e a ficha dividem as mesmas colunas, iguais em português e inglês. */
 @media (min-width: 40rem) {
+  .contact__inner {
+    --contact-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact__actions,
   .contact__details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: var(--contact-columns);
+    column-gap: var(--space-2);
+  }
+
+  .contact__details li {
+    padding-right: 0;
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 40rem) and (max-width: 47.99rem) {
+  .contact__actions .button--primary {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Cada coluna tem a largura do maior rótulo dos dois idiomas. */
+@media (min-width: 48rem) {
+  .contact__inner {
+    --contact-columns: minmax(0, 20.75fr) minmax(0, 13.5fr) minmax(0, 15.75fr);
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .contact__actions .button {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .contact__details li:nth-child(even) {
+    grid-column: 2 / -1;
+  }
+}
+
+/*
+ * A quarta coluna é do telefone de lata: a boca da lata de cima fica na altura da segunda linha do
+ * título; a de baixo, na dos botões.
+ */
+@media (min-width: 75rem) {
+  .contact__inner {
+    --contact-columns: 20.75rem 13.5rem 15.75rem minmax(0, 1fr);
+  }
+
   .contact__details {
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    grid-template-columns: none;
+    margin-top: auto;
+    padding-top: var(--space-3);
+    background: var(--line-top);
+  }
+
+  .contact__details li {
+    padding-block: 0;
+    background: none;
+  }
+
+  .contact .tin-phone--tall {
+    --phone-width: min(29rem, 100vw - 2 * var(--gutter) - 53rem);
+
+    position: absolute;
+    top: calc(var(--title-size) * 0.92 + (32rem - var(--phone-width)) * 0.6);
+    right: var(--gutter);
+    width: var(--phone-width);
   }
 }

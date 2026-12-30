@@ -1,6 +1,6 @@
 /*
- * Cidade isométrica engarrafada, como uma maquete: cores quentes, cantos curvos e nenhum contorno.
- * O laranja vivo é só da fila e do alfinete, para o problema aparecer primeiro.
+ * Cidade a lápis, vista de lado, no traço do Eduardo (pencil.css). Laranja é só da fila, do alfinete
+ * e do risco da ponte, para o problema aparecer primeiro.
  */
 
 /* Distância de um carro da curva até o começo da fila, em unidades do desenho (cityDrawing.tsx). */
@@ -11,38 +11,6 @@
 }
 
 .city {
-  /* Ruas: asfalto, canteiro central e faixas pintadas */
-  --city-asphalt: #3b4046;
-  --city-median: #e4d9c8;
-  --city-line: #ffffff;
-
-  /* Carros: faróis (e placa) e luz de freio, acesa e apagada */
-  --city-lamp: #ffe9dc;
-  --city-brake: #a62b00;
-  --city-brake-off: #cf4d08;
-
-  /* Casas: paredes claras, telhado escuro e a beirada dele */
-  --city-wall-left: #c4ab93;
-  --city-wall-right: #f6e9d6;
-  --city-roof-left: #8f3d1c;
-  --city-roof-right: #cf6031;
-  --city-roof-line: #7a3216;
-
-  /* Prédios: laje, vidro e moldura das janelas */
-  --city-slab: #d8c7b0;
-  --city-pane: #55656c;
-  --city-pane-lit: #ffc56e;
-  --city-frame: #fff4e3;
-
-  /* Árvores e chão */
-  --city-ground: #f3ebdf;
-  --city-sidewalk: #faf4ea;
-  --city-curb: #cdbba4;
-  --city-trunk: #76543c;
-
-  /* Sombra fria, para as luzes parecerem quentes */
-  --city-shadow: #3a2115;
-
   position: relative;
   overflow: hidden;
 }
@@ -64,56 +32,53 @@
 .city__message > *,
 .city__message::after {
   grid-area: 1 / 1;
+  max-width: none;
+  text-wrap: balance; /* sem uma última linha de duas palavras */
 }
 
 .city__message::after {
-  max-width: var(--measure);
   content: attr(data-other);
-  text-wrap: pretty;
   visibility: hidden;
 }
 
-/* A cidade encosta na borda direita da janela; o que não couber sai pela esquerda. */
+/* O que não couber sai pela direita: o começo da fila, à esquerda, precisa aparecer inteiro. */
 .city__scene {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
 }
 
 .city__map {
   position: relative;
   flex: none;
-  width: clamp(37.5rem, 100%, 50rem);
+  width: min(100%, 50rem);
+  margin-inline: auto;
 }
 
 .city__svg {
-  /* Ruas e quadras se desfazem em cima e embaixo, em vez de terminar num corte. */
-  --fade: linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent);
+  /* No celular, os lados se desfazem em vez de terminar num corte. */
+  --fade: linear-gradient(to right, transparent 8%, #000 14%);
 
   width: 100%;
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
 
-@media (min-width: 50rem) {
-  .city__svg {
-    --fade:
-      linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent),
-      linear-gradient(to right, transparent 6%, #000 22%);
-
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
+/* No celular, o desenho fica maior que a tela e recua um pouco: cabem a fila e o prédio largo. */
+@media (max-width: 31rem) {
+  .city__map {
+    width: max(27rem, 100% + 1.25rem);
+    margin-inline: -1.25rem 0;
   }
 }
 
 /* Texto em 5/12 da largura; a cidade ocupa o resto e se desfaz antes de chegar nele. */
 @media (min-width: 60rem) {
   .city {
-    --city-width: max(36rem, min(60vw, 54vw + 5rem, 108svh, 78rem));
+    --city-width: max(36rem, min(60vw, 54vw + 5rem, 122svh, 78rem));
 
     display: grid;
     align-content: center;
-    min-height: calc(var(--city-width) * 0.961);
+    min-height: calc(var(--city-width) * 0.76);
   }
 
   .city__column,
@@ -136,532 +101,36 @@
   }
 }
 
-/* ---- Chão ---- */
+/* ---- Ponte: a segunda saída do bairro só existe depois da flechada ---- */
 
-.city__ground {
-  fill: var(--city-ground);
-}
-
-/* Calçada em volta das ruas */
-.city__curb,
-.city__sidewalk {
-  fill: var(--city-sidewalk);
-  stroke: var(--city-sidewalk);
-  stroke-linejoin: round;
-  stroke-width: 24;
-}
-
-.city__curb {
-  fill: var(--city-curb);
-  stroke: var(--city-curb);
-}
-
-.city__zebra {
-  fill: var(--city-line);
-}
-
-.city__asphalt {
-  fill: var(--city-asphalt);
-}
-
-.city__grit {
-  fill: url('#city-grit');
-}
-
-.city__grit--light,
-.city__grit--dark {
-  fill: none;
-  stroke: #ffffff;
-  opacity: 0.16;
-}
-
-.city__grit--dark {
-  stroke: #000000;
-  opacity: 0.4;
-}
-
-.city__median {
-  fill: var(--city-median);
-}
-
-/* A segunda saída do bairro só existe depois da flechada: um traço de luz e, sobre ele, o asfalto. */
 .city__opening {
-  transform: scaleX(0);
-}
-
-.city__opening--plan {
-  fill: var(--orange);
+  clip-path: inset(-10px 100% -10px 0);
 }
 
 .city__scene[data-exit='open'] .city__opening {
-  transform: none;
-}
-
-.city__edge,
-.city__dashes,
-.city__stop {
-  fill: none;
-  stroke: var(--city-line);
-}
-
-.city__edge {
-  stroke-width: 1.2;
-  opacity: 0.55;
-}
-
-.city__dashes {
-  stroke-width: 2;
-  stroke-dasharray: 24 24;
-}
-
-.city__stop {
-  stroke-width: 5;
-}
-
-.city__field {
-  fill: #9dbba6;
-}
-
-.city__chalk {
-  fill: none;
-  stroke: var(--city-line);
-  stroke-width: 1.5;
-}
-
-.city__goal {
-  fill: none;
-  stroke: #a08c78;
-  stroke-width: 1.5;
-}
-
-.city__ball {
-  fill: var(--orange);
-  stroke: none;
-}
-
-/* ---- Sombras ---- */
-
-/* Cada traçado é opaco e a transparência vem depois: onde duas sombras se cruzam, nada escurece. */
-.city__shadows path {
-  fill: var(--city-shadow);
-  stroke: var(--city-shadow);
-  stroke-linejoin: round;
-  opacity: 0.045;
-}
-
-.city__car-shadow {
-  fill: var(--city-shadow);
-  stroke: var(--city-shadow);
-  stroke-linejoin: round;
-  stroke-width: 4;
-  opacity: 0.5;
-}
-
-/* No chão branco, a sombra do carro largado é clara como as outras. */
-.city__life .city__car-shadow {
-  opacity: 0.24;
-}
-
-/* ---- Vida no bairro ---- */
-
-.laundry__post {
-  fill: none;
-  stroke: var(--city-trunk);
-  stroke-linecap: round;
-  stroke-width: 2.4;
-}
-
-.laundry__rope {
-  fill: none;
-  stroke: #8b7867;
-  stroke-width: 0.9;
-}
-
-.laundry__piece {
-  fill: #fffaf1;
-}
-
-.laundry__piece--navy {
-  fill: #46606f;
-}
-
-.laundry__piece--clay {
-  fill: #d9764a;
-}
-
-.laundry__piece--teal {
-  fill: #7fb5a5;
-}
-
-.laundry__fold {
-  fill: var(--city-shadow);
-  opacity: 0.16;
-}
-
-.laundry__peg {
-  stroke: #b98a55;
-  stroke-width: 1.1;
-}
-
-/* Bonequinhos: roupa, pele e cabelo variam; a sombra e a luz são as da cidade. */
-.person {
-  --shirt: #4c8480;
-  --skin: #d9a077;
-  --hair: #4a3024;
-}
-
-.person--cream {
-  --shirt: #fff4e3;
-}
-
-.person--amber {
-  --shirt: #eba93f;
-}
-
-.person--clay {
-  --shirt: #c9643a;
-}
-
-.person--navy {
-  --shirt: #46606f;
-}
-
-.person--look-1 {
-  --skin: #8f5b3e;
-  --hair: #241813;
-}
-
-.person--look-2 {
-  --skin: #edc09c;
-  --hair: #a5632f;
-}
-
-.person__shadow {
-  fill: var(--city-shadow);
-  opacity: 0.22;
-}
-
-.person__skin,
-.person__trousers {
-  fill: none;
-  stroke: var(--skin);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
-.person__trousers {
-  stroke: #4b4540;
-  stroke-width: 2.3;
-}
-
-.person__shorts {
-  fill: #4b4540;
-}
-
-.person__shirt {
-  fill: var(--shirt);
-}
-
-.person__light {
-  fill: #ffffff;
-  opacity: 0.18;
-}
-
-.person__head {
-  fill: var(--skin);
-}
-
-.person__hair {
-  fill: var(--hair);
-}
-
-.city__lamppost {
-  fill: none;
-  stroke: #5a5048;
-  stroke-linecap: round;
-  stroke-width: 1.8;
-}
-
-.city__lamppost .city__bulb {
-  stroke: var(--city-pane-lit);
-  stroke-width: 3;
-}
-
-/* ---- Construções e árvores ---- */
-
-.city__frame,
-.city__sill-line {
-  fill: var(--city-frame);
-}
-
-.city__pane {
-  fill: var(--city-pane);
-}
-
-.city__pane--lit {
-  fill: var(--city-pane-lit);
-}
-
-.city__door {
-  fill: #6b4a38;
-}
-
-.city__awning {
-  fill: #c4552b;
-}
-
-.city__awning--pale {
-  fill: var(--city-frame);
-}
-
-.city__wall .iso__left {
-  fill: var(--city-wall-left);
-}
-
-.city__wall .iso__right {
-  fill: var(--city-wall-right);
-}
-
-.city__roof .iso__left {
-  fill: var(--city-roof-left);
-}
-
-.city__roof .iso__right {
-  fill: var(--city-roof-right);
-}
-
-.city__roof--slate .iso__left {
-  fill: #3d4a52;
-}
-
-.city__roof--slate .iso__right {
-  fill: #63747c;
-}
-
-.city__roof--taupe .iso__left {
-  fill: #75614f;
-}
-
-.city__roof--taupe .iso__right {
-  fill: #a58d75;
-}
-
-.city__chimney .iso__top {
-  fill: var(--city-roof-left);
-}
-
-.city__fascia {
-  fill: var(--city-frame);
-}
-
-.city__trunk {
-  stroke: var(--city-trunk);
-  stroke-width: 3;
-}
-
-.city__leaf--amber {
-  --paint: #e39a34;
-}
-
-.city__leaf--gold {
-  --paint: #d97b2b;
-}
-
-.city__leaf--olive {
-  --paint: #b9a942;
-}
-
-.city__leaf--teal {
-  --paint: #6fa392;
+  clip-path: inset(-10px 0 -10px 0);
 }
 
 /* ---- Carros ---- */
 
-/* Lataria: uma cor por carro, escurecida ou clareada conforme a luz em cada pedaço. */
-.city__paint--orange {
-  --paint: #ff6b1a;
+.city__brake {
+  fill: var(--graphite);
 }
 
-.city__paint--light {
-  --paint: #ff8236;
-}
-
-.city__paint--deep {
-  --paint: #ea560a;
-}
-
-.city__paint--steel {
-  --paint: #d3d3d9;
-}
-
-.city__paint--teal {
-  --paint: #4c8480;
-}
-
-/* Paredes */
-.city__paint--sand {
-  --paint: #dcc4a6;
-}
-
-.city__paint--cream {
-  --paint: #f3e6d2;
-}
-
-.city__paint--clay {
-  --paint: #c9643a;
-}
-
-.city__paint--slate {
-  --paint: #6b7a80;
-}
-
-.city__paint--taupe {
-  --paint: #a38c76;
-}
-
-/* O traço na cor do próprio pedaço fecha as emendas; não há contorno. */
-.city__body path {
-  fill: var(--tone);
-  stroke: var(--tone);
-  stroke-linejoin: round;
-  stroke-width: 0.5;
-}
-
-.city__body .city__paint-0 {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 46%);
-}
-
-.city__body .city__paint-1 {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 32%);
-}
-
-.city__body .city__paint-2 {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 19%);
-}
-
-.city__body .city__paint-3 {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 10%);
-}
-
-.city__body .city__paint-4 {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 4%);
-}
-
-.city__body .city__paint-5 {
-  --tone: color-mix(in srgb, var(--paint), #fff4ea 12%);
-}
-
-.city__body .city__paint-6 {
-  --tone: color-mix(in srgb, var(--paint), #fff4ea 26%);
-}
-
-.city__body .city__paint-7 {
-  --tone: color-mix(in srgb, var(--paint), #fff4ea 40%);
-}
-
-.city__body .city__glass-0 {
-  --tone: #1f2b33;
-}
-
-.city__body .city__glass-1 {
-  --tone: #22303a;
-}
-
-.city__body .city__glass-2 {
-  --tone: #263641;
-}
-
-.city__body .city__glass-3 {
-  --tone: #2c3e4a;
-}
-
-.city__body .city__glass-4 {
-  --tone: #354a57;
-}
-
-.city__body .city__glass-5 {
-  --tone: #45606e;
-}
-
-.city__body .city__glass-6 {
-  --tone: #5d7c8a;
-}
-
-.city__body .city__glass-7 {
-  --tone: #7c9aa6;
-}
-
-.city__body .city__slab {
-  --tone: var(--city-slab);
-}
-
-.city__body .city__pane {
-  --tone: var(--city-pane);
-}
-
-.city__body .city__sill {
-  --tone: #1b1b20;
-}
-
-.city__body .city__arch {
-  --tone: #0b0b0d;
-}
-
-.city__body .city__tire {
-  --tone: #17171b;
-}
-
-.city__body .city__hub {
-  --tone: #b9b4ae;
-}
-
-.city__body .city__bed {
-  --tone: #1f1f24;
-}
-
-.city__body .city__post {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 20%);
-}
-
-.city__body .city__seam {
-  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 45%);
-}
-
-.city__body .city__plate {
-  --tone: var(--city-lamp);
-}
-
-.city__body .city__lamp {
-  --tone: var(--city-lamp);
-}
-
-.city__body .city__brake {
-  --tone: var(--city-brake);
-}
-
-.city__body .city__brake--off {
-  --tone: var(--city-brake-off);
-}
-
-.city__beam {
-  fill: url('#city-beam');
+.city__brake--off {
+  opacity: 0.3;
 }
 
 .city__pose--passing {
   display: none;
 }
 
-/* Em camada própria, o carro desliza sem que as casas e os prédios sejam pintados de novo. */
+/* Em camada própria, o carro desliza sem que o resto do papel seja pintado de novo. */
 .city__car--moving {
   will-change: transform;
 }
 
 /* ---- Marcador ---- */
-
-.city__glow {
-  fill: url('#city-glow');
-}
 
 .city__circle,
 .city__pulse {
@@ -703,12 +172,12 @@
 
 /* ---- Flechada: o círculo se acalma e o alfinete mostra o verso ---- */
 
-.city__scene[data-traffic='free'] :is(.city__glow, .city__pin-mark) {
+.city__scene[data-traffic='free'] .city__pin-mark {
   opacity: 0;
 }
 
 .city__scene[data-traffic='free'] .city__circle {
-  stroke: var(--city-line);
+  stroke: var(--graphite);
   stroke-width: 2.5;
   opacity: 0.6;
 }
@@ -727,11 +196,13 @@
 
 /* Alvo invisível em volta do círculo e do alfinete, com alguma folga. */
 .city__target {
+  --reach: max(var(--target-min), 9.2%);
+
   position: absolute;
-  top: calc(var(--foot-y) - 18.2%);
-  left: calc(var(--foot-x) - 5.6%);
-  width: 11.2%;
-  height: 22.6%;
+  top: calc(var(--foot-y) - 19.5%);
+  left: calc(var(--foot-x) - var(--reach) / 2);
+  width: var(--reach);
+  height: 23%;
   padding: 0;
   border: 0;
   border-radius: 99rem;
@@ -763,39 +234,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .city__scene[data-entrance='waiting']
-    :is(
-      .city__players,
-      .city__shadows,
-      .city__life,
-      .city__rise,
-      .city__tree,
-      .city__car,
-      .city__ring,
-      .city__pin,
-      .city__target
-    ) {
+    :is(.city__rise, .city__car, .city__ring, .city__pin, .city__target) {
     visibility: hidden;
   }
 
+  /* Cada peça aparece da base para o alto, como quem desenha. */
   .city__scene[data-entrance='playing'] .city__rise {
-    animation: city-rise 600ms var(--ease-out) calc(var(--wave) * 800ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__tree {
-    animation: city-grow 500ms var(--ease-out) calc(var(--wave) * 800ms + 100ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__pane--lit {
-    animation: city-light 300ms linear calc(var(--wave) * 1200ms + 700ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__players {
-    animation: city-light 300ms linear 900ms backwards;
-  }
-
-  /* As sombras chegam com os prédios. */
-  .city__scene[data-entrance='playing'] :is(.city__shadows, .city__life) {
-    animation: city-light 900ms linear 500ms backwards;
+    animation: city-draw 700ms var(--ease-out) calc(var(--wave) * 900ms) backwards;
   }
 
   .city__scene[data-entrance='playing'] .city__pose {
@@ -879,7 +324,6 @@
       fill 1ms linear 310ms;
   }
 
-  .city__glow,
   .city__circle {
     transition:
       opacity 700ms linear 200ms,
@@ -887,16 +331,16 @@
       stroke-width 700ms linear 200ms;
   }
 
-  .city__opening.city__asphalt {
-    transition: transform 420ms var(--ease);
+  .city__opening {
+    transition: clip-path 420ms var(--ease);
   }
 
   .city__scene[data-exit='open'] .city__opening--plan {
-    transition: transform 420ms cubic-bezier(0.3, 0, 0.4, 1) 260ms;
+    transition: clip-path 420ms cubic-bezier(0.3, 0, 0.4, 1) 260ms;
   }
 
-  .city__scene[data-exit='open'] .city__opening.city__asphalt {
-    transition: transform 620ms cubic-bezier(0.4, 0, 0.3, 1) 420ms;
+  .city__scene[data-exit='open'] .city__opening--bridge {
+    transition: clip-path 620ms cubic-bezier(0.4, 0, 0.3, 1) 420ms;
   }
 
   .city__news {
@@ -904,15 +348,9 @@
   }
 }
 
-@keyframes city-rise {
+@keyframes city-draw {
   from {
-    transform: translateY(calc(var(--sunk) * 1px));
-  }
-}
-
-@keyframes city-grow {
-  from {
-    transform: scale(0);
+    clip-path: inset(100% 0 0 0);
   }
 }
 

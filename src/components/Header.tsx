@@ -1,15 +1,14 @@
-import { FaMagnifyingGlass } from 'react-icons/fa6'
 import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { anchorTarget, homePath } from '../i18n/locales'
 import { useShortcutLabel } from '../lib/shortcut'
-import { iconProps } from '../lib/iconProps'
-import { WhatsappIcon } from './icons'
+import { MenuIcon, WhatsappIcon } from './icons'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ScrollProgress } from './ScrollProgress'
 import { PageLink } from './PageLink'
+import { PencilIcon } from './PencilIcon'
 import './Header.css'
 
 interface HeaderProps {
@@ -66,7 +65,7 @@ export function Header({ onOpenPalette }: HeaderProps) {
             onOpenPalette()
           }}
         >
-          <FaMagnifyingGlass {...iconProps} />
+          <PencilIcon name="search" />
           <span>{site.palette.button}</span>
           <kbd className="key site-header__kbd" aria-hidden="true">
             {shortcut}
@@ -81,7 +80,7 @@ export function Header({ onOpenPalette }: HeaderProps) {
           aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <span className="site-header__toggle-icon" aria-hidden="true" />
+          <MenuIcon className="site-header__toggle-icon" />
           <span className="visually-hidden">
             {menuOpen ? site.header.closeMenu : site.header.openMenu}
           </span>

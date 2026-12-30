@@ -71,14 +71,15 @@ function tightest(points: Point[]): number {
   return radius
 }
 
-/** Se o carro cabe parado ali: inteiro no desenho, fora do asfalto e longe da arquibancada. */
-function fits({ circuit, axis, crowd }: Plan, pose: Pose): boolean {
+/** Se o carro cabe parado ali: inteiro no desenho, fora do asfalto e longe da arquibancada e das árvores. */
+function fits({ circuit, axis, crowd, trees }: Plan, pose: Pose): boolean {
   const { width, height, road, car } = circuit
   return cornersOf(pose, car).every(
     (corner) =>
       Math.min(corner.x, corner.y, width - corner.x, height - corner.y) > 5 &&
       axis.every((point) => isFar(point, corner, road / 2 + 2.5)) &&
-      crowd.every((seat) => isFar(seat, corner, 13)),
+      crowd.every((seat) => isFar(seat, corner, 13)) &&
+      trees.every((tree) => isFar(tree, corner, 28)),
   )
 }
 

@@ -1,46 +1,49 @@
 /*
- * Tokens da identidade Preto Piano (decisão 012): branco, preto laqueado e laranja.
- * A página é branca; blocos com a classe .scene-dark trocam os mesmos tokens para a versão
- * escura, e os componentes de dentro se adaptam sem estilos próprios.
+ * Tokens da identidade a lápis (decisão 022): papel branco, grafite e um lápis laranja, com o traço
+ * medido nos desenhos do Eduardo (docs/estilo-ek). As peças desenhadas ficam em pencil-kit.css.
+ * Só a noite e a busca são escuras, como papel coberto de grafite: .scene-dark troca os mesmos
+ * tokens, e os componentes de dentro se adaptam sem estilos próprios.
  * Os pares de cor aprovados para texto estão em src/styles/contrast.test.ts.
  */
 :root {
   /* Paleta de base: valores fixos, iguais nas duas cenas */
-  --ink: #0b0b0d; /* Preto piano */
-  --paper: #ffffff; /* Tecla branca */
-  --orange: #ff6b1a; /* Laranja: preenchimentos, luzes e marcadores */
-  --orange-hover: #ff8640;
-  --orange-deep: #b54200; /* Laranja legível como texto sobre branco */
-  --orange-light: #ff8a47; /* Laranja legível como texto sobre preto */
+  --ink: #262426; /* Grafite */
+  --graphite: var(--ink);
+  --paper: #ffffff;
+  --orange: #ff5a00; /* Lápis laranja: pintura, traços e marcadores */
+  --orange-hover: #ff7a33;
+  --orange-deep: #b54200; /* Laranja legível como texto sobre papel */
+  --orange-light: #ff9a63; /* Laranja legível como texto sobre grafite */
 
-  /* Cena clara (padrão) */
+  /* Papel (padrão) */
   --bg: #ffffff;
-  --surface: #f3f3f4; /* Bloco discreto sobre o branco */
-  --surface-raised: #e7e7ea; /* Item ativo, hover de blocos */
-  --text: #0b0b0d;
-  --text-muted: #5b5b64;
+  --surface: #f4f3f4; /* Grafite esfregado de leve */
+  --surface-raised: #e9e7ea; /* Item ativo, hover de blocos */
+  --text: #262426;
+  --text-muted: #5f5c60;
   --accent: #b54200; /* Laranja usado em texto e links na cena atual */
-  --border-subtle: #dedee2;
-  --border-strong: #a9a9b2;
+  --border-subtle: #d4d2d5;
+  --border-strong: #8d8a8e;
 
-  /* Preenchimento laranja: sempre com texto preto por cima */
+  /* Pintura laranja: sempre com texto de grafite por cima */
   --fill: var(--orange);
   --fill-hover: var(--orange-hover);
   --on-fill: var(--ink);
 
-  /* Tipografia: uma família com eixo de largura; a mono fica para teclas, atalhos e a busca */
+  /*
+   * Letras desenhadas a lápis (docs/estilo-ek/letras.py), só para títulos e rótulos; o texto
+   * corrido é impresso, para ler bem. A mono fica para teclas, atalhos e a busca.
+   */
   --font-sans: 'Mona Sans Variable', 'Mona Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-block: 'EK Bloco', var(--font-sans); /* Contorno e hachura: a partir de 2,5rem */
+  --font-line: 'EK Linha', var(--font-sans); /* Uma passada de lápis: palavras grandes e leves */
+  --font-label: 'EK Letra', var(--font-sans); /* Cheia: títulos pequenos, botões e rótulos */
   --font-mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-semibold: 580;
   --font-weight-bold: 680;
   --font-weight-display: 640;
-
-  /* Eixo wdth: texto no normal, títulos mais largos, nome e números no máximo */
-  --width-body: 100%;
-  --width-heading: 112%;
-  --width-display: 125%;
 
   --text-meta: 0.875rem; /* 14 px, mínimo para metadados */
   --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem); /* 16–18 px */
@@ -67,17 +70,11 @@
 
   --section-padding: clamp(var(--space-8), 2.5rem + 5vw, 8.5rem); /* 64–136 px */
   --gutter: clamp(1.25rem, 0.5rem + 3vw, 3.5rem); /* 20–56 px */
-  --panel-inset: clamp(0.375rem, 0.2rem + 0.6vw, 0.75rem); /* Respiro branco em volta dos painéis */
+  --panel-inset: clamp(0.375rem, 0.2rem + 0.6vw, 0.75rem); /* Respiro em volta da noite */
   --container-max: 82rem; /* 1312 px */
   --header-height: 4.5rem;
 
-  /*
-   * Forma: cantos quase retos e um chanfro no canto inferior direito dos blocos principais.
-   * Com suporte a corner-shape o canto é cortado; sem suporte, fica só arredondado.
-   */
-  --radius: 4px;
-  --notch: 1rem;
-  --notch-large: clamp(1.5rem, 1rem + 2vw, 3rem);
+  /* Linhas lisas; as desenhadas ficam em pencil-kit.css */
   --rule: 1px solid var(--border-subtle);
   --rule-strong: 1px solid var(--border-strong);
   --target-min: 44px;
@@ -98,16 +95,16 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Cena escura: painel em preto piano. Só troca valores; não define layout. */
+/* Papel coberto de grafite. Só troca valores; não define layout. */
 .scene-dark {
-  --bg: #0b0b0d;
-  --surface: #17171a;
-  --surface-raised: #26262b;
+  --bg: #2a282b;
+  --surface: #38353a;
+  --surface-raised: #48454b;
   --text: #ffffff;
-  --text-muted: #a9a9b2;
-  --accent: #ff8a47;
-  --border-subtle: #2c2c32;
-  --border-strong: #5b5b64;
+  --text-muted: #c9c6ca;
+  --accent: #ff9a63;
+  --border-subtle: #4f4c51;
+  --border-strong: #8d8a8e;
 
   /* Um token que aponta para outro é resolvido onde é declarado: aqui eles se repetem. */
   --rule: 1px solid var(--border-subtle);
@@ -119,16 +116,16 @@
   color-scheme: dark;
 }
 
-/* Cena clara dentro de um painel escuro, como as teclas brancas da capa: repete os valores de :root. */
+/* Papel dentro de uma área escura, como a luz da tocha: repete os valores de :root. */
 .scene-light {
   --bg: #ffffff;
-  --surface: #f3f3f4;
-  --surface-raised: #e7e7ea;
-  --text: #0b0b0d;
-  --text-muted: #5b5b64;
+  --surface: #f4f3f4;
+  --surface-raised: #e9e7ea;
+  --text: #262426;
+  --text-muted: #5f5c60;
   --accent: #b54200;
-  --border-subtle: #dedee2;
-  --border-strong: #a9a9b2;
+  --border-subtle: #d4d2d5;
+  --border-strong: #8d8a8e;
   --rule: 1px solid var(--border-subtle);
   --rule-strong: 1px solid var(--border-strong);
   --focus-color: var(--accent);

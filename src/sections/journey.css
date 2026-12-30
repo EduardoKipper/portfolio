@@ -1,0 +1,118 @@
+/*
+ * A página inicial em cenas (useJourney.ts). A capa é uma folha presa na tela, por cima da linha de
+ * produção: a rolagem a faz encolher até cair na esteira, percorre as estações e derruba a última
+ * caixa na moita. Sem JavaScript, com movimento reduzido ou em janela baixa nada disto vale, e as
+ * três seções vêm uma embaixo da outra.
+ */
+.journey {
+  position: relative;
+  isolation: isolate;
+}
+
+.journey__sheet,
+.journey__box {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  .journey {
+    --stage: calc(100svh - var(--header-height));
+  }
+
+  .journey .hero {
+    position: sticky;
+    z-index: 2;
+    top: var(--hero-top, var(--header-height));
+    min-height: var(--stage);
+    background: var(--bg);
+  }
+
+  .journey .line {
+    z-index: 0;
+    margin-top: calc(-1 * var(--stage));
+  }
+
+  /* Sem camada própria: a caixa cai na frente do recorte de papel e atrás da moita. */
+  .journey .teaser {
+    display: grid;
+    align-content: center;
+    min-height: var(--stage);
+  }
+
+  .journey .teaser__bush {
+    z-index: 1;
+  }
+
+  .journey__sheet {
+    position: fixed;
+    z-index: 3;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: var(--stage);
+    overflow: hidden;
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-width: 2.4;
+    pointer-events: none;
+  }
+
+  /* Segunda passada do lápis, um pouco fora do lugar. */
+  .journey__sheet path + path {
+    opacity: 0.45;
+    stroke-width: 1.2;
+    transform: translate(2px, 3px) rotate(0.12deg);
+  }
+
+  /* A origem é o meio da caixa; a escala é a do desenho da linha. */
+  .journey__box {
+    position: absolute;
+    z-index: 0;
+    top: -76px;
+    left: -50px;
+    display: block;
+    width: 100px;
+    height: 100px;
+    overflow: visible;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50px 50px;
+  }
+
+  /* A moita acorda quando a caixa cai nela. */
+  .journey:not([data-landed]) .teaser__eyes {
+    opacity: 0;
+  }
+
+  .journey[data-landed] .teaser__bush {
+    animation: journey-thud 620ms var(--ease-out);
+    transform-origin: 50% 92%;
+  }
+
+  .journey[data-landed] .teaser__eye {
+    animation: teaser-wake 2.4s 420ms both;
+  }
+}
+
+@keyframes journey-thud {
+  0% {
+    transform: none;
+  }
+
+  16% {
+    transform: scale(1.05, 0.9);
+  }
+
+  36% {
+    transform: scale(0.97, 1.05) rotate(-0.8deg);
+  }
+
+  60% {
+    transform: scale(1.015, 0.985) rotate(0.6deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
