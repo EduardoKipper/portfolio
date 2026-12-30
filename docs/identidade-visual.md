@@ -34,7 +34,7 @@ Regras:
 - **Cenas.** `.scene-dark` só troca os valores dos tokens; os componentes de dentro se adaptam. `.scene-light` devolve os valores claros a um bloco branco dentro do escuro, como as teclas da capa. `.panel` desenha o bloco laqueado (reflexo leve no topo e canto inferior direito chanfrado).
 - **Laranja vivo é luz.** `--orange` só em preenchimentos, sempre com texto `--ink` por cima. Como texto sobre branco ele não tem contraste: ali vale `--accent`.
 - No máximo um botão laranja por bloco. A segunda ação é `.button--solid` ou `.button--secondary`.
-- Links não usam sublinhado (pedido do usuário em 02/10/2026).
+- Links não usam sublinhado.
 - Novos pares de cor para texto entram em `contrast.test.ts`, que exige 4,5:1 nas duas cenas.
 
 ## Tipografia

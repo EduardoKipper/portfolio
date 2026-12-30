@@ -26,7 +26,7 @@ const template = await readFile(join(dist, 'index.html'), 'utf8')
 const escapeHtml = (value) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-// Com barra final: é o endereço que o GitHub Pages serve sem redirecionar.
+// Com barra final: é o endereço que o Cloudflare serve sem redirecionar.
 const absoluteUrl = (path) => (path === '/' ? `${siteUrl}/` : `${siteUrl}${path}/`)
 
 function headTags(head, path) {
@@ -92,7 +92,7 @@ for (const path of paths) {
   await writeFile(file, html)
 }
 
-// Rotas desconhecidas: o GitHub Pages serve o 404.html, que o React renderiza no idioma da URL.
+// Rotas desconhecidas: o Cloudflare serve o 404.html, que o React renderiza no idioma da URL.
 // Sem data-path: o app sempre renderiza do zero nessa página.
 await writeFile(join(dist, '404.html'), page(getRouteHead('/404'), '', ''))
 

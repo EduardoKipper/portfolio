@@ -35,7 +35,7 @@ describe.each(locales)('conteúdo em %s', (locale) => {
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
-  it('não publica valores em dinheiro, que são dados confidenciais da empresa', () => {
+  it('descreve os resultados em palavras, sem valores em dinheiro', () => {
     expect(JSON.stringify(content)).not.toMatch(/R\$\s*\d/)
   })
 

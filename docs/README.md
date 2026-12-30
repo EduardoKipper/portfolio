@@ -7,5 +7,3 @@
 - [Painel admin](painel-admin.md): como editar o conteúdo pelo navegador.
 - [Decisões](decisoes.md): registro das decisões de arquitetura.
 - [Roteiro](roteiro.md): etapas planejadas e o que já foi feito.
-
-A especificação de conteúdo e identidade visual é o arquivo `portfolio-spec.md` do projeto, com a paleta original (Noite Âmbar), substituída pela Preto Piano na decisão 012.

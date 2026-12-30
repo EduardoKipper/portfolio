@@ -23,8 +23,9 @@ src/
   content/      Textos do site, um diretório por idioma (pt/, en/)
   styles/       Tokens e estilos globais (ver identidade-visual.md)
   test/         Configuração e utilitários de teste
+scripts/        Pré-renderização das páginas, no fim do build
 public/         Arquivos servidos sem processamento: favicon, admin/ (painel) e images/ (mídia do painel)
-docs/           Esta documentação
+docs/           Esta documentação; imagens/ guarda as capturas do README
 ```
 
 ## Rotas
