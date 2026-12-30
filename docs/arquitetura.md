@@ -64,7 +64,7 @@ Os metadados de cada rota vêm de `getRouteHead` (`src/app/routeHead.ts`), a mes
 
 ## Publicação
 
-O site é publicado em `https://edukipper.dev` pelo **Cloudflare Workers** (Worker `portfoly`), com build automático a cada push no branch `main`:
+O site é publicado em `https://edukipper.dev` pelo **Cloudflare Workers** (Worker `portfoly`, nome que não acompanha o do repositório), com build automático a cada push no branch `main`:
 
 - O Cloudflare Workers Builds roda o comando de build configurado no painel e depois `npx wrangler deploy`.
 - O `wrangler.jsonc` publica `dist/` como site estático. Endereços inexistentes recebem o `404.html` com status 404, que mostra a página não encontrada no idioma da URL. Sem esse arquivo, o Wrangler roda uma configuração automática que quebra a pré-renderização.
@@ -74,7 +74,7 @@ O site é publicado em `https://edukipper.dev` pelo **Cloudflare Workers** (Work
 
 O workflow `.github/workflows/ci.yml` não publica nada: em todo push e pull request, roda lint, formatação, verificação de tipos, testes e build, para pegar erros antes do merge.
 
-`BASE_PATH` continua suportado para servir o site num subcaminho (ex.: `BASE_PATH=/portfoly/ npm run build`), mas não é usado na publicação atual.
+`BASE_PATH` continua suportado para servir o site num subcaminho (ex.: `BASE_PATH=/portfolio/ npm run build`), mas não é usado na publicação atual.
 
 ## Testes
 

@@ -2,6 +2,7 @@
 // Com este arquivo, o `wrangler deploy` não roda a configuração automática, que instalava o
 // @cloudflare/vite-plugin e quebrava o build SSR usado na pré-renderização.
 {
+  // Nome do Worker já existente no Cloudflare. Mudar aqui criaria outro, sem o domínio.
   "name": "portfoly",
   "compatibility_date": "2026-12-10",
   "assets": {
