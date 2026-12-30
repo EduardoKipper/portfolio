@@ -102,6 +102,10 @@
 
 /* Corpo: ficha técnica fixa e texto */
 .project-page__content {
+  padding-block: var(--space-5);
+}
+
+.project-page__end {
   padding-block: var(--space-5) var(--space-8);
 }
 
@@ -353,7 +357,6 @@
 .project-contact {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--section-padding);
   padding-block: var(--space-6);
   background: var(--line-strong-top), var(--line-bottom);
 }

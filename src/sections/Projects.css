@@ -1,7 +1,9 @@
 .projects {
   --projects-padding: clamp(var(--space-5), 1.5rem + 2.5vw, var(--space-8));
+}
 
-  padding-block: var(--projects-padding) var(--section-padding);
+.projects .sheet {
+  padding-block: var(--projects-padding);
 }
 
 .projects__layout {
@@ -40,13 +42,9 @@
 
 .projects__others {
   --name-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.125rem);
-
-  padding-top: var(--space-5);
-  background: var(--line-strong-top);
 }
 
 .projects__subtitle {
-  margin-bottom: var(--space-3);
   font-family: var(--font-label);
   font-size: var(--text-h3);
 }
@@ -117,15 +115,15 @@
   }
 
   /* A primeira linha dispensa a régua: o nome alinha com o título. */
-  .projects__index > .projects__list li:first-child {
+  .projects__list li:first-child {
     background: none;
   }
 
-  .projects__index {
+  .projects__list {
     margin-top: -1.25rem;
   }
 
-  .projects__others {
-    margin-top: var(--space-2);
+  .projects__subtitle {
+    font-size: clamp(2rem, 2.9vw, 2.5rem);
   }
 }

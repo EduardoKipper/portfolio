@@ -1,6 +1,15 @@
 .experience {
   display: flex;
   flex-direction: column;
+  gap: clamp(var(--space-8), 2rem + 4vw, var(--space-14));
+  padding-block: var(--section-padding);
+}
+
+/* Em folhas (sheets.css) o respiro passa para dentro de cada uma. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  .experience__sheet {
+    padding-block: var(--space-5);
+  }
 }
 
 /* A palavra inteira precisa caber em 320 px sem quebrar. */
@@ -19,14 +28,6 @@ h1.experience__title {
   width: 15rem;
   margin-top: var(--space-3);
   margin-bottom: calc(-1 * clamp(var(--space-3), 1rem + 2vw, var(--space-6)) - 5px);
-}
-
-.experience__list {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(var(--space-8), 2rem + 4vw, var(--space-14));
-  padding: 0;
-  list-style: none;
 }
 
 .job {

@@ -18,10 +18,12 @@ const teaserStop = lineHeight
 const end = teaserStop + 500
 
 let scroll = 0
+/** Quanto a capa passa da tela, como no celular. */
+let extra = 0
 
 function layout(element: Element) {
-  if (element.matches('.hero')) return { top: HEADER, height: STAGE }
-  if (element.matches('.line')) return { top: HEADER, height: lineHeight }
+  if (element.matches('.hero')) return { top: HEADER, height: STAGE + extra }
+  if (element.matches('.line')) return { top: HEADER + extra, height: lineHeight }
   if (element.matches('.line__stage, .line__svg')) return { top: HEADER + scroll, height: STAGE }
   if (element.matches('.teaser, .teaser__bush')) return { top: HEADER + teaserStop, height: STAGE }
   return { top: HEADER, height: 0 }
@@ -61,6 +63,7 @@ const shown = () =>
 describe('página inicial em cenas', () => {
   beforeEach(() => {
     scroll = 0
+    extra = 0
     vi.useFakeTimers()
     vi.stubGlobal(
       'ResizeObserver',
@@ -109,6 +112,22 @@ describe('página inicial em cenas', () => {
     expect(scroll).toBe(STEP)
     expect(shown()[0]).toBe('true')
     expect(document.querySelector<HTMLElement>('.hero')!.style.opacity).toBe('0')
+  })
+
+  it('na capa mais alta que a tela, o primeiro giro só mostra o pé dela', () => {
+    extra = 300
+    renderHome(true)
+    wheel(1)
+    wait(4000)
+    expect(scroll).toBe(300)
+    wheel(1)
+    wait(4000)
+    expect(scroll).toBe(300 + STEP)
+    for (const stop of [300, 0]) {
+      wheel(-1)
+      wait(4000)
+      expect(scroll).toBe(stop)
+    }
   })
 
   it('percorre todas as cenas, acorda a moita e volta', () => {

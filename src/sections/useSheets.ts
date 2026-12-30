@@ -1,25 +1,40 @@
 import { useEffect, useRef } from 'react'
+import { useLocation, useNavigationType } from 'react-router'
 import { listenToScenes, STAGED } from './sceneScroll'
+import './sheets.css'
 
 /*
- * A página Sobre como uma pilha de folhas: um giro da roda, um gesto ou uma tecla traz a próxima
+ * As páginas como uma pilha de folhas: um giro da roda, um gesto ou uma tecla traz a próxima
  * folha por cima da anterior. Quem prende as folhas na tela é o CSS (sheets.css); aqui saem as
  * paradas e a inclinação do papel, sempre a partir da posição da rolagem.
  */
 
 /** Duração em ms: trocar de folha, andar dentro de uma folha alta e ir ao foco do teclado. */
-const TIMES = { next: 1300, inside: 700, focus: 500 } as const
+const TIMES = { next: 950, inside: 700, focus: 500 } as const
 /** Quanto da tela cada passo anda, no máximo, numa folha mais alta que ela; o resto se repete. */
 const STRIDE = 0.8
+/** Folha com mais telas de sobra que isto é texto para ler: por dentro, a rolagem é livre. */
+const LONG = 1.2
+/** Sobra menor que isto, em parte da tela, é só respiro: não vale um giro. */
+const SPARE = 0.08
+/** Perto do fim da folha livre, em parte da tela, o giro já termina nele. */
+const NEAR = 0.3
 /** Graus com que a folha chega, para um lado e para o outro, e quanto a de baixo recua. */
 const TILT = 1.6
 const SINK = 0.05
+
+/** Parte da tela que uma rolagem solta precisa andar para a folha terminar de trocar. */
+const CARRY = 0.06
+
+/** Responde logo ao gesto e pousa devagar, como papel solto na mesa. */
+const land = (part: number) => 1 - (1 - part) ** 3
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1)
 
 /** Paradas de uma folha: do topo até o pé. */
 function stopsOf(top: number, extra: number, stage: number) {
-  const steps = Math.ceil(extra / (stage * STRIDE))
+  if (extra < stage * SPARE) return [top]
+  const steps = extra > stage * LONG ? 1 : Math.ceil(extra / (stage * STRIDE))
   return [top, ...Array.from({ length: steps }, (_, step) => top + (extra * (step + 1)) / steps)]
 }
 
@@ -46,9 +61,24 @@ function measure(pile: HTMLElement, sheets: HTMLElement[]) {
   return { stage, groups, stops: groups.flat(), last, closed }
 }
 
-/** Liga a rolagem em cenas às folhas (.sheet) dentro do elemento. */
+/** Está no meio de uma folha comprida, longe da ponta para onde vai? */
+function isReading({ groups, stage }: ReturnType<typeof measure>, y: number, way: number) {
+  return groups.some((group) => {
+    const [top, bottom] = [group[0], group.at(-1)!]
+    if (bottom - top <= stage * LONG || y < top - 3 || y > bottom + 3) return false
+    return (way > 0 ? bottom - y : y - top) > stage * NEAR
+  })
+}
+
+/**
+ * Liga a rolagem em cenas às folhas (.sheet) dentro do elemento. Todas precisam ter a pilha, ou o
+ * último elemento dela, como bloco de contenção: é até o fim dele que uma folha fica presa.
+ */
 export function useSheets() {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement & HTMLElement>(null)
+  const reach = useRef<(target: Element) => void>(() => {})
+  const { hash, key } = useLocation()
+  const navigation = useNavigationType()
 
   useEffect(() => {
     const pile = ref.current
@@ -76,6 +106,11 @@ export function useSheets() {
           transform = `rotate(${(side * arriving * TILT).toFixed(3)}deg)`
         }
         if (sheet.style.transform !== transform) sheet.style.transform = transform
+        // A folha em cena e as vizinhas já ficam em camada própria: sem isso, cada quadro da troca
+        // pintaria de novo os desenhos inteiros.
+        const near = groups[index][0] - y < stage * 1.5 && y - groups[index].at(-1)! < stage * 1.5
+        const layer = near ? 'transform' : ''
+        if (sheet.style.willChange !== layer) sheet.style.willChange = layer
       })
     }
 
@@ -93,6 +128,7 @@ export function useSheets() {
       if (!page) return null
       const { stops, last, closed } = page
       const y = window.scrollY
+      if (isReading(page, y, way)) return null
       if (way > 0) return stops.find((stop) => stop > y + 3) ?? null
       if (!closed && y > last + 160) return null
       return stops.filter((stop) => stop < y - 3).at(-1) ?? null
@@ -106,8 +142,8 @@ export function useSheets() {
       return inside ? TIMES.inside : TIMES.next
     }
 
-    /** Rolagem solta que parou entre duas folhas: a mais próxima termina de chegar. */
-    const settle = () => {
+    /** Rolagem solta que parou entre duas folhas: a troca termina na direção em que ia. */
+    const settle = (direction: number) => {
       if (!page) return null
       const y = window.scrollY
       const { groups } = page
@@ -115,10 +151,11 @@ export function useSheets() {
       if (next < 1) return null
       const [before, after] = [groups[next - 1].at(-1)!, groups[next][0]]
       if (y <= before + 3) return null
-      return y - before < after - y ? before : after
+      const moved = (direction > 0 ? y - before : after - y) > page.stage * CARRY
+      return direction > 0 === moved ? after : before
     }
 
-    const scenes = listenToScenes({ stopFrom, timeTo, settle, draw })
+    const scenes = listenToScenes({ stopFrom, timeTo, settle, draw, ease: land })
 
     /** Quem chega pelo teclado a uma folha coberta, ou a um ponto fora da tela, precisa vê-lo. */
     const onFocus = ({ target }: FocusEvent) => {
@@ -127,10 +164,25 @@ export function useSheets() {
       if (index < 0) return
       const group = page.groups[index]
       const box = target.getBoundingClientRect()
+      const y = window.scrollY
+      const uncovered = y >= group[0] - 3 && y <= group.at(-1)! + 3
+      if (
+        uncovered &&
+        box.top >= window.innerHeight - page.stage &&
+        box.bottom <= window.innerHeight
+      )
+        return
       const inside = box.top + box.height / 2 - sheets[index].getBoundingClientRect().top
       const wanted = group[0] + inside - page.stage / 2
       const stop = Math.min(Math.max(wanted, group[0]), group.at(-1)!)
       if (Math.abs(stop - window.scrollY) > 3) scenes.go(stop, TIMES.focus)
+    }
+
+    // Presa, a folha parece já estar na tela, e o navegador não rolaria até ela.
+    reach.current = (target) => {
+      const sheet = target.closest('.sheet') ?? target.querySelector('.sheet')
+      const index = sheets.findIndex((item) => item === sheet)
+      if (page && index >= 0) window.scrollTo({ top: page.groups[index][0], behavior: 'instant' })
     }
 
     refresh()
@@ -148,6 +200,12 @@ export function useSheets() {
       staged.removeEventListener('change', refresh)
     }
   }, [])
+
+  // Link para uma parte da página. Ao voltar, vale a posição guardada pelo navegador.
+  useEffect(() => {
+    const target = hash && navigation !== 'POP' && document.getElementById(hash.slice(1))
+    if (target) reach.current(target)
+  }, [hash, key, navigation])
 
   return ref
 }

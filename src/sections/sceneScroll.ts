@@ -15,15 +15,24 @@ interface Scenes {
   settle: (direction: number) => number | null
   /** Redesenha a partir da posição da rolagem, a cada quadro. */
   draw: () => void
+  /** Ritmo da cena, de 0 a 1. */
+  ease?: (part: number) => number
 }
 
-const ease = (value: number) => (1 - Math.cos(Math.PI * value)) / 2
+/** Um quadro que demorou mais que isto não faz a cena saltar: ela só termina um pouco depois. */
+const LONGEST_FRAME = 100
+/** Quanto o dedo anda até valer como gesto, em pixels. */
+const SWIPE = 18
+/** Sem scrollend (Safari antigo), a rolagem parou quando passa este tempo sem se mexer. */
+const STILL = 140
+
+const wave = (value: number) => (1 - Math.cos(Math.PI * value)) / 2
 
 const busy = (target: EventTarget | null) =>
   Boolean(document.querySelector('dialog[open]')) ||
   (target instanceof Element && Boolean(target.closest('dialog, .site-header')))
 
-export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
+export function listenToScenes({ stopFrom, timeTo, settle, draw, ease = wave }: Scenes) {
   let frame = 0
   let moving = false
   let rate = 1
@@ -31,6 +40,10 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
   let direction = 1
   let lastY = window.scrollY
   let lastWheel = { at: 0, size: 0 }
+  /** Gesto feito durante uma cena: toca a seguinte assim que ela termina. */
+  let queued = 0
+  const hasScrollEnd = 'onscrollend' in window
+  let still = 0
   let touch: { x: number; y: number; done: boolean } | null = null
 
   const go = (target: number, duration: number) => {
@@ -38,11 +51,12 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
     const from = window.scrollY
     let [elapsed, before] = [0, performance.now()]
     moving = true
+    queued = 0
     rate = 1
     startedAt = before
     direction = Math.sign(target - from) || direction
     const tick = (now: number) => {
-      elapsed += (now - before) * rate
+      elapsed += Math.min(now - before, LONGEST_FRAME) * rate
       before = now
       const part = Math.min(Math.max(elapsed / duration, 0), 1)
       window.scrollTo({ top: from + (target - from) * ease(part), behavior: 'instant' })
@@ -53,11 +67,20 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
       }
       lastY = window.scrollY
       moving = false
+      const next = queued ? stopFrom(queued) : null
+      if (next !== null) play(next)
     }
     frame = requestAnimationFrame(tick)
   }
 
   const play = (target: number) => go(target, timeTo(target))
+
+  /** Mudar de ideia no meio da cena volta na hora, em vez de esperar ela acabar. */
+  const turnBack = (way: number) => {
+    const target = way === -direction ? stopFrom(way) : null
+    if (target !== null) play(target)
+    return target !== null
+  }
 
   const onWheel = (event: WheelEvent) => {
     const { deltaX, deltaY, timeStamp } = event
@@ -70,6 +93,7 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
     lastWheel = { at: timeStamp, size }
     if (moving) {
       event.preventDefault()
+      if (push && turnBack(Math.sign(deltaY))) return
       // Quem insiste depois de meio segundo quer chegar logo.
       if (push && performance.now() - startedAt > 550) rate = 2.6
       return
@@ -107,15 +131,22 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
     if (!touch || event.touches.length > 1) return
     const [finger] = event.touches
     const [x, y] = [touch.x - finger.clientX, touch.y - finger.clientY]
+    const way = Math.sign(y)
     if (moving || touch.done) {
       if (event.cancelable) event.preventDefault()
+      if (touch.done || Math.abs(y) < SWIPE) return
+      touch.done = true
+      if (turnBack(way)) return
+      queued = way
+      rate = 2
       return
     }
-    if (Math.abs(x) > Math.abs(y)) return
-    const target = stopFrom(Math.sign(y))
+    // O polegar anda em curva: só um gesto bem deitado é de quem está na cena, e não da página.
+    if (Math.abs(x) > Math.abs(y) * 2 && Math.abs(x) > SWIPE) return
+    const target = stopFrom(way || 1)
     if (target === null || !event.cancelable) return
     event.preventDefault()
-    if (Math.abs(y) < 22) return
+    if (Math.abs(y) < SWIPE) return
     touch.done = true
     play(target)
   }
@@ -131,6 +162,9 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
     lastY = y
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(draw)
+    if (hasScrollEnd) return
+    window.clearTimeout(still)
+    still = window.setTimeout(onScrollEnd, STILL)
   }
 
   const onScrollEnd = () => {
@@ -152,6 +186,7 @@ export function listenToScenes({ stopFrom, timeTo, settle, draw }: Scenes) {
     go,
     stop: () => {
       cancelAnimationFrame(frame)
+      window.clearTimeout(still)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('scrollend', onScrollEnd)
       window.removeEventListener('wheel', onWheel)
