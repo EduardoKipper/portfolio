@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
+import { PencilIcon } from '../components/PencilIcon'
 import { format } from '../i18n/content'
 import type { Locale } from '../i18n/locales'
 import { wakeAudio } from '../lib/audio'
@@ -10,7 +11,7 @@ import { FigureView } from './FigureView'
 import { heroes } from './heroes'
 import { Hud } from './Hud'
 import { Scene } from './Scene'
-import { cueSound, playSound, stopSounds, turnSound } from './sounds'
+import { cueSound, isMuted, playSound, setMuted, stopSounds, turnSound } from './sounds'
 import { texts, type GameTexts } from './texts'
 import { CLASSES, type ClassId, type Cue, type DragonPose, type Effect, type Stage } from './types'
 import './dragonGame.css'
@@ -44,6 +45,7 @@ export function DragonGame({ locale, onClose, onEnd }: DragonGameProps) {
   const [hero, setHero] = useState<ClassId | null>(null)
   /** Uma luta nova com a mesma classe. */
   const [match, setMatch] = useState(0)
+  const [silent, setSilent] = useState(isMuted)
 
   useEffect(() => {
     const element = dialog.current
@@ -68,6 +70,17 @@ export function DragonGame({ locale, onClose, onEnd }: DragonGameProps) {
       )}
       <button type="button" className="dragon-game__leave" onClick={() => dialog.current?.close()}>
         {text.leave}
+      </button>
+      <button
+        type="button"
+        className="dragon-game__leave dragon-game__sound"
+        onClick={() => {
+          setMuted(!silent)
+          setSilent(!silent)
+        }}
+      >
+        <PencilIcon name={silent ? 'mute' : 'sound'} />
+        {silent ? text.unmute : text.mute}
       </button>
     </dialog>
   )

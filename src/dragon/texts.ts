@@ -28,6 +28,9 @@ export interface GameTexts {
   hearts: string
   scales: string
   leave: string
+  /** O que o botão de som faz agora. */
+  mute: string
+  unmute: string
   again: string
   otherClass: string
   back: string
@@ -46,6 +49,8 @@ export const texts: Record<Locale, GameTexts> = {
     hearts: '{left} de {total} corações',
     scales: '{left} de {total} escamas',
     leave: 'Sair de fininho',
+    mute: 'Desligar o som',
+    unmute: 'Ligar o som',
     again: 'Jogar de novo',
     otherClass: 'Trocar de classe',
     back: 'Voltar ao site',
@@ -147,6 +152,8 @@ export const texts: Record<Locale, GameTexts> = {
     hearts: '{left} of {total} hearts',
     scales: '{left} of {total} scales',
     leave: 'Tiptoe out',
+    mute: 'Turn sound off',
+    unmute: 'Turn sound on',
     again: 'Play again',
     otherClass: 'Change class',
     back: 'Back to the site',

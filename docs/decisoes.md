@@ -190,4 +190,4 @@ O rodapé dizia "Nenhum dragão foi ferido na criação deste site. Ainda." A ú
 - **Só pesa para quem joga.** Desenhos, regras e textos ficam em `src/dragon` e são baixados no clique. Os textos não passam pelo painel, porque não falam do portfólio.
 - **Dá para jogar sem movimento e sem mouse.** Com movimento reduzido, nada desliza: os sinais aparecem no lugar, com mais tempo. Tudo funciona no teclado e no toque.
 - **A canção é a de ninar de Brahms**, em domínio público, no mesmo som do piano da página Sobre.
-- **Os sons nascem no navegador.** Espada, arco, runas e a voz do dragão são receitas de osciladores e ruído em `src/dragon/sounds.ts`, sem arquivo para baixar nem licença para cuidar. Só tocam depois de um clique, e sair da luta corta o que estiver soando.
+- **Os sons nascem no navegador.** Espada, arco, runas e a voz do dragão são receitas de osciladores e ruído em `src/dragon/sounds.ts`, sem arquivo para baixar nem licença para cuidar. Só tocam depois de um clique, e sair da luta corta o que estiver soando. O botão de mudo cala tudo, inclusive o bardo, e a escolha fica guardada.

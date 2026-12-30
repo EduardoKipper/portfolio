@@ -370,11 +370,38 @@ const FADE = 0.06
 /** Um som liberado depois disto já perdeu a hora. */
 const TOO_LATE = 250
 
+const CHOICE = 'dragon-sound'
+
+/** A escolha vale também na próxima luta. Sem acesso ao armazenamento, vale até fechar a página. */
+let muted: boolean | null = null
+
+export function isMuted() {
+  if (muted === null) {
+    try {
+      muted = localStorage.getItem(CHOICE) === 'off'
+    } catch {
+      muted = false
+    }
+  }
+  return muted
+}
+
+export function setMuted(next: boolean) {
+  muted = next
+  if (next) stopSounds()
+  try {
+    if (next) localStorage.setItem(CHOICE, 'off')
+    else localStorage.removeItem(CHOICE)
+  } catch {
+    // Navegação privada ou armazenamento bloqueado.
+  }
+}
+
 /** Tudo que está soando passa por aqui, para poder parar junto. */
 let bus: GainNode | null = null
 
 export function playSound(name: SoundName | null) {
-  const audio = name && getAudio()
+  const audio = name && !isMuted() && getAudio()
   if (!audio) return
   const { context, output } = audio
 
@@ -393,7 +420,7 @@ export function playSound(name: SoundName | null) {
   const asked = performance.now()
   context.resume().then(
     () => {
-      if (performance.now() - asked < TOO_LATE) play()
+      if (!isMuted() && performance.now() - asked < TOO_LATE) play()
     },
     // Sem permissão de áudio a luta segue só no visual.
     () => {},
