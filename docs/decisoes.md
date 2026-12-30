@@ -141,3 +141,9 @@ Pedido do usuário: já que o mouse é uma flecha, ela precisa acertar alguma co
 - **Os resultados dos projetos são contados em palavras, sem valores, volumes nem horas.** São dados da empresa, cobertos por termo de confidencialidade. O site diz o que mudou (retorno financeiro, agilidade, menos trabalho manual), e o currículo em PDF acompanha, porque sai do mesmo conteúdo.
 - O resultado do sistema interno virou "Gerenciamento de equipe". O tamanho da equipe continua só na apresentação, na experiência e na ficha do projeto.
 - A história da cidade, em Sobre, perdeu os volumes e a piada com preguiça, palavra negativa demais para um portfólio.
+
+## 020 · Desenvolvedor de Sistemas (30/12/2026)
+
+- **Eduardo é oficialmente Desenvolvedor de Sistemas na Rede Andrade desde dezembro de 2026.** O site e o currículo o apresentam primeiro como desenvolvedor.
+- **O financeiro vira experiência anterior, não identidade.** Continua como diferencial na apresentação, no resumo do currículo e num cargo próprio em Experiência, onde ficam os trabalhos feitos naquele período.
+- O título de Sobre passa a ser "Prazer, Eduardo.", no lugar da piada com o financeiro, e o das competências vira "Stack e tecnologias".

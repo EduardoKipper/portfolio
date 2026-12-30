@@ -58,9 +58,9 @@
     "moreTitle": "More projects"
   },
   "about": {
-    "title": "One foot in finance, ten fingers on the keyboard.",
+    "title": "Hi, I'm Eduardo.",
     "fullName": "Eduardo Kipper Della Santa Rubio",
-    "bio": "I'm a full stack developer, and I've been at Rede Andrade since 2024 as a Financial Analyst and Tech Lead. I build web systems, apps and automations, and I'm the technical lead for a team of 6. I live between finance and code: the alignment meeting between the two fits in one chair.",
+    "bio": "I'm a software developer at Rede Andrade, where I've worked since 2024. I build web systems, apps and automations, and I'm the technical lead for a team of 6. Until December 2026, my job was in finance. It still helps: I've been on the side of the people using the spreadsheet.",
     "location": "Florianópolis, Brazil",
     "approachTitle": "How I work",
     "workingApproach": [
@@ -76,24 +76,34 @@
     "items": [
       {
         "company": "Rede Andrade",
-        "role": "Financial Analyst and Tech Lead",
-        "period": "2024 – present",
-        "summary": "Full stack development, mobile applications, financial automation and data analysis.",
+        "role": "Software Developer",
+        "period": "Dec 2026 – present",
+        "summary": "Full stack development of web systems, mobile apps and automations.",
         "highlightsTitle": "Highlights",
         "highlights": [
           "Technical leadership of a 6-person team on the internal system",
-          "Mobile development with React Native and Expo",
-          "Automation of financial entries, cash, virtual cards and invoices",
-          "Reconciliation with Cielo and Hunit",
-          "Power BI dashboards"
+          "Mobile development with React Native and Expo"
         ],
         "toolsTitle": "Organization and delivery",
         "tools": ["Obsidian", "Notion", "ClickUp", "Trello"]
+      },
+      {
+        "company": "Rede Andrade",
+        "role": "Financial Analyst and Tech Lead",
+        "period": "2024 – Dec 2026",
+        "summary": "Finance work alongside the development of systems, automations and data analysis for the area.",
+        "highlightsTitle": "Highlights",
+        "highlights": [
+          "Creation of HUNIT Control, from the spec to the desktop app",
+          "Financial automations, reconciliation with Cielo and Hunit, and Power BI dashboards"
+        ],
+        "toolsTitle": "Organization and delivery",
+        "tools": []
       }
     ]
   },
   "skills": {
-    "title": "Tech inventory, potions not included.",
+    "title": "Stack and technologies",
     "usedIn": "Used in",
     "hint": "Pick an item to see the projects linked to it, if any. The arrow keys work too.",
     "groups": [

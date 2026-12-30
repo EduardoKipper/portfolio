@@ -19,7 +19,7 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "Financial return, by recovering virtual card charges that were still pending, and a faster process: the system goes through the bookings and generates the reports, with no manual checking.",
+      "result": "Financial return and a faster, automated process.",
       "results": [
         {
           "value": "Financial return",

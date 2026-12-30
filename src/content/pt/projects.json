@@ -19,7 +19,7 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "Retorno financeiro, com a recuperação de cobranças de cartão virtual que estavam pendentes, e um processo mais ágil: o sistema percorre as reservas e gera os relatórios, sem a conferência manual.",
+      "result": "Retorno financeiro e processo mais ágil, sem a conferência manual.",
       "results": [
         {
           "value": "Retorno financeiro",
