@@ -83,10 +83,10 @@ interface Shell {
 
 /** Carroceria de cada carro; o caminhão tem desenho próprio. */
 export const shells: Record<Exclude<Model, 'truck'>, Shell> = {
-  sedan: { width: 0.38, belt: 0.18, cabin: { low: [-0.32, 0.14], high: [-0.22, 0.02], z: 0.31 } },
-  hatch: { width: 0.37, belt: 0.18, cabin: { low: [-0.36, 0.12], high: [-0.3, 0], z: 0.32 } },
-  suv: { width: 0.4, belt: 0.21, cabin: { low: [-0.41, 0.13], high: [-0.37, 0.04], z: 0.38 } },
-  pickup: { width: 0.4, belt: 0.21, cabin: { low: [-0.1, 0.24], high: [-0.05, 0.13], z: 0.38 } },
+  sedan: { width: 0.38, belt: 0.18, cabin: { low: [-0.35, 0.21], high: [-0.23, 0.06], z: 0.31 } },
+  hatch: { width: 0.37, belt: 0.18, cabin: { low: [-0.36, 0.19], high: [-0.32, 0.04], z: 0.32 } },
+  suv: { width: 0.4, belt: 0.21, cabin: { low: [-0.41, 0.21], high: [-0.385, 0.08], z: 0.38 } },
+  pickup: { width: 0.4, belt: 0.21, cabin: { low: [-0.1, 0.29], high: [-0.07, 0.15], z: 0.38 } },
 }
 
 /** Trecho reto de uma faixa. As distâncias são contadas do começo da fila para trás. */
@@ -279,10 +279,15 @@ export const markerSpot = [0, -3.9, 0] as const
 export interface Tower extends Footprint {
   kind: 'tower'
   h: number
-  tone: 'ink' | 'steel'
+  /** Cor das paredes: uma das classes city__paint em CityScene.css. */
+  paint: 'sand' | 'clay' | 'slate' | 'cream'
   /** Largura e altura de cada janela, com a moldura. */
   pane: readonly [width: number, height: number]
-  roof?: 'mast' | 'tank' | 'deck'
+  roof?: 'mast' | 'deck'
+  /** Redondo, com andares em faixas. */
+  round?: boolean
+  /** Toldo na loja do térreo. */
+  shop?: boolean
 }
 
 const tower = (place: Footprint, shape: Omit<Tower, 'kind' | keyof Footprint>): Tower => ({
@@ -293,16 +298,16 @@ const tower = (place: Footprint, shape: Omit<Tower, 'kind' | keyof Footprint>): 
 
 const towers: Tower[] = [
   // Entre a rodovia e a avenida
-  tower(lot(-2.7, 4.2, 1.3, 1.4), { h: 1.5, tone: 'steel', pane: [0.34, 0.36] }),
-  tower(lot(-0.8, 4.2, 1.5, 1.6), { h: 2.5, tone: 'ink', pane: [0.34, 0.36], roof: 'deck' }),
-  tower(lot(3.3, 4.2, 1.3, 1.3), { h: 1.7, tone: 'steel', pane: [0.6, 0.3] }),
-  tower(lot(5.1, 4.3, 1.4, 1.3), { h: 1.2, tone: 'ink', pane: [0.34, 0.36] }),
-  tower(lot(7, 4.3, 1.1, 1.3), { h: 0.8, tone: 'steel', pane: [0.34, 0.36] }),
-  tower(lot(10.1, 4.3, 1.3, 1.2), { h: 1.1, tone: 'ink', pane: [0.5, 0.3] }),
+  tower(lot(-2.7, 4.2, 1.3, 1.4), { h: 1.5, paint: 'sand', pane: [0.34, 0.36] }),
+  tower(lot(-0.8, 4.2, 1.5, 1.6), { h: 2.5, paint: 'slate', pane: [0.34, 0.36], roof: 'deck' }),
+  tower(lot(3.3, 4.2, 1.3, 1.3), { h: 1.7, shop: true, paint: 'clay', pane: [0.6, 0.3] }),
+  tower(lot(5.1, 4.3, 1.4, 1.3), { h: 1.2, shop: true, paint: 'sand', pane: [0.34, 0.36] }),
+  tower(lot(7, 4.3, 1.1, 1.3), { h: 0.8, paint: 'cream', pane: [0.34, 0.36] }),
+  tower(lot(10.1, 4.3, 1.3, 1.2), { h: 1.1, shop: true, paint: 'clay', pane: [0.5, 0.3] }),
   // Depois da avenida
-  tower(lot(3.2, 7.6, 1.5, 1.5), { h: 4.7, tone: 'ink', pane: [0.3, 0.36], roof: 'mast' }),
-  tower(lot(5.2, 7.6, 1.3, 1.4), { h: 3.1, tone: 'steel', pane: [0.34, 0.36], roof: 'tank' }),
-  tower(lot(7, 7.6, 1.2, 1.2), { h: 1.9, tone: 'ink', pane: [0.5, 0.3] }),
+  tower(lot(3.2, 7.6, 1.5, 1.5), { h: 4.7, paint: 'sand', pane: [0.3, 0.36], roof: 'mast' }),
+  tower(lot(5.2, 7.6, 1.3, 1.4), { h: 3.1, paint: 'cream', pane: [0.34, 0.36], round: true }),
+  tower(lot(7, 7.6, 1.2, 1.2), { h: 1.9, shop: true, paint: 'clay', pane: [0.5, 0.3] }),
 ]
 
 export interface House extends Footprint {
@@ -311,26 +316,48 @@ export interface House extends Footprint {
   ridge: 'x' | 'y'
   /** Tem alguém em casa. */
   lit: boolean
+  /** O que ela tem de diferente das vizinhas. */
+  roof?: 'slate' | 'taupe'
+  chimney?: boolean
+  /** Alguém na janela, olhando a fila. */
+  watcher?: boolean
 }
 
-const house = (place: Footprint, ridge: House['ridge'], lit = false): House => ({
+type Quirks = Pick<House, 'roof' | 'chimney' | 'watcher'>
+
+const house = (
+  place: Footprint,
+  ridge: House['ridge'],
+  lit = false,
+  quirks: Quirks = {},
+): House => ({
   kind: 'house',
   ...place,
   ridge,
   lit,
+  ...quirks,
 })
+
+/** Altura das paredes das casas. */
+export const WALLS = 0.6
+/** Inclinação do telhado, acima de 45°: a água de trás não aparece. */
+export const PITCH = 1.06
+
+export function houseHeight({ x0, x1, y0, y1, ridge }: House): number {
+  return WALLS + (PITCH * (ridge === 'x' ? y1 - y0 : x1 - x0)) / 2
+}
 
 export const houses: House[] = [
   house(lot(-2.4, -8.6, 1, 0.85), 'x'),
-  house(lot(-0.8, -8.7, 0.9, 0.95), 'y', true),
+  house(lot(-0.8, -8.7, 0.9, 0.95), 'y', true, { chimney: true }),
   house(lot(-1.95, -6.5, 1, 0.8), 'x'),
-  house(lot(0.35, -6.5, 1, 0.8), 'x'),
-  house(lot(-2, -5.3, 0.85, 0.8), 'y', true),
+  house(lot(0.35, -6.5, 1, 0.8), 'x', false, { roof: 'slate' }),
+  house(lot(-2, -5.3, 0.85, 0.8), 'y', true, { roof: 'taupe' }),
   house(lot(-0.75, -5.3, 1, 0.8), 'x'),
   house(lot(0.6, -5.3, 0.85, 0.8), 'y'),
-  house(lot(-4.4, -5.6, 0.95, 0.95), 'y', true),
-  house(lot(-2.5, -3.15, 1, 0.85), 'x'),
-  house(lot(1.75, -3.15, 0.9, 0.85), 'y', true),
+  house(lot(-4.4, -5.6, 0.95, 0.95), 'y', true, { chimney: true }),
+  house(lot(-2.5, -3.15, 1, 0.85), 'x', false, { roof: 'slate', chimney: true }),
+  house(lot(1.75, -3.15, 0.9, 0.85), 'y', true, { watcher: true }),
 ]
 
 interface Tree extends Footprint {
@@ -372,6 +399,60 @@ const trees: Tree[] = [
   tree(3.4, -6.5, 1, 0.9),
 ]
 
+/* ---- Vida no bairro ---- */
+
+/** Varal no quintal da casa ao lado do campinho. */
+interface Laundry extends Footprint {
+  kind: 'laundry'
+}
+
+const laundry: Laundry = { kind: 'laundry', ...lot(-4.75, -4.32, 1.4, 0.08) }
+
+/** Carro largado torto na grama: o dono está jogando bola. */
+interface Abandoned extends Footprint {
+  kind: 'abandoned'
+  x: number
+  y: number
+  heading: number
+}
+
+const abandoned: Abandoned = {
+  kind: 'abandoned',
+  ...lot(-5.05, -3.85, 0.9, 0.6),
+  x: -4.6,
+  y: -3.55,
+  heading: 158,
+}
+
+/** Postes e gente na calçada. */
+interface Prop extends Footprint {
+  kind: 'lamp' | 'person'
+  x: number
+  y: number
+}
+
+const prop = (kind: Prop['kind'], x: number, y: number): Prop => ({
+  kind,
+  ...lot(x - 0.04, y - 0.04, 0.08, 0.08),
+  x,
+  y,
+})
+
+const props: Prop[] = [
+  prop('lamp', -6.6, -0.14),
+  prop('lamp', -3.6, -0.14),
+  prop('lamp', 3, -0.14),
+  prop('lamp', 6, -0.14),
+  prop('lamp', -1.1, 3.68),
+  prop('lamp', 4.9, 3.68),
+  prop('lamp', 8.3, 3.68),
+  prop('person', 1.15, 3.72),
+  prop('person', 1.35, 3.8),
+  prop('person', 3.3, 3.72),
+  prop('person', 6.75, 3.76),
+  prop('person', -0.95, -2.6),
+]
+
 /* ---- Ordem de pintura ---- */
 
 /** `first` fica atrás de `second` e pode ser encoberto por ele. */
@@ -395,6 +476,15 @@ function paintOrder<T extends Footprint>(pieces: T[]): T[] {
   return order
 }
 
-export type Piece = Car | House | Marker | Tower | Tree
+export type Piece = Abandoned | Car | House | Laundry | Marker | Prop | Tower | Tree
 
-export const pieces: Piece[] = paintOrder<Piece>([...houses, ...trees, marker, ...cars, ...towers])
+export const pieces: Piece[] = paintOrder<Piece>([
+  ...houses,
+  ...trees,
+  marker,
+  ...cars,
+  ...towers,
+  laundry,
+  abandoned,
+  ...props,
+])

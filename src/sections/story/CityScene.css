@@ -1,6 +1,6 @@
 /*
- * Cidade isométrica engarrafada, direto na página branca, com o mesmo traço da linha de produção.
- * Os blocos usam as faces de IsoBox.css; o resto do desenho tem a paleta abaixo.
+ * Cidade isométrica engarrafada, como uma maquete: cores quentes, cantos curvos e nenhum contorno.
+ * O laranja vivo é só da fila e do alfinete, para o problema aparecer primeiro.
  */
 
 /* Distância de um carro da curva até o começo da fila, em unidades do desenho (cityDrawing.tsx). */
@@ -12,40 +12,36 @@
 
 .city {
   /* Ruas: asfalto, canteiro central e faixas pintadas */
-  --city-asphalt: #26262b;
-  --city-median: #dedee2;
+  --city-asphalt: #3b4046;
+  --city-median: #e4d9c8;
   --city-line: #ffffff;
 
-  /* Carros: vidros, faróis (e placa) e luz de freio, acesa e apagada */
-  --city-glass-left: #0b0b0d;
-  --city-glass-right: #1f1f24;
-  --city-glass-line: #45454d;
+  /* Carros: faróis (e placa) e luz de freio, acesa e apagada */
   --city-lamp: #ffe9dc;
   --city-brake: #a62b00;
   --city-brake-off: #cf4d08;
 
   /* Casas: paredes claras, telhado escuro e a beirada dele */
-  --city-wall-left: #c9c9cf;
-  --city-wall-right: #ececef;
-  --city-wall-line: #85858f;
-  --city-roof-left: #17171a;
-  --city-roof-right: #2f2f36;
-  --city-roof-line: #45454d;
+  --city-wall-left: #c4ab93;
+  --city-wall-right: #f6e9d6;
+  --city-roof-left: #8f3d1c;
+  --city-roof-right: #cf6031;
+  --city-roof-line: #7a3216;
 
-  /* Prédios: laje do topo e janelas apagadas, nos dois acabamentos */
-  --city-deck-ink: #26262b;
-  --city-deck-ink-line: #45454d;
-  --city-deck-steel: #e1e1e5;
-  --city-deck-steel-line: #b9b9c1;
-  --city-pane-ink: #26262b;
-  --city-pane-steel: #5b5b64;
+  /* Prédios: laje, vidro e moldura das janelas */
+  --city-slab: #d8c7b0;
+  --city-pane: #55656c;
+  --city-pane-lit: #ffc56e;
+  --city-frame: #fff4e3;
 
-  /* Árvores, da faceta mais clara à mais escura, e o tronco */
-  --city-leaf-1: #dcdce1;
-  --city-leaf-2: #c6c6cd;
-  --city-leaf-3: #ababb4;
-  --city-leaf-4: #93939d;
-  --city-trunk: #6d6d77;
+  /* Árvores e chão */
+  --city-ground: #f3ebdf;
+  --city-sidewalk: #faf4ea;
+  --city-curb: #cdbba4;
+  --city-trunk: #76543c;
+
+  /* Sombra fria, para as luzes parecerem quentes */
+  --city-shadow: #3a2115;
 
   position: relative;
   overflow: hidden;
@@ -92,7 +88,7 @@
 
 .city__svg {
   /* Ruas e quadras se desfazem em cima e embaixo, em vez de terminar num corte. */
-  --fade: linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent);
+  --fade: linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent);
 
   width: 100%;
   -webkit-mask-image: var(--fade);
@@ -102,7 +98,7 @@
 @media (min-width: 50rem) {
   .city__svg {
     --fade:
-      linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent),
+      linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent),
       linear-gradient(to right, transparent 6%, #000 22%);
 
     -webkit-mask-composite: source-in;
@@ -142,13 +138,46 @@
 
 /* ---- Chão ---- */
 
-.city__grid {
-  fill: none;
-  stroke: var(--border-subtle);
+.city__ground {
+  fill: var(--city-ground);
+}
+
+/* Calçada em volta das ruas */
+.city__curb,
+.city__sidewalk {
+  fill: var(--city-sidewalk);
+  stroke: var(--city-sidewalk);
+  stroke-linejoin: round;
+  stroke-width: 24;
+}
+
+.city__curb {
+  fill: var(--city-curb);
+  stroke: var(--city-curb);
+}
+
+.city__zebra {
+  fill: var(--city-line);
 }
 
 .city__asphalt {
   fill: var(--city-asphalt);
+}
+
+.city__grit {
+  fill: url('#city-grit');
+}
+
+.city__grit--light,
+.city__grit--dark {
+  fill: none;
+  stroke: #ffffff;
+  opacity: 0.16;
+}
+
+.city__grit--dark {
+  stroke: #000000;
+  opacity: 0.4;
 }
 
 .city__median {
@@ -190,7 +219,7 @@
 }
 
 .city__field {
-  fill: var(--surface-raised);
+  fill: #9dbba6;
 }
 
 .city__chalk {
@@ -201,27 +230,8 @@
 
 .city__goal {
   fill: none;
-  stroke: var(--city-wall-line);
+  stroke: #a08c78;
   stroke-width: 1.5;
-}
-
-.city__players {
-  fill: var(--ink);
-  stroke: var(--ink);
-  stroke-linecap: round;
-  stroke-width: 1.5;
-}
-
-.city__players path {
-  fill: none;
-}
-
-.city__players .city__shirt {
-  stroke-width: 3.6;
-}
-
-.city__players circle {
-  stroke: none;
 }
 
 .city__ball {
@@ -229,32 +239,180 @@
   stroke: none;
 }
 
+/* ---- Sombras ---- */
+
+/* Cada traçado é opaco e a transparência vem depois: onde duas sombras se cruzam, nada escurece. */
+.city__shadows path {
+  fill: var(--city-shadow);
+  stroke: var(--city-shadow);
+  stroke-linejoin: round;
+  opacity: 0.045;
+}
+
+.city__car-shadow {
+  fill: var(--city-shadow);
+  stroke: var(--city-shadow);
+  stroke-linejoin: round;
+  stroke-width: 4;
+  opacity: 0.5;
+}
+
+/* No chão branco, a sombra do carro largado é clara como as outras. */
+.city__life .city__car-shadow {
+  opacity: 0.24;
+}
+
+/* ---- Vida no bairro ---- */
+
+.laundry__post {
+  fill: none;
+  stroke: var(--city-trunk);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.laundry__rope {
+  fill: none;
+  stroke: #8b7867;
+  stroke-width: 0.9;
+}
+
+.laundry__piece {
+  fill: #fffaf1;
+}
+
+.laundry__piece--navy {
+  fill: #46606f;
+}
+
+.laundry__piece--clay {
+  fill: #d9764a;
+}
+
+.laundry__piece--teal {
+  fill: #7fb5a5;
+}
+
+.laundry__fold {
+  fill: var(--city-shadow);
+  opacity: 0.16;
+}
+
+.laundry__peg {
+  stroke: #b98a55;
+  stroke-width: 1.1;
+}
+
+/* Bonequinhos: roupa, pele e cabelo variam; a sombra e a luz são as da cidade. */
+.person {
+  --shirt: #4c8480;
+  --skin: #d9a077;
+  --hair: #4a3024;
+}
+
+.person--cream {
+  --shirt: #fff4e3;
+}
+
+.person--amber {
+  --shirt: #eba93f;
+}
+
+.person--clay {
+  --shirt: #c9643a;
+}
+
+.person--navy {
+  --shirt: #46606f;
+}
+
+.person--look-1 {
+  --skin: #8f5b3e;
+  --hair: #241813;
+}
+
+.person--look-2 {
+  --skin: #edc09c;
+  --hair: #a5632f;
+}
+
+.person__shadow {
+  fill: var(--city-shadow);
+  opacity: 0.22;
+}
+
+.person__skin,
+.person__trousers {
+  fill: none;
+  stroke: var(--skin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.person__trousers {
+  stroke: #4b4540;
+  stroke-width: 2.3;
+}
+
+.person__shorts {
+  fill: #4b4540;
+}
+
+.person__shirt {
+  fill: var(--shirt);
+}
+
+.person__light {
+  fill: #ffffff;
+  opacity: 0.18;
+}
+
+.person__head {
+  fill: var(--skin);
+}
+
+.person__hair {
+  fill: var(--hair);
+}
+
+.city__lamppost {
+  fill: none;
+  stroke: #5a5048;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.city__lamppost .city__bulb {
+  stroke: var(--city-pane-lit);
+  stroke-width: 3;
+}
+
 /* ---- Construções e árvores ---- */
 
-.city__terrace--ink {
-  fill: var(--city-deck-ink);
-  stroke: var(--city-deck-ink-line);
+.city__frame,
+.city__sill-line {
+  fill: var(--city-frame);
 }
 
-.city__terrace--steel {
-  fill: var(--city-deck-steel);
-  stroke: var(--city-deck-steel-line);
-}
-
-.city__pane--ink {
-  fill: var(--city-pane-ink);
-}
-
-.city__pane--steel {
-  fill: var(--city-pane-steel);
+.city__pane {
+  fill: var(--city-pane);
 }
 
 .city__pane--lit {
-  fill: var(--orange);
+  fill: var(--city-pane-lit);
 }
 
-.city__wall {
-  stroke: var(--city-wall-line);
+.city__door {
+  fill: #6b4a38;
+}
+
+.city__awning {
+  fill: #c4552b;
+}
+
+.city__awning--pale {
+  fill: var(--city-frame);
 }
 
 .city__wall .iso__left {
@@ -265,10 +423,6 @@
   fill: var(--city-wall-right);
 }
 
-.city__roof {
-  stroke: var(--city-roof-line);
-}
-
 .city__roof .iso__left {
   fill: var(--city-roof-left);
 }
@@ -277,8 +431,28 @@
   fill: var(--city-roof-right);
 }
 
+.city__roof--slate .iso__left {
+  fill: #3d4a52;
+}
+
+.city__roof--slate .iso__right {
+  fill: #63747c;
+}
+
+.city__roof--taupe .iso__left {
+  fill: #75614f;
+}
+
+.city__roof--taupe .iso__right {
+  fill: #a58d75;
+}
+
+.city__chimney .iso__top {
+  fill: var(--city-roof-left);
+}
+
 .city__fascia {
-  fill: var(--city-roof-line);
+  fill: var(--city-frame);
 }
 
 .city__trunk {
@@ -286,58 +460,188 @@
   stroke-width: 3;
 }
 
-/* O contorno na cor da própria faceta fecha as emendas entre elas. */
-.city__crown polygon {
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-linejoin: round;
+.city__leaf--amber {
+  --paint: #e39a34;
 }
 
-.city__leaf--high {
-  color: var(--city-leaf-1);
+.city__leaf--gold {
+  --paint: #d97b2b;
 }
 
-.city__leaf--mid {
-  color: var(--city-leaf-2);
+.city__leaf--olive {
+  --paint: #b9a942;
 }
 
-.city__leaf--low {
-  color: var(--city-leaf-3);
-}
-
-.city__leaf--deep {
-  color: var(--city-leaf-4);
+.city__leaf--teal {
+  --paint: #6fa392;
 }
 
 /* ---- Carros ---- */
 
-.city__glass {
-  stroke: var(--city-glass-line);
+/* Lataria: uma cor por carro, escurecida ou clareada conforme a luz em cada pedaço. */
+.city__paint--orange {
+  --paint: #ff6b1a;
 }
 
-.city__glass .iso__left {
-  fill: var(--city-glass-left);
+.city__paint--light {
+  --paint: #ff8236;
 }
 
-.city__glass .iso__right,
-.city__glass .iso__top {
-  fill: var(--city-glass-right);
+.city__paint--deep {
+  --paint: #ea560a;
 }
 
-.city__tire {
-  fill: var(--ink);
+.city__paint--steel {
+  --paint: #d3d3d9;
 }
 
-.city__lamp {
-  fill: var(--city-lamp);
+.city__paint--teal {
+  --paint: #4c8480;
 }
 
-.city__brake {
-  fill: var(--city-brake);
+/* Paredes */
+.city__paint--sand {
+  --paint: #dcc4a6;
 }
 
-.city__brake--off {
-  fill: var(--city-brake-off);
+.city__paint--cream {
+  --paint: #f3e6d2;
+}
+
+.city__paint--clay {
+  --paint: #c9643a;
+}
+
+.city__paint--slate {
+  --paint: #6b7a80;
+}
+
+.city__paint--taupe {
+  --paint: #a38c76;
+}
+
+/* O traço na cor do próprio pedaço fecha as emendas; não há contorno. */
+.city__body path {
+  fill: var(--tone);
+  stroke: var(--tone);
+  stroke-linejoin: round;
+  stroke-width: 0.5;
+}
+
+.city__body .city__paint-0 {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 46%);
+}
+
+.city__body .city__paint-1 {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 32%);
+}
+
+.city__body .city__paint-2 {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 19%);
+}
+
+.city__body .city__paint-3 {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 10%);
+}
+
+.city__body .city__paint-4 {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 4%);
+}
+
+.city__body .city__paint-5 {
+  --tone: color-mix(in srgb, var(--paint), #fff4ea 12%);
+}
+
+.city__body .city__paint-6 {
+  --tone: color-mix(in srgb, var(--paint), #fff4ea 26%);
+}
+
+.city__body .city__paint-7 {
+  --tone: color-mix(in srgb, var(--paint), #fff4ea 40%);
+}
+
+.city__body .city__glass-0 {
+  --tone: #1f2b33;
+}
+
+.city__body .city__glass-1 {
+  --tone: #22303a;
+}
+
+.city__body .city__glass-2 {
+  --tone: #263641;
+}
+
+.city__body .city__glass-3 {
+  --tone: #2c3e4a;
+}
+
+.city__body .city__glass-4 {
+  --tone: #354a57;
+}
+
+.city__body .city__glass-5 {
+  --tone: #45606e;
+}
+
+.city__body .city__glass-6 {
+  --tone: #5d7c8a;
+}
+
+.city__body .city__glass-7 {
+  --tone: #7c9aa6;
+}
+
+.city__body .city__slab {
+  --tone: var(--city-slab);
+}
+
+.city__body .city__pane {
+  --tone: var(--city-pane);
+}
+
+.city__body .city__sill {
+  --tone: #1b1b20;
+}
+
+.city__body .city__arch {
+  --tone: #0b0b0d;
+}
+
+.city__body .city__tire {
+  --tone: #17171b;
+}
+
+.city__body .city__hub {
+  --tone: #b9b4ae;
+}
+
+.city__body .city__bed {
+  --tone: #1f1f24;
+}
+
+.city__body .city__post {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 20%);
+}
+
+.city__body .city__seam {
+  --tone: color-mix(in srgb, var(--paint), var(--city-shadow) 45%);
+}
+
+.city__body .city__plate {
+  --tone: var(--city-lamp);
+}
+
+.city__body .city__lamp {
+  --tone: var(--city-lamp);
+}
+
+.city__body .city__brake {
+  --tone: var(--city-brake);
+}
+
+.city__body .city__brake--off {
+  --tone: var(--city-brake-off);
 }
 
 .city__beam {
@@ -461,6 +765,8 @@
   .city__scene[data-entrance='waiting']
     :is(
       .city__players,
+      .city__shadows,
+      .city__life,
       .city__rise,
       .city__tree,
       .city__car,
@@ -485,6 +791,11 @@
 
   .city__scene[data-entrance='playing'] .city__players {
     animation: city-light 300ms linear 900ms backwards;
+  }
+
+  /* As sombras chegam com os prédios. */
+  .city__scene[data-entrance='playing'] :is(.city__shadows, .city__life) {
+    animation: city-light 900ms linear 500ms backwards;
   }
 
   .city__scene[data-entrance='playing'] .city__pose {

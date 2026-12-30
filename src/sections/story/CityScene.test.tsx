@@ -201,6 +201,15 @@ describe('cena da cidade', () => {
     for (const house of behind) expect(follows(shapeOf(house), pin)).toBe(true)
   })
 
+  it('assenta a cidade no chão: sombras por cima da rua e por baixo de todas as peças', () => {
+    const { container, ring } = renderCity()
+    const shadows = container.querySelector('.city__shadows')!
+    expect(follows(container.querySelector('.city__asphalt')!, shadows)).toBe(true)
+    expect(follows(shadows, ring)).toBe(true)
+    // Filtro refeito a cada quadro pesaria na animação: a borda macia é só traço.
+    expect(container.querySelector('filter')).toBeNull()
+  })
+
   it('pinta de trás para a frente: nada cobre o que está na frente dele', () => {
     const { shapes } = renderCity()
     expect(shapes()).toHaveLength(pieces.length)

@@ -14,8 +14,30 @@ export const screen = (point: Point3) => isoPoints(point).split(',').map(Number)
 
 export const translate = (point: Point3) => `translate(${screen(point).join(' ')})`
 
+type Pixel = readonly [x: number, y: number]
+
+/** Número curto, com uma casa: 0.5 vira .5 e -0 vira 0. */
+const short = (value: number) => String(Math.round(value * 10) / 10 || 0).replace(/^(-?)0\./, '$1.')
+
+/**
+ * Contornos fechados num só traçado. Cada ponto é escrito a partir do anterior: formas iguais em
+ * lugares diferentes viram o mesmo texto, que a compressão quase não cobra.
+ */
+export const outlinesPath = (outlines: Pixel[][]) =>
+  outlines
+    .map(([start, ...rest]) => {
+      let last = start
+      const steps = rest.map(([x, y]) => {
+        const step = `${short(x - last[0])},${short(y - last[1])}`
+        last = [x, y]
+        return step
+      })
+      return `M${short(start[0])},${short(start[1])}l${steps.join(' ')}z`
+    })
+    .join('')
+
 /** Várias faces num só <path>. */
-export const toPath = (faces: Face[]) => faces.map((face) => `M${isoPoints(...face)}Z`).join('')
+export const toPath = (faces: Face[]) => outlinesPath(faces.map((face) => face.map(screen)))
 
 /** Coordenadas de uma peça virada para uma direção: comprimento à frente, largura à direita. */
 export type Place = (l: number, w: number, z: number) => Point3
