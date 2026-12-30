@@ -139,5 +139,5 @@ Pedido do usuário: já que o mouse é uma flecha, ela precisa acertar alguma co
 ## 019 · Resultados sem números (30/12/2026)
 
 - **Os resultados dos projetos são contados em palavras, sem valores, volumes nem horas.** São dados da empresa, cobertos por termo de confidencialidade. O site diz o que mudou (retorno financeiro, agilidade, menos trabalho manual), e o currículo em PDF acompanha, porque sai do mesmo conteúdo.
-- O tamanho da equipe continua: descreve a função de Eduardo, não um resultado da empresa.
+- O resultado do sistema interno virou "Gerenciamento de equipe". O tamanho da equipe continua só na apresentação, na experiência e na ficha do projeto.
 - A história da cidade, em Sobre, perdeu os volumes e a piada com preguiça, palavra negativa demais para um portfólio.
