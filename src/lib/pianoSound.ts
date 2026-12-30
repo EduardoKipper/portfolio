@@ -1,7 +1,8 @@
 /*
  * Som do piano da seção "Fora do código": piano elétrico suave feito só com osciladores.
- * O AudioContext nasce no primeiro toque do visitante; antes disso nada é criado nem toca.
  */
+
+import { getAudio } from './audio'
 
 /** Harmônicos do timbre: os agudos somem antes, como num piano elétrico de verdade. */
 const partials = [
@@ -14,28 +15,8 @@ const attack = 0.005
 const noteLevel = 0.16
 const silence = 0.0001
 
-let context: AudioContext | null = null
-let output: AudioNode | null = null
 /** Última nota pedida enquanto o navegador ainda não liberou o áudio. */
 let pendingNote: number | null = null
-
-function getContext(): AudioContext | null {
-  if (context) return context
-  if (typeof AudioContext === 'undefined') return null
-
-  try {
-    context = new AudioContext({ latencyHint: 'interactive' })
-  } catch {
-    return null
-  }
-  // O compressor segura o volume quando muitas notas soam juntas (acordes e glissando).
-  const compressor = context.createDynamicsCompressor()
-  compressor.threshold.value = -20
-  compressor.ratio.value = 6
-  compressor.connect(context.destination)
-  output = compressor
-  return context
-}
 
 function startVoice(audio: AudioContext, destination: AudioNode, midi: number) {
   const start = audio.currentTime
@@ -63,15 +44,17 @@ function startVoice(audio: AudioContext, destination: AudioNode, midi: number) {
  * chama esta função também nesse momento; a nota pendente toca assim que o som é liberado.
  */
 export function unlockSound() {
-  const audio = context
-  if (!audio || audio.state === 'running') return
+  // Sem nota pedida não há o que liberar, e o contexto não precisa nascer.
+  if (pendingNote === null) return
+  const audio = getAudio()
+  if (!audio || audio.context.state === 'running') return
 
-  audio.resume().then(
+  audio.context.resume().then(
     () => {
-      if (pendingNote === null || !output) return
+      if (pendingNote === null) return
       const note = pendingNote
       pendingNote = null
-      startVoice(audio, output, note)
+      startVoice(audio.context, audio.output, note)
     },
     // Sem permissão de áudio o piano segue funcionando só no visual.
     () => {},
@@ -80,11 +63,11 @@ export function unlockSound() {
 
 /** Toca uma nota (número MIDI; 60 é o C4). Sem suporte a WebAudio, não faz nada. */
 export function playNote(midi: number) {
-  const audio = getContext()
-  if (!audio || !output) return
+  const audio = getAudio()
+  if (!audio) return
 
-  if (audio.state === 'running') {
-    startVoice(audio, output, midi)
+  if (audio.context.state === 'running') {
+    startVoice(audio.context, audio.output, midi)
     return
   }
   pendingNote = midi

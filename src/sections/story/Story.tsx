@@ -71,45 +71,52 @@ export function Story() {
   const locale = useLocale()
   const { beyond } = useContent().home
   const { items, coda } = beyond
+  // O título divide a folha com o primeiro movimento.
+  const header = (
+    <header className="container story__header">
+      <h2 id="alem-titulo" className="story__title">
+        {beyond.title}
+      </h2>
+      {beyond.intro && <p className="lead muted">{beyond.intro}</p>}
+    </header>
+  )
 
   return (
     <section id="alem" className="story" aria-labelledby="alem-titulo">
-      <header className="container story__header">
-        <h2 id="alem-titulo" className="story__title">
-          {beyond.title}
-        </h2>
-        {beyond.intro && <p className="lead muted">{beyond.intro}</p>}
-      </header>
-
       {items.map((movement, index) => {
         const Scene = scenes[movement.topic]
         return (
-          <Scene key={movement.topic} caption={movement.caption}>
-            <MovementText movement={movement} slant={tempoSlant(index, items.length)} />
-          </Scene>
+          <div key={movement.topic} className="sheet">
+            {index === 0 && header}
+            <Scene caption={movement.caption}>
+              <MovementText movement={movement} slant={tempoSlant(index, items.length)} />
+            </Scene>
+          </div>
         )
       })}
 
-      <div className="container story__coda">
-        <div className="movement">
-          <div className="movement__layout">
-            <Tempo text={coda.tempo} />
-            <div className="movement__body">
-              <p className="story__moral">{coda.text}</p>
-              <div className="story__links">
-                <Link
-                  to={projectPath(locale, coda.projectLink.projectSlug)}
-                  className="button button--solid button--large"
-                >
-                  {coda.projectLink.label}
-                  <PencilIcon name="arrow-right" />
-                </Link>
-                <PageLink
-                  anchor={coda.contactLink.anchor}
-                  className="button button--secondary button--large"
-                >
-                  {coda.contactLink.label}
-                </PageLink>
+      <div className="sheet">
+        <div className="container story__coda">
+          <div className="movement">
+            <div className="movement__layout">
+              <Tempo text={coda.tempo} />
+              <div className="movement__body">
+                <p className="story__moral">{coda.text}</p>
+                <div className="story__links">
+                  <Link
+                    to={projectPath(locale, coda.projectLink.projectSlug)}
+                    className="button button--solid button--large"
+                  >
+                    {coda.projectLink.label}
+                    <PencilIcon name="arrow-right" />
+                  </Link>
+                  <PageLink
+                    anchor={coda.contactLink.anchor}
+                    className="button button--secondary button--large"
+                  >
+                    {coda.contactLink.label}
+                  </PageLink>
+                </div>
               </div>
             </div>
           </div>

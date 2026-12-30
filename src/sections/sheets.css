@@ -1,0 +1,36 @@
+/*
+ * A página Sobre em folhas (useSheets.ts): cada folha fica presa na tela e a próxima chega por cima.
+ * Sem JavaScript, com movimento reduzido ou em janela baixa, as partes vêm uma embaixo da outra.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  .sheets {
+    overflow-x: clip;
+  }
+
+  .sheets .story {
+    gap: 0;
+  }
+
+  .sheets .sheet {
+    position: sticky;
+    top: var(--sheet-top, var(--header-height));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: calc(100svh - var(--header-height));
+    background: var(--bg);
+  }
+
+  /* A borda de cima do papel, a lápis; a primeira folha não cobre ninguém. */
+  .sheets .story .sheet::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: -1%;
+    width: 102%;
+    height: 7px;
+    background: var(--line-strong-top);
+    content: '';
+    pointer-events: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Marks } from '../../sections/story/Bush'
 import { sketch, type Dot, type Pencil } from '../../sections/story/pencil'
+import { playSound, RUNE_SOUNDS } from '../sounds'
 import type { ChallengeProps } from '../types'
 import './runes.css'
 
@@ -220,9 +221,11 @@ export function Runes({ level, labels, hint, stage, calm, onCue, onDone }: Chall
     if (!playing.current) return
     setLit(rune)
     if (rune !== sequence[step.current]) {
+      playSound('fizzle')
       finish({ success: false, reason: 'miss' })
       return
     }
+    playSound(RUNE_SOUNDS[rune])
     step.current += 1
     if (step.current === sequence.length) {
       onCue({ hero: 'attack' })
@@ -239,7 +242,10 @@ export function Runes({ level, labels, hint, stage, calm, onCue, onDone }: Chall
     onCue({ hero: 'ready', dragon: 'idle' })
     setSpoken(sequence.map((rune) => labels[rune]).join(', '))
   })
-  const show = useEffectEvent((index: number) => setLit(sequence[index]))
+  const show = useEffectEvent((index: number) => {
+    setLit(sequence[index])
+    playSound(RUNE_SOUNDS[sequence[index]])
+  })
   const startTurn = useEffectEvent(() => {
     playing.current = true
     setPhase('play')
