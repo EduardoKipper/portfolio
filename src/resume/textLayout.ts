@@ -14,7 +14,7 @@ export interface Run {
 /** Largura de um texto já no tamanho final. */
 export type Measure = (text: string, font: string) => number
 
-/** Só depois de um espaço a linha pode quebrar; um número fica junto da palavra seguinte (16 horas, R$ 3 milhões). */
+/** Só depois de um espaço a linha pode quebrar; um número fica junto da palavra seguinte (6 pessoas, R$ 10). */
 function toWords(runs: Run[]): Run[][] {
   const words: Run[][] = []
   let open = false

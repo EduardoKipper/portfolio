@@ -32,7 +32,7 @@ describe('rotas', () => {
       'href',
       '/projetos',
     )
-    expect(screen.getByText('16 h/semana')).toBeInTheDocument()
+    expect(screen.getByText('Menos trabalho manual')).toBeInTheDocument()
   })
 
   it('usa o caminho em inglês para o detalhe de projeto', () => {

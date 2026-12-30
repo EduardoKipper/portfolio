@@ -35,6 +35,10 @@ describe.each(locales)('conteúdo em %s', (locale) => {
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
+  it('não publica valores em dinheiro, que são dados confidenciais da empresa', () => {
+    expect(JSON.stringify(content)).not.toMatch(/R\$\s*\d/)
+  })
+
   it('aponta os resultados em destaque para projetos existentes', () => {
     const slugs = content.projects.items.map((item) => item.slug)
     for (const item of content.home.highlights.items) {

@@ -33,7 +33,8 @@ const locale = useLocale() // 'pt' | 'en'
 
 - `featured: true` coloca o projeto entre os destaques; os demais aparecem em "Outros projetos".
 - `technologies` também alimenta o inventário de habilidades: um item de `skills.groups` mostra em "Usado em" os projetos que têm o mesmo nome nessa lista.
-- `results` lista métricas (valor e rótulo); `result` é a frase de resultado sempre exibida no detalhe.
+- Resultados são descritos em palavras ("Retorno financeiro", "Menos trabalho manual"). Valores, volumes e horas dos projetos são dados confidenciais da empresa e não entram no site, no currículo nem no repositório.
+- `results` lista os resultados curtos (valor e rótulo); `result` é a frase de resultado sempre exibida no detalhe.
 - `method` (opcional) explica um jeito de trabalhar que marcou o projeto, em passos com nome e descrição; aparece entre a solução e os resultados.
 - `process` (opcional) é o passo a passo de como o projeto foi feito, em ordem (etapa + o que aconteceu); aparece como "Processo e evolução" no detalhe. Cada etapa aceita `period`, `description` (parágrafos separados por linha em branco), `technologies` e `learned`; só `title` e `description` são obrigatórios. Sem etapas, a seção some.
 - A capa (`cover`) aparece no detalhe do projeto.

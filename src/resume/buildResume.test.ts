@@ -143,8 +143,8 @@ describe('textos do currículo', () => {
     expect(projectText({ ...project, solution, result: 'Arquivos e comunicação na web.' })).toBe(
       solution,
     )
-    expect(projectText({ ...project, solution, result: 'Economia de 16 horas.' })).toBe(
-      `${solution} Economia de 16 horas.`,
+    expect(projectText({ ...project, solution, result: 'Economia de 10 horas.' })).toBe(
+      `${solution} Economia de 10 horas.`,
     )
   })
 })

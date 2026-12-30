@@ -24,17 +24,17 @@
     }
   },
   "highlights": {
-    "title": "Resultados em números, como o Financeiro gosta.",
+    "title": "Os resultados eu conto. Os valores ficam na empresa.",
     "items": [
       {
-        "value": "R$ 400 mil",
-        "label": "Recuperados em cobranças",
+        "value": "Retorno financeiro",
+        "label": "Cobranças pendentes recuperadas",
         "context": "HUNIT Control",
         "projectSlug": "hunit-control"
       },
       {
-        "value": "16 h/semana",
-        "label": "Economia de tempo da equipe",
+        "value": "Menos trabalho manual",
+        "label": "Lançamentos financeiros automatizados",
         "context": "Automação Hotelbeds",
         "projectSlug": "automacao-hotelbeds"
       },
@@ -45,8 +45,8 @@
         "projectSlug": "sistema-interno-arquivos-comunicacao"
       },
       {
-        "value": "Cerca de 8 h/quinzena",
-        "label": "Economia no processo de caixa",
+        "value": "Processo mais rápido",
+        "label": "Caixa padronizado e automatizado",
         "context": "Automação de caixa",
         "projectSlug": "automacao-caixa"
       }
@@ -223,7 +223,7 @@
         "topic": "logic",
         "tempo": "Allegro, se o trânsito deixar",
         "title": "A rodovia é inocente",
-        "text": "Em jogos de cidade, como Cities: Skylines, gosto mesmo é de planejar. Quando a rodovia trava, procuro onde a fila começa: pode ser um bairro sem ônibus ou um horário de pico. No trabalho, a fila seria de mais de 3 mil reservas de hotel por dia, para duas pessoas olharem. Ninguém me pediu um sistema. Quem pediu foi a preguiça. Hoje o HUNIT Control percorre cerca de 10 mil em cerca de 10 minutos, e a fila anda.",
+        "text": "Em jogos de cidade, como Cities: Skylines, gosto mesmo é de planejar. Quando a rodovia trava, procuro onde a fila começa: pode ser um bairro sem ônibus ou um horário de pico. No trabalho, a fila era de reservas de hotel, conferidas à mão, uma por uma. Ali não dava para abrir outra rua, então fiz o HUNIT Control. Hoje ele percorre as reservas, e a fila anda.",
         "caption": "Cidade em miniatura com fila na rodovia. O bairro com uma única saída finge que não é com ele."
       },
       {

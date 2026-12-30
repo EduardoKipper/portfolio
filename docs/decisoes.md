@@ -135,3 +135,9 @@ Pedido do usuário: já que o mouse é uma flecha, ela precisa acertar alguma co
 
 - **As tecnologias saíram de Sobre e foram para Experiência**, entre os trabalhos e a formação, a pedido do usuário. Sobre fica com a pessoa e a história; Experiência, com o que quem recruta procura. A âncora continua `#competencias`.
 - **A frase da capa não cita mais um caso.** A capa diz o que Eduardo faz, sem autoelogio, e os resultados aparecem logo abaixo, em cada projeto.
+
+## 019 · Resultados sem números (30/12/2026)
+
+- **Os resultados dos projetos são contados em palavras, sem valores, volumes nem horas.** São dados da empresa, cobertos por termo de confidencialidade. O site diz o que mudou (retorno financeiro, agilidade, menos trabalho manual), e o currículo em PDF acompanha, porque sai do mesmo conteúdo.
+- O tamanho da equipe continua: descreve a função de Eduardo, não um resultado da empresa.
+- A história da cidade, em Sobre, perdeu os volumes e a piada com preguiça, palavra negativa demais para um portfólio.

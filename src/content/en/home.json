@@ -24,17 +24,17 @@
     }
   },
   "highlights": {
-    "title": "Results in numbers, just the way Finance likes them.",
+    "title": "I can share the results. The figures stay with the company.",
     "items": [
       {
-        "value": "R$ 400 thousand",
-        "label": "Recovered in virtual card payments",
+        "value": "Financial return",
+        "label": "Pending charges recovered",
         "context": "HUNIT Control",
         "projectSlug": "hunit-control"
       },
       {
-        "value": "16 h/week",
-        "label": "Team time saved",
+        "value": "Less manual work",
+        "label": "Automated financial entries",
         "context": "Hotelbeds automation",
         "projectSlug": "automacao-hotelbeds"
       },
@@ -45,8 +45,8 @@
         "projectSlug": "sistema-interno-arquivos-comunicacao"
       },
       {
-        "value": "About 8 h every two weeks",
-        "label": "Saved in the cash process",
+        "value": "Faster closing",
+        "label": "Standardized, automated cash process",
         "context": "Cash process automation",
         "projectSlug": "automacao-caixa"
       }
@@ -223,7 +223,7 @@
         "topic": "logic",
         "tempo": "Allegro, traffic permitting",
         "title": "The highway is innocent",
-        "text": "In city games like Cities: Skylines, what I really enjoy is the planning. When the highway jams, I look for where the line starts: it could be a neighborhood with no buses, or rush hour. At work, the line would be more than 3,000 hotel bookings a day, for two people to check. Nobody asked me for a system. Laziness did. Today HUNIT Control goes through about 10,000 in about 10 minutes, and the line keeps moving.",
+        "text": "In city games like Cities: Skylines, what I really enjoy is the planning. When the highway jams, I look for where the line starts: it could be a neighborhood with no buses, or rush hour. At work, the line was made of hotel bookings, checked by hand, one by one. Opening another street wasn't an option, so I built HUNIT Control. Today it goes through the bookings, and the line keeps moving.",
         "caption": "Miniature city with a line of cars on the highway. The neighborhood with one exit is looking the other way."
       },
       {

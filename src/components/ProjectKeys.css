@@ -76,7 +76,7 @@
   grid-column: 2;
 }
 
-/* Na tecla o valor corre em uma linha só: "R$ 400 mil". Se não couber, a unidade desce. */
+/* Na tecla o valor corre em uma linha só: "6 pessoas". Se não couber, a unidade desce. */
 .project-key .project-result > [aria-hidden] {
   display: flex;
   flex-wrap: wrap;
@@ -87,6 +87,13 @@
 .project-key :is(.project-result__prefix, .project-result__unit) {
   margin: 0;
   font-size: var(--text-meta);
+}
+
+/* Resultado em palavras, como "Menos trabalho manual": menor que o número, para caber na tecla. */
+.project-key .project-result--text {
+  max-width: 8em;
+  font-size: 1.25rem;
+  text-align: right;
 }
 
 .project-key--all {
@@ -180,6 +187,12 @@
 
   .project-key .project-result {
     margin-top: 0.5em;
+  }
+
+  .project-key .project-result--text {
+    max-width: none;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    text-align: left;
   }
 
   .project-key__label {

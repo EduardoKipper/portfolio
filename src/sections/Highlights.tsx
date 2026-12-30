@@ -18,11 +18,14 @@ const smooth = (value: number) => value * value * (3 - 2 * value)
 /** Mais itens do que isso virariam pontinhos ilegíveis no desenho; o número em texto não muda. */
 const MAX_PIECES = 25
 
+/** Peças de um resultado sem número, como "Retorno financeiro": só preenche o desenho. */
+const DEFAULT_PIECES = 12
+
 /** Pessoas viram consoles; os outros resultados alternam entre máquina e pilha. */
 function stationsFor(values: string[]): Station[] {
   let others = 0
   return values.map((value) => {
-    const amount = clamp(Math.round(numericAmount(value) ?? 1), 1, MAX_PIECES)
+    const amount = clamp(Math.round(numericAmount(value) ?? DEFAULT_PIECES), 1, MAX_PIECES)
     if (countsPeople(value)) return { kind: 'team', amount }
     others += 1
     return { kind: others % 2 === 1 ? 'machine' : 'stack', amount }

@@ -6,7 +6,7 @@
       "category": "Full Stack e Desktop",
       "featured": true,
       "summary": "Sistema que mostra quais reservas pagas com cartão virtual ainda não foram cobradas e guarda a prova de cada cobrança.",
-      "context": "O cartão virtual tem prazo para ser cobrado, e o que passa do prazo pode virar prejuízo. O Hunit não tem API, e a conferência era feita à mão, reserva por reserva, entre e-mails e planilhas. Para controlar tudo, seria preciso olhar mais de 3 mil reservas por dia, com duas pessoas na tarefa.",
+      "context": "O cartão virtual tem prazo para ser cobrado, e o que passa do prazo pode virar prejuízo. O Hunit não tem API, e a conferência era feita à mão, reserva por reserva, entre e-mails e planilhas. Eram reservas demais para olhar uma a uma.",
       "role": "Fiz este sistema por iniciativa própria. Vi o problema, escrevi a especificação e só depois o código, de ponta a ponta: servidor, API, banco de dados e aplicativo desktop. As telas foram desenhadas pela UX no Figma, o que explica por que são bonitas.",
       "solution": "O servidor lê no Hunit as reservas de cada hotel e classifica a situação de cobrança de cada uma. No aplicativo desktop, o Financeiro envia as pendências ao Comercial por uma planilha integrada e confirma o que foi cobrado, com responsável, data e comprovante. O acesso ao Hunit é só de leitura: o sistema nunca cobra nem altera nada por lá.",
       "technologies": [
@@ -19,15 +19,15 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "R$ 400 mil já recuperados em cobranças de cartão virtual. O sistema percorre cerca de 10 mil reservas e gera os relatórios em cerca de 10 minutos.",
+      "result": "Retorno financeiro, com a recuperação de cobranças de cartão virtual que estavam pendentes, e um processo mais ágil: o sistema percorre as reservas e gera os relatórios, sem a conferência manual.",
       "results": [
         {
-          "value": "R$ 400 mil",
-          "label": "Recuperados em cobranças"
+          "value": "Retorno financeiro",
+          "label": "Cobranças pendentes recuperadas"
         },
         {
-          "value": "Cerca de 10 mil",
-          "label": "Reservas percorridas em cerca de 10 minutos"
+          "value": "Mais agilidade",
+          "label": "Conferência de reservas automatizada"
         }
       ],
       "process": [
@@ -144,11 +144,11 @@
       "role": "Desenvolvimento da automação.",
       "solution": "Automação dos lançamentos financeiros com integração de dados, substituindo etapas manuais da equipe.",
       "technologies": ["Python", "Integração de dados", "Automação de processos"],
-      "result": "Economia de 16 horas semanais da equipe.",
+      "result": "Menos trabalho manual e mais tempo da equipe para outras tarefas.",
       "results": [
         {
-          "value": "16 h/semana",
-          "label": "Economia de tempo da equipe"
+          "value": "Menos trabalho manual",
+          "label": "Lançamentos financeiros automatizados"
         }
       ]
     },
@@ -173,11 +173,11 @@
       "role": "Automação financeira e validação do processo.",
       "solution": "Padronização das etapas do processo de caixa, com validação e automação financeira.",
       "technologies": ["Python", "Validação", "Automação financeira"],
-      "result": "Economia de cerca de 8 horas a cada quinzena.",
+      "result": "Fechamento de caixa mais rápido, com as mesmas etapas todas as vezes.",
       "results": [
         {
-          "value": "Cerca de 8 h/quinzena",
-          "label": "Economia no processo de caixa"
+          "value": "Processo mais rápido",
+          "label": "Caixa padronizado e automatizado"
         }
       ]
     },
@@ -187,10 +187,10 @@
       "category": "Dados",
       "featured": false,
       "summary": "Dashboards operacionais usados diariamente para faturamento e controle de cartões.",
-      "role": "Criação de dashboards e apoio à identificação de uma brecha financeira.",
+      "role": "Criação dos dashboards e apoio à análise dos dados financeiros.",
       "solution": "Dashboards em Power BI com modelagem de dados e indicadores financeiros para o acompanhamento diário.",
       "technologies": ["Power BI", "Modelagem de dados", "Indicadores financeiros"],
-      "result": "Apoio na identificação de uma brecha financeira de R$ 3 milhões, direcionada para solução.",
+      "result": "Mais visibilidade sobre faturamento e cartões, com apoio às decisões do dia a dia.",
       "results": []
     },
     {

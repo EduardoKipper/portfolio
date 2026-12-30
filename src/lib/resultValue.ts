@@ -1,6 +1,6 @@
 /**
  * Separa o valor de um resultado em prefixo, número e unidade:
- * "Cerca de 8 h/quinzena" → "Cerca de", "8", "h/quinzena". O número fica como foi escrito ("1.200").
+ * "Cerca de 5 h/quinzena" → "Cerca de", "5", "h/quinzena". O número fica como foi escrito ("1.200").
  */
 export function splitValue(value: string) {
   const match = /^(\D*)(\d+(?:[.,]\d+)*)(.*)$/.exec(value)
