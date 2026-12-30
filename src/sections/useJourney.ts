@@ -11,15 +11,14 @@ import {
   SHEET_WIDTH,
   WALL_PACE,
 } from './lineView'
+import { listenToScenes, STAGED } from './sceneScroll'
 
 /*
  * A página inicial em cenas: um giro da roda, um gesto ou uma tecla toca a cena inteira até a
- * próxima parada. A rolagem continua sendo a única verdade, e o desenho sai dela: a barra, o foco do
- * teclado e o botão de voltar funcionam como em qualquer página. Sem JavaScript, com movimento
+ * próxima parada (sceneScroll.ts). A rolagem continua sendo a única verdade, e o desenho sai dela: a
+ * barra, o foco do teclado e o botão de voltar funcionam como em qualquer página. Sem JavaScript, com movimento
  * reduzido ou em janela baixa, vale a versão parada (a mesma condição está em journey.css).
  */
-const STAGED = '(prefers-reduced-motion: no-preference) and (min-height: 34rem)'
-
 /* Tempo da linha (--s), em estações: começa na capa, a folha cai na esteira e a cena para. */
 const START = -0.6
 const LANDING = -0.04
@@ -45,7 +44,6 @@ type Point = { x: number; y: number }
 const clamp = (value: number, min = 0, max = 1) => Math.min(Math.max(value, min), max)
 const mix = (from: number, to: number, part: number) => from + (to - from) * part
 const smooth = (value: number) => value * value * (3 - 2 * value)
-const ease = (value: number) => (1 - Math.cos(Math.PI * value)) / 2
 
 interface Parts {
   journey: HTMLElement
@@ -201,16 +199,7 @@ export function useJourney(count: number) {
     const [sheetPath, sheetSecond] = sheet.querySelectorAll('path')
     const actors = movingParts(line, count)
     let lastLanding = -1
-
     let page: ReturnType<typeof measure> | null = null
-    let frame = 0
-    let moving = false
-    let rate = 1
-    let startedAt = 0
-    let direction = 1
-    let lastY = window.scrollY
-    let lastWheel = { at: 0, size: 0 }
-    let touch: { x: number; y: number; done: boolean } | null = null
 
     /** A folha: a capa inteira encolhe e se deita sobre o papel que anda na esteira. */
     const drawSheet = (part: number, s: number) => {
@@ -353,30 +342,6 @@ export function useJourney(count: number) {
       setActive(null)
     }
 
-    const go = (target: number, duration: number) => {
-      cancelAnimationFrame(frame)
-      const from = window.scrollY
-      let [elapsed, before] = [0, performance.now()]
-      moving = true
-      rate = 1
-      startedAt = before
-      direction = Math.sign(target - from) || direction
-      const tick = (now: number) => {
-        elapsed += (now - before) * rate
-        before = now
-        const part = clamp(elapsed / duration)
-        window.scrollTo({ top: mix(from, target, ease(part)), behavior: 'instant' })
-        draw()
-        if (part < 1) {
-          frame = requestAnimationFrame(tick)
-          return
-        }
-        lastY = window.scrollY
-        moving = false
-      }
-      frame = requestAnimationFrame(tick)
-    }
-
     /** Próxima parada nessa direção; nula quando a rolagem é livre (capa alta e fim da página). */
     const stopFrom = (way: number) => {
       if (!page) return null
@@ -388,8 +353,8 @@ export function useJourney(count: number) {
       return loose ? null : (stops.filter((stop) => stop < y - 3).at(-1) ?? null)
     }
 
-    const play = (target: number) => {
-      if (!page) return
+    const timeTo = (target: number) => {
+      if (!page) return 0
       const { start, release, teaserStop } = page
       const [low, high] = [Math.min(window.scrollY, target), Math.max(window.scrollY, target)]
       const back = target < window.scrollY ? 0.75 : 1
@@ -397,107 +362,29 @@ export function useJourney(count: number) {
       if (low <= start + 3) time = TIMES.sheet
       else if (high > teaserStop + 3) time = TIMES.end
       else if (high > release) time = TIMES.box
-      go(target, time * back)
+      return time * back
     }
 
-    const busy = (target: EventTarget | null) =>
-      Boolean(document.querySelector('dialog[open]')) ||
-      (target instanceof Element && Boolean(target.closest('dialog, .site-header')))
-
-    const onWheel = (event: WheelEvent) => {
-      const { deltaX, deltaY, timeStamp } = event
-      if (!page || event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY) || busy(event.target))
-        return
-      const size = Math.abs(deltaY) * (event.deltaMode === 1 ? 40 : 1)
-      // Roda com dentes: sempre múltiplo de 120. O touchpad manda uma fila de valores que diminuem.
-      const { wheelDeltaY } = event as WheelEvent & { wheelDeltaY?: number }
-      const notch = wheelDeltaY ? Math.abs(wheelDeltaY) % 120 === 0 : event.deltaMode === 1
-      const push = notch || timeStamp - lastWheel.at > 160 || size > lastWheel.size * 1.5 + 4
-      lastWheel = { at: timeStamp, size }
-      if (moving) {
-        event.preventDefault()
-        // Quem insiste depois de meio segundo quer chegar logo.
-        if (push && performance.now() - startedAt > 550) rate = 2.6
-        return
-      }
-      const target = stopFrom(Math.sign(deltaY))
-      if (target === null) return
-      event.preventDefault()
-      if (push) play(target)
-    }
-
-    const onKey = (event: KeyboardEvent) => {
-      if (!page || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-      const from = event.target instanceof Element ? event.target : null
-      if (busy(from) || from?.closest('input, textarea, select, [contenteditable]')) return
-      const space = event.key === ' ' && !from?.closest('button, a, [role="button"]')
-      let way = 0
-      if (event.key === 'ArrowDown' || event.key === 'PageDown') way = 1
-      else if (event.key === 'ArrowUp' || event.key === 'PageUp') way = -1
-      else if (space) way = event.shiftKey ? -1 : 1
-      if (!way) return
-      const target = moving ? null : stopFrom(way)
-      if (moving || target !== null) event.preventDefault()
-      if (target !== null) play(target)
-    }
-
-    const onTouchStart = (event: TouchEvent) => {
-      const [finger] = event.touches
-      touch =
-        event.touches.length === 1 && !busy(event.target)
-          ? { x: finger.clientX, y: finger.clientY, done: false }
-          : null
-    }
-
-    const onTouchMove = (event: TouchEvent) => {
-      if (!touch || !page || event.touches.length > 1) return
-      const [finger] = event.touches
-      const [x, y] = [touch.x - finger.clientX, touch.y - finger.clientY]
-      if (moving || touch.done) {
-        if (event.cancelable) event.preventDefault()
-        return
-      }
-      if (Math.abs(x) > Math.abs(y)) return
-      const target = stopFrom(Math.sign(y))
-      if (target === null || !event.cancelable) return
-      event.preventDefault()
-      if (Math.abs(y) < 22) return
-      touch.done = true
-      play(target)
-    }
-
-    const onTouchEnd = () => {
-      touch = null
-    }
-
-    const onScroll = () => {
-      if (moving) return
+    /** Rolagem solta que parou no meio de uma cena: a cena termina na direção em que ia. */
+    const settle = (direction: number) => {
+      if (!page) return null
       const y = window.scrollY
-      if (y !== lastY) direction = Math.sign(y - lastY)
-      lastY = y
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(draw)
+      if (y <= page.start + 3 || y >= page.teaserStop - 3) return null
+      if (page.stops.some((stop) => Math.abs(stop - y) < 4)) return null
+      return stopFrom(direction)
     }
 
-    /** Rolagem solta (barra, embalo do dedo) que parou no meio de uma cena: a cena termina. */
-    const onScrollEnd = () => {
-      if (moving || touch || !page) return
-      const y = window.scrollY
-      if (y <= page.start + 3 || y >= page.teaserStop - 3) return
-      if (page.stops.some((stop) => Math.abs(stop - y) < 4)) return
-      const target = stopFrom(direction)
-      if (target !== null) play(target)
-    }
+    const scenes = listenToScenes({ stopFrom, timeTo, settle, draw })
 
     /** Quem volta à capa pelo teclado precisa vê-la inteira. */
     const onFocus = (event: FocusEvent) => {
       if (!page || !(event.target instanceof Element) || !event.target.matches(':focus-visible'))
         return
-      if (window.scrollY > page.start + 3) go(page.start, TIMES.focus)
+      if (window.scrollY > page.start + 3) scenes.go(page.start, TIMES.focus)
     }
 
     reach.current = (index) => {
-      if (page) go(page.stops[index + 1], TIMES.focus)
+      if (page) scenes.go(page.stops[index + 1], TIMES.focus)
     }
 
     refresh()
@@ -506,28 +393,12 @@ export function useJourney(count: number) {
     resize.observe(hero)
     window.addEventListener('resize', refresh)
     staged.addEventListener('change', refresh)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('scrollend', onScrollEnd)
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: false })
-    window.addEventListener('touchend', onTouchEnd)
-    window.addEventListener('touchcancel', onTouchEnd)
     hero.addEventListener('focusin', onFocus)
     return () => {
-      cancelAnimationFrame(frame)
+      scenes.stop()
       resize.disconnect()
       window.removeEventListener('resize', refresh)
       staged.removeEventListener('change', refresh)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('scrollend', onScrollEnd)
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('touchend', onTouchEnd)
-      window.removeEventListener('touchcancel', onTouchEnd)
       hero.removeEventListener('focusin', onFocus)
     }
   }, [count])

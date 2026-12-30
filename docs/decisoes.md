@@ -170,6 +170,7 @@ A linha de produção andava aos poucos com a rolagem, e a capa e o convite fica
 - **A rolagem continua sendo a da página.** Nesses sites a página fica travada e o teclado, a barra e o botão de voltar deixam de funcionar. Aqui o desenho sai da posição da rolagem, e a animação só leva a rolagem até a parada.
 - **Quem não quer movimento não perde nada.** Com movimento reduzido, sem JavaScript ou em janela baixa, as três seções aparecem paradas, uma embaixo da outra.
 - **Leve por escolha.** Nada de 3D nem de biblioteca de animação: são os mesmos desenhos em SVG. Só as estações em cena são desenhadas a cada quadro.
+- **A Sobre rola do mesmo jeito, como folhas empilhadas.** Um giro traz a próxima folha por cima da anterior; o conteúdo de cada uma não mudou. Folha mais alta que a tela anda em passos, para nada ficar sem ser visto. O código da roda, do dedo e do teclado é um só (`sceneScroll.ts`).
 
 ## 024 · Recortes de papel (30/12/2026)
 
