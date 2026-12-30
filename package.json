@@ -1,5 +1,5 @@
 {
-  "name": "portfoly",
+  "name": "portfolio",
   "private": true,
   "version": "0.0.0",
   "description": "Portfólio de Eduardo Kipper: site estático em React, em português e inglês.",
@@ -7,7 +7,7 @@
   "homepage": "https://edukipper.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/EduardoKipper/portfoly.git"
+    "url": "git+https://github.com/EduardoKipper/portfolio.git"
   },
   "type": "module",
   "engines": {

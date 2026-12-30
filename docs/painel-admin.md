@@ -6,7 +6,7 @@ O conteúdo do site é editado pelo **Sveltia CMS**, um CMS baseado em Git e com
 
 1. Abra `https://edukipper.dev/admin/`.
 2. Na primeira vez, crie um token no GitHub: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-   - Repository access: _Only select repositories_ → `EduardoKipper/portfoly`.
+   - Repository access: _Only select repositories_ → `EduardoKipper/portfolio`.
    - Permissions → Repository permissions → **Contents: Read and write**.
 3. No painel, escolha **Sign In Using Access Token** e cole o token. O navegador guarda a sessão.
 4. Edite o conteúdo. Cada campo traduzível mostra as versões em português e inglês lado a lado.

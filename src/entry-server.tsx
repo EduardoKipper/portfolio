@@ -8,7 +8,7 @@ export { getContent } from './i18n/content'
 export { htmlLang, locales } from './i18n/locales'
 export { buildResume } from './resume/buildResume'
 
-/** Basename do router sem barra final (ex.: /portfoly), ou / na raiz. */
+/** Basename do router sem barra final (ex.: /portfolio), ou / na raiz. */
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 
 /** Renderiza a página de um caminho (sem o base) para HTML. Usado por scripts/prerender.mjs. */

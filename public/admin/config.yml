@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: EduardoKipper/portfoly
+  repo: EduardoKipper/portfolio
   branch: main
   commit_messages:
     update: 'Atualiza {{collection}} “{{slug}}” pelo painel'

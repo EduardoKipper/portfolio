@@ -6,7 +6,7 @@ Site pessoal com projetos, experiência e currículo em PDF, em português e ing
 
 ### [edukipper.dev](https://edukipper.dev)
 
-[![CI](https://github.com/EduardoKipper/portfoly/actions/workflows/ci.yml/badge.svg)](https://github.com/EduardoKipper/portfoly/actions/workflows/ci.yml)
+[![CI](https://github.com/EduardoKipper/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/EduardoKipper/portfolio/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-0a0a0c?logo=react)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-0a0a0c?logo=typescript)
 ![Vite 8](https://img.shields.io/badge/Vite-8-0a0a0c?logo=vite)
@@ -46,8 +46,8 @@ Site pessoal com projetos, experiência e currículo em PDF, em português e ing
 Precisa do Node 22.22 ou superior.
 
 ```bash
-git clone https://github.com/EduardoKipper/portfoly.git
-cd portfoly
+git clone https://github.com/EduardoKipper/portfolio.git
+cd portfolio
 npm install
 npm run dev
 ```
