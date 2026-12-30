@@ -6,7 +6,7 @@
       "category": "Full Stack and Desktop",
       "featured": true,
       "summary": "System that shows which bookings paid by virtual card still need to be charged and keeps the proof of every charge.",
-      "context": "Virtual cards have a charging deadline, and whatever goes past it can turn into a loss. Hunit has no API, and checks were done by hand, booking by booking, across emails and spreadsheets. Keeping track of everything would have meant checking more than 3,000 bookings a day, with two people on the task.",
+      "context": "Virtual cards have a charging deadline, and whatever goes past it can turn into a loss. Hunit has no API, and checks were done by hand, booking by booking, across emails and spreadsheets. There were too many bookings to check one at a time.",
       "role": "I built this system on my own initiative. I saw the problem, wrote the spec and only then the code, end to end: server, API, database and desktop app. The screens were designed by UX in Figma, which explains why they look good.",
       "solution": "The server reads each hotel's bookings from Hunit and classifies the charge status of each one. In the desktop app, the finance team sends pending bookings to the sales team through an integrated spreadsheet and confirms what was charged, with the person responsible, the date and the receipt. Access to Hunit is read-only: the system never charges or changes anything there.",
       "technologies": [
@@ -19,15 +19,15 @@
         "PostgreSQL",
         "Docker"
       ],
-      "result": "R$ 400,000 already recovered in virtual card charges. The system goes through about 10,000 bookings and generates the reports in about 10 minutes.",
+      "result": "Financial return, by recovering virtual card charges that were still pending, and a faster process: the system goes through the bookings and generates the reports, with no manual checking.",
       "results": [
         {
-          "value": "R$ 400 thousand",
-          "label": "Recovered in virtual card payments"
+          "value": "Financial return",
+          "label": "Pending charges recovered"
         },
         {
-          "value": "About 10 thousand",
-          "label": "Bookings covered in about 10 minutes"
+          "value": "Faster process",
+          "label": "Automated booking checks"
         }
       ],
       "process": [
@@ -144,11 +144,11 @@
       "role": "Development of the automation.",
       "solution": "Automation of financial entries with data integration, replacing manual steps for the team.",
       "technologies": ["Python", "Data integration", "Process automation"],
-      "result": "Saves the team 16 hours a week.",
+      "result": "Less manual work and more time for the team to spend on other tasks.",
       "results": [
         {
-          "value": "16 h/week",
-          "label": "Team time saved"
+          "value": "Less manual work",
+          "label": "Automated financial entries"
         }
       ]
     },
@@ -173,11 +173,11 @@
       "role": "Financial automation and process validation.",
       "solution": "Standardized cash process steps, with validation and financial automation.",
       "technologies": ["Python", "Validation", "Financial automation"],
-      "result": "Saves about 8 hours every two weeks.",
+      "result": "Faster cash closing, with the same steps every time.",
       "results": [
         {
-          "value": "About 8 h every two weeks",
-          "label": "Saved in the cash process"
+          "value": "Faster closing",
+          "label": "Standardized, automated cash process"
         }
       ]
     },
@@ -187,10 +187,10 @@
       "category": "Data",
       "featured": false,
       "summary": "Operational dashboards used daily for billing and card control.",
-      "role": "Dashboard creation and support in identifying a financial gap.",
+      "role": "Dashboard creation and support in analyzing financial data.",
       "solution": "Power BI dashboards with data modeling and financial indicators for daily monitoring.",
       "technologies": ["Power BI", "Data modeling", "Financial indicators"],
-      "result": "Helped identify a R$ 3 million financial gap, which was referred for resolution.",
+      "result": "Better visibility into billing and cards, supporting day-to-day decisions.",
       "results": []
     },
     {

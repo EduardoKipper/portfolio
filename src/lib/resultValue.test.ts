@@ -3,10 +3,10 @@ import { countsPeople, numericAmount, splitValue } from './resultValue'
 
 describe('valor de um resultado', () => {
   it('separa prefixo, número e unidade', () => {
-    expect(splitValue('16 h/semana')).toEqual({ prefix: '', amount: '16', unit: 'h/semana' })
-    expect(splitValue('Cerca de 8 h/quinzena')).toEqual({
+    expect(splitValue('10 h/semana')).toEqual({ prefix: '', amount: '10', unit: 'h/semana' })
+    expect(splitValue('Cerca de 5 h/quinzena')).toEqual({
       prefix: 'Cerca de',
-      amount: '8',
+      amount: '5',
       unit: 'h/quinzena',
     })
   })
@@ -27,6 +27,6 @@ describe('valor de um resultado', () => {
   it('reconhece contagem de pessoas nos dois idiomas', () => {
     expect(countsPeople('6 pessoas')).toBe(true)
     expect(countsPeople('6 people')).toBe(true)
-    expect(countsPeople('16 h/semana')).toBe(false)
+    expect(countsPeople('10 h/semana')).toBe(false)
   })
 })
