@@ -18,7 +18,7 @@ src/
   components/   Peças reutilizáveis: Header, Footer, CommandPalette, PageLink, NextPage, ProjectKeys, Piano, PencilIcon
   cursor/       Flecha que serve de cursor, em TypeScript puro, carregada depois da página
   resume/       Currículo em PDF, gerado só no build e no servidor de desenvolvimento
-  lib/          Utilitários sem layout (assetUrl, resumeUrl, techIcons, som do piano)
+  lib/          Utilitários sem layout (assetUrl, resumeUrl, techIcons, saída de som, som do piano)
   i18n/         Idiomas, caminhos por idioma e acesso ao conteúdo
   content/      Textos do site, um diretório por idioma (pt/, en/)
   styles/       Tokens, kit a lápis e estilos globais (ver identidade-visual.md)

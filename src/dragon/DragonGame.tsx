@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import { format } from '../i18n/content'
 import type { Locale } from '../i18n/locales'
+import { wakeAudio } from '../lib/audio'
 import '../sections/story/pencil.css'
 import { challenges } from './challenges'
 import { dragon as dragonFigure } from './dragonFigure'
@@ -9,6 +10,7 @@ import { FigureView } from './FigureView'
 import { heroes } from './heroes'
 import { Hud } from './Hud'
 import { Scene } from './Scene'
+import { cueSound, playSound, stopSounds, turnSound } from './sounds'
 import { texts, type GameTexts } from './texts'
 import { CLASSES, type ClassId, type Cue, type DragonPose, type Effect, type Stage } from './types'
 import './dragonGame.css'
@@ -82,8 +84,14 @@ function Choice({ text, titleId, onChoose }: ChoiceProps) {
   const [pointed, setPointed] = useState<ClassId | null>(null)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setAwake(true), WAKE_MS)
-    return () => window.clearTimeout(timer)
+    const timer = window.setTimeout(() => {
+      setAwake(true)
+      playSound('growl')
+    }, WAKE_MS)
+    return () => {
+      window.clearTimeout(timer)
+      stopSounds()
+    }
   }, [])
 
   return (
@@ -111,7 +119,10 @@ function Choice({ text, titleId, onChoose }: ChoiceProps) {
             <button
               type="button"
               className="class-card"
-              onClick={() => onChoose(id)}
+              onClick={() => {
+                wakeAudio()
+                onChoose(id)
+              }}
               onPointerEnter={() => setPointed(id)}
               onPointerLeave={() => setPointed(null)}
               onFocus={() => setPointed(id)}
@@ -150,7 +161,13 @@ function Battle({ hero, text, titleId, onEnding, onAgain, onOtherClass, onLeave 
   const [cue, setCue] = useState<Cue>({})
   const [stage, setStage] = useState<Stage | null>(null)
   const [calm] = useState(prefersCalm)
-  const onCue = useCallback((next: Cue) => setCue((last) => ({ ...last, ...next })), [])
+  const onCue = useCallback(
+    (next: Cue) => {
+      setCue((last) => ({ ...last, ...next }))
+      playSound(cueSound(hero, next))
+    },
+    [hero],
+  )
 
   const words = text.classes[hero]
   const ending = endingOf(fight, hero)
@@ -165,6 +182,10 @@ function Battle({ hero, text, titleId, onEnding, onAgain, onOtherClass, onLeave 
     }, BLOW_MS)
     return () => window.clearTimeout(timer)
   }, [turn])
+
+  useEffect(() => playSound(turnSound(hero, turn, ending)), [hero, turn, ending])
+  // Sair no meio de um rugido corta o rugido.
+  useEffect(() => stopSounds, [])
 
   useEffect(() => {
     if (ending) onEnding(ending)

@@ -10,6 +10,7 @@ import type { LayoutContext } from './layoutContext'
 import { getContent } from '../i18n/content'
 import { LocaleContext } from '../i18n/LocaleContext'
 import { htmlLang, type Locale } from '../i18n/locales'
+import { wakeAudio } from '../lib/audio'
 import { isPaletteShortcut } from '../lib/shortcut'
 
 /** O jogo só é baixado por quem acorda o dragão. */
@@ -29,7 +30,10 @@ export function LocaleLayout({ locale }: LocaleLayoutProps) {
   const openPalette = useCallback(() => setPaletteOpen(true), [])
   const closePalette = useCallback(() => setPaletteOpen(false), [])
   const [dragonAwake, setDragonAwake] = useState(false)
-  const wakeDragon = useCallback(() => setDragonAwake(true), [])
+  const wakeDragon = useCallback(() => {
+    wakeAudio()
+    setDragonAwake(true)
+  }, [])
   const [afterDragon, setAfterDragon] = useState<string | null>(null)
 
   useEffect(() => {
