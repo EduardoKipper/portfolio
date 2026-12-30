@@ -39,8 +39,8 @@
         "projectSlug": "automacao-hotelbeds"
       },
       {
-        "value": "6 people",
-        "label": "Team under technical leadership",
+        "value": "Team management",
+        "label": "Technical leadership of the project",
         "context": "Internal file and communication system",
         "projectSlug": "sistema-interno-arquivos-comunicacao"
       },

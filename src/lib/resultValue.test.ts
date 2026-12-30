@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countsPeople, numericAmount, splitValue } from './resultValue'
+import { isAboutPeople, numericAmount, splitValue } from './resultValue'
 
 describe('valor de um resultado', () => {
   it('separa prefixo, número e unidade', () => {
@@ -24,9 +24,11 @@ describe('valor de um resultado', () => {
     expect(numericAmount('Sem número')).toBeNull()
   })
 
-  it('reconhece contagem de pessoas nos dois idiomas', () => {
-    expect(countsPeople('6 pessoas')).toBe(true)
-    expect(countsPeople('6 people')).toBe(true)
-    expect(countsPeople('10 h/semana')).toBe(false)
+  it('reconhece resultados sobre pessoas nos dois idiomas', () => {
+    expect(isAboutPeople('6 pessoas')).toBe(true)
+    expect(isAboutPeople('6 people')).toBe(true)
+    expect(isAboutPeople('Gerenciamento de equipe')).toBe(true)
+    expect(isAboutPeople('Team management')).toBe(true)
+    expect(isAboutPeople('10 h/semana')).toBe(false)
   })
 })

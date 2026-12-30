@@ -15,6 +15,7 @@ export function numericAmount(value: string): number | null {
   return Number(amount.replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.'))
 }
 
-export function countsPeople(value: string): boolean {
-  return /pessoas|people/i.test(value)
+/** Resultado sobre pessoas: "6 pessoas" ou "Gerenciamento de equipe". */
+export function isAboutPeople(value: string): boolean {
+  return /pessoas|people|equipe|team/i.test(value)
 }

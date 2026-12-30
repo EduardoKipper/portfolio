@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { projectPath } from '../i18n/locales'
 import { iconProps } from '../lib/iconProps'
-import { countsPeople, numericAmount, splitValue } from '../lib/resultValue'
+import { isAboutPeople, numericAmount, splitValue } from '../lib/resultValue'
 import { ProductionLine, type Station } from './ProductionLine'
 import './Highlights.css'
 
@@ -20,13 +20,17 @@ const MAX_PIECES = 25
 
 /** Peças de um resultado sem número, como "Retorno financeiro": só preenche o desenho. */
 const DEFAULT_PIECES = 12
+/** Consoles de uma equipe sem número: mais do que isso, um encosta no outro. */
+const DEFAULT_CONSOLES = 6
 
 /** Pessoas viram consoles; os outros resultados alternam entre máquina e pilha. */
 function stationsFor(values: string[]): Station[] {
   let others = 0
   return values.map((value) => {
-    const amount = clamp(Math.round(numericAmount(value) ?? DEFAULT_PIECES), 1, MAX_PIECES)
-    if (countsPeople(value)) return { kind: 'team', amount }
+    const team = isAboutPeople(value)
+    const fallback = team ? DEFAULT_CONSOLES : DEFAULT_PIECES
+    const amount = clamp(Math.round(numericAmount(value) ?? fallback), 1, MAX_PIECES)
+    if (team) return { kind: 'team', amount }
     others += 1
     return { kind: others % 2 === 1 ? 'machine' : 'stack', amount }
   })

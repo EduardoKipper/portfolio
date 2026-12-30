@@ -113,6 +113,13 @@
   line-height: var(--leading-tight);
 }
 
+/* Em colunas, uma palavra longa como "Gerenciamento" precisa caber inteira. */
+@media (min-width: 48rem) {
+  .line__text {
+    font-size: 2.125rem;
+  }
+}
+
 .line__label {
   margin-top: var(--space-2);
   font-size: var(--text-lead);
@@ -298,6 +305,10 @@
 
   .line__number {
     font-size: var(--text-number);
+  }
+
+  .line__text {
+    font-size: var(--text-h2);
   }
 
   .line__steps {
