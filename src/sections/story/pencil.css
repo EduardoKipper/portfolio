@@ -1,0 +1,84 @@
+/*
+ * Lápis E.K. (pencil.ts): grafite sobre o papel da página. As pressões são as de
+ * docs/estilo-ek/regras.json. A pressão é fill-opacity e stroke-opacity, e não opacity: com opacity o
+ * navegador criaria uma camada para cada risco, e uma cena tem milhares.
+ */
+.pencil {
+  --graphite: #262426;
+  --pencil-orange: #ff5a00;
+}
+
+.pencil__line,
+.pencil__strong,
+.pencil__faint {
+  fill: var(--graphite);
+  fill-opacity: 0.6;
+}
+
+.pencil__strong {
+  fill-opacity: 0.82;
+}
+
+.pencil__faint {
+  fill-opacity: 0.26;
+}
+
+.pencil__orange {
+  fill: var(--pencil-orange);
+}
+
+/* Grafite esfregado: opaco, para esconder o que está atrás. */
+.pencil__rub-0 {
+  fill: var(--bg);
+}
+
+.pencil__rub-1 {
+  fill: color-mix(in srgb, var(--bg), var(--graphite) 7%);
+}
+
+.pencil__rub-2 {
+  fill: color-mix(in srgb, var(--bg), var(--graphite) 13%);
+}
+
+.pencil__rub-3 {
+  fill: color-mix(in srgb, var(--bg), var(--graphite) 24%);
+}
+
+.pencil__rub-4 {
+  fill: color-mix(in srgb, var(--bg), var(--graphite) 82%);
+}
+
+.pencil__rub-orange-1 {
+  fill: color-mix(in srgb, var(--bg), var(--pencil-orange) 16%);
+}
+
+.pencil__rub-orange-2 {
+  fill: color-mix(in srgb, var(--bg), var(--pencil-orange) 34%);
+}
+
+.pencil__rub-orange-3 {
+  fill: color-mix(in srgb, var(--bg), var(--pencil-orange) 56%);
+}
+
+[class^='pencil__hatch'] {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.1;
+  stroke-opacity: 0.36;
+}
+
+.pencil__hatch-3 {
+  stroke-opacity: 0.5;
+}
+
+.pencil__hatch-4 {
+  stroke-width: 1.5;
+  stroke-opacity: 0.7;
+}
+
+.pencil .pencil__hatch-orange-2,
+.pencil .pencil__hatch-orange-3 {
+  stroke: var(--pencil-orange);
+  stroke-width: 1.7;
+  stroke-opacity: 0.9;
+}

@@ -1,0 +1,71 @@
+{
+  "unidade": "milésimos da diagonal da figura, quando não houver outra",
+  "larguraContorno": {
+    "valor": 5,
+    "medido": { "grifo": 3.4, "raposa": 8.2, "coruja": 4.4 },
+    "confianca": "média: as fotos são pequenas e engrossam a linha"
+  },
+  "larguraEnfase": {
+    "valor": 1.55,
+    "unidade": "vezes o contorno",
+    "medido": { "grifo": 1.67, "raposa": 1.46, "coruja": 1.42 },
+    "confianca": "alta"
+  },
+  "variacaoNoTraco": {
+    "valor": 0.28,
+    "unidade": "desvio / média",
+    "medido": { "grifo": 0.32, "raposa": 0.31, "coruja": 0.23 },
+    "confianca": "alta"
+  },
+  "pontaSobreMeio": {
+    "valor": 1.1,
+    "medido": { "grifo": 1.16, "raposa": 1.18, "coruja": 1.08 },
+    "confianca": "média: encontros de linha engrossam a medida"
+  },
+  "giroPorQuina": {
+    "valor": [16, 40],
+    "unidade": "graus, do 1º ao 3º quartil",
+    "medido": { "grifo": 36, "raposa": 25, "coruja": 20 },
+    "confianca": "alta"
+  },
+  "retaTipica": {
+    "valor": 40,
+    "medido": { "grifo": 12, "raposa": 51, "coruja": 31 },
+    "confianca": "alta na raposa e na coruja; no grifo são penas"
+  },
+  "pontasSoltas": {
+    "valor": 0.29,
+    "unidade": "parte das pontas que não encosta em outra linha",
+    "medido": { "grifo": 0.25, "raposa": 0.26, "coruja": 0.37 },
+    "confianca": "alta"
+  },
+  "pressaoContorno": {
+    "valor": 0.6,
+    "unidade": "0 papel, 1 preto",
+    "medido": { "grifo": 0.67, "raposa": 0.6, "coruja": 0.46 },
+    "confianca": "alta"
+  },
+  "pressaoEnfase": {
+    "valor": 0.82,
+    "medido": { "grifo": 0.79, "raposa": 0.85, "coruja": 0.77 },
+    "confianca": "alta"
+  },
+  "passoHachura": {
+    "valor": 1.7,
+    "unidade": "vezes o contorno, de centro a centro",
+    "medido": { "grifo": 1.65 },
+    "confianca": "alta no grifo; nas outras fotos os riscos quase se fundem"
+  },
+  "areaClara": {
+    "valor": 0.7,
+    "unidade": "parte da figura em papel ou cinza claro",
+    "medido": { "grifo": 0.38, "raposa": 0.68, "coruja": 0.88 },
+    "confianca": "alta"
+  },
+  "pretoCheio": {
+    "valor": [0.003, 0.03],
+    "unidade": "parte da figura",
+    "medido": { "grifo": 0.03, "raposa": 0.009, "coruja": 0.003 },
+    "confianca": "alta"
+  }
+}

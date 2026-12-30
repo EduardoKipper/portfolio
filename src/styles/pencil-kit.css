@@ -1,0 +1,122 @@
+/*
+ * Peças de interface a lápis. Os desenhos em ./pencil são gerados por scripts/pencil-kit.mjs, com o
+ * mesmo traço das cenas (src/sections/story/pencil.ts).
+ *
+ * Moldura:  border: 1px solid transparent; border-image: var(--frame);
+ * Régua:    background: var(--line-top);  (ou --line-bottom, --line-left)
+ * Hachura:  background: var(--hatch);     (ladrilho; as laranja e a escura já trazem a base pintada)
+ */
+:root {
+  --frame: url('./pencil/frame-1.svg') 40 / 20px / 7px stretch;
+  --frame-b: url('./pencil/frame-2.svg') 40 / 20px / 7px stretch;
+  --frame-c: url('./pencil/frame-3.svg') 40 / 20px / 7px stretch;
+  --frame-strong: url('./pencil/frame-strong.svg') 40 / 20px / 7px stretch;
+  --frame-orange: url('./pencil/frame-orange.svg') 40 / 20px / 7px stretch;
+  --frame-small: url('./pencil/frame-2.svg') 40 / 13px / 4.5px stretch;
+
+  --line-top: url('./pencil/rule-1.svg') left top / 100% 5px no-repeat;
+  --line-bottom: url('./pencil/rule-2.svg') left bottom / 100% 5px no-repeat;
+  --line-middle: url('./pencil/rule-3.svg') left center / 100% 5px no-repeat;
+  --line-strong-bottom: url('./pencil/rule-strong.svg') left bottom / 100% 7px no-repeat;
+  --line-strong-top: url('./pencil/rule-strong.svg') left top / 100% 7px no-repeat;
+  --line-orange-bottom: url('./pencil/rule-orange.svg') left bottom / 100% 7px no-repeat;
+  --line-left: url('./pencil/rule-upright.svg') left top / 5px 100% no-repeat;
+
+  /* Papel de desenho, com grão e fibras: só nos recortes (PaperCut), nunca atrás de texto. */
+  --paper-grain: #e7e7e7 url('./pencil/paper.webp') 0 0 / 320px;
+
+  --hatch: url('./pencil/hatch.svg');
+  --hatch-soft: url('./pencil/hatch-soft.svg');
+  --hatch-strong: url('./pencil/hatch-strong.svg');
+  --hatch-dark: url('./pencil/hatch-dark.svg');
+  --hatch-orange: url('./pencil/hatch-orange.svg');
+  --hatch-orange-strong: url('./pencil/hatch-orange-strong.svg');
+  --hatch-orange-soft: url('./pencil/hatch-orange-soft.svg');
+  --hatch-light: url('./pencil/hatch-light.svg');
+
+  --ring: url('./pencil/ring.svg') center / contain no-repeat;
+  --ring-orange: url('./pencil/ring-orange.svg') center / contain no-repeat;
+  --scribble: url('./pencil/scribble.svg') center / contain no-repeat;
+
+  /* Borda de uma área pintada à mão: não fica reta nem fecha com o contorno. */
+  --painted: polygon(
+    0.4% 9%,
+    16% 3%,
+    38% 6%,
+    59% 1%,
+    81% 5%,
+    99.7% 2%,
+    99.1% 22%,
+    100% 41%,
+    99.3% 66%,
+    99.8% 93%,
+    78% 97%,
+    55% 94%,
+    31% 99%,
+    12% 95%,
+    0 98%,
+    0.8% 74%,
+    0.1% 52%,
+    0.9% 31%
+  );
+}
+
+/* Sobre grafite as linhas são de borracha. */
+.scene-dark {
+  --frame: url('./pencil/frame-light.svg') 40 / 20px / 7px stretch;
+  --frame-b: var(--frame);
+  --frame-c: var(--frame);
+  --frame-strong: var(--frame);
+  --frame-small: url('./pencil/frame-light.svg') 40 / 13px / 4.5px stretch;
+  --line-top: url('./pencil/rule-light.svg') left top / 100% 5px no-repeat;
+  --line-bottom: url('./pencil/rule-light.svg') left bottom / 100% 5px no-repeat;
+  --line-middle: url('./pencil/rule-light.svg') left center / 100% 5px no-repeat;
+  --hatch: var(--hatch-light);
+  --hatch-soft: var(--hatch-light);
+}
+
+/*
+ * Alto contraste: o desenho das molduras sumiria no fundo preto. Sem ele, a borda transparente de
+ * cada caixa ganha a cor do sistema.
+ */
+@media (forced-colors: active) {
+  :root,
+  .scene-dark {
+    --frame: none;
+    --frame-b: none;
+    --frame-c: none;
+    --frame-strong: none;
+    --frame-orange: none;
+    --frame-small: none;
+  }
+}
+
+/* Caixa desenhada: papel com contorno a lápis. */
+.framed {
+  border: 1px solid transparent;
+  border-image: var(--frame);
+}
+
+/*
+ * Logos e ícones de react-icons no traço do site: contorno e hachura no lugar do preto chapado.
+ * Os padrões #hachura… são desenhados uma vez por página em components/PencilDefs.tsx.
+ */
+.sketch-icon {
+  overflow: visible; /* O contorno passa um pouco da caixa do ícone */
+}
+
+.sketch-icon path {
+  fill: url('#hachura');
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.sketch-icon--orange path {
+  fill: url('#hachura-laranja');
+}
+
+.scene-dark .sketch-icon path {
+  fill: url('#hachura-papel');
+}

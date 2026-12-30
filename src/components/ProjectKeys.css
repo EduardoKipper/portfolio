@@ -1,10 +1,10 @@
 /*
- * Teclado de projetos na base da capa. No celular cada tecla é uma linha; a partir de 48rem elas
- * ficam em pé, lado a lado, com as teclas pretas entre elas, como no piano da página Sobre.
+ * Teclado de projetos na base da capa, desenhado como o piano da página Sobre (keyDrawing.tsx). No
+ * celular cada tecla é uma linha; a partir de 48rem elas ficam em pé, com as pretas entre elas.
  * Como em qualquer piano, as teclas brancas têm todas o mesmo tamanho: quem garante é a grade.
  */
 .project-keys {
-  --lip: 0.375rem; /* Moldura de laca em volta das teclas */
+  --lip: 0.375rem; /* Respiro dos lados do teclado */
 
   container-type: inline-size;
   padding: 0 var(--lip) var(--lip);
@@ -13,27 +13,39 @@
 .project-keys__list {
   display: grid;
   grid-auto-rows: 1fr;
-  gap: 2px;
   padding: 0;
   list-style: none;
 }
 
 .project-key {
   --result-size: 2.25rem;
+  --press: 0.25rem;
 
   position: relative;
+}
+
+/* O que desce é a face: a área do mouse fica parada e a tecla não treme na borda. */
+.project-key__face {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.125rem var(--space-2);
-  padding: 0.5rem calc(var(--gutter) - var(--lip));
-  border-radius: 0.25rem;
+  height: 100%;
+  padding: 0.5rem calc(var(--gutter) - var(--lip)) 1.125rem;
+}
+
+/* O desenho fica por baixo do texto. */
+.project-key .white-key {
+  z-index: -1;
 }
 
 .project-key__title {
+  grid-column: 1 / -1;
   align-self: end;
+  font-family: var(--font-label, var(--font-sans));
   font-size: 1rem;
-  font-stretch: var(--width-body);
   line-height: 1.2;
 }
 
@@ -45,7 +57,6 @@
 .project-key__link::after {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   content: '';
 }
 
@@ -57,10 +68,9 @@
   outline: none;
 }
 
-/* O painel corta o que passa da borda, então o foco fica por dentro da tecla. */
-.project-key:has(:focus-visible) {
-  outline: 3px solid var(--ink);
-  outline-offset: -5px;
+.project-key__face:has(:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: -6px;
 }
 
 .project-key__label {
@@ -72,8 +82,9 @@
 }
 
 .project-key .project-result {
-  grid-row: 1 / span 2;
+  grid-row: 2;
   grid-column: 2;
+  font-family: var(--font-label, var(--font-sans));
 }
 
 /* Na tecla o valor corre em uma linha só: "6 pessoas". Se não couber, a unidade desce. */
@@ -96,11 +107,9 @@
   text-align: right;
 }
 
-.project-key--all {
+.project-key--all .project-key__face {
   display: block;
   padding: 0;
-  border-bottom-right-radius: calc(var(--notch-large) - 0.586 * var(--lip));
-  corner-shape: round round bevel round;
 }
 
 .project-key--all .project-key__link {
@@ -109,23 +118,75 @@
   justify-content: space-between;
   gap: var(--space-2);
   height: 100%;
-  padding-inline: calc(var(--gutter) - var(--lip));
-  border-radius: inherit;
+  min-height: var(--target-min);
+  padding: 0.5rem calc(var(--gutter) - var(--lip)) 1.125rem;
+  font-family: var(--font-label, var(--font-sans));
   font-weight: var(--font-weight-semibold);
 }
 
-/* Tecla pressionada: laranja com texto preto, igual à do piano. */
-.project-key:active {
-  --text-muted: var(--ink);
+/* Celular estreito: o nome mais longo cabe numa linha, e a primeira tecla inteira, na primeira tela. */
+@media (max-width: 22.5rem) {
+  .project-key__face {
+    column-gap: 0.75rem;
+  }
 
-  background: var(--orange);
+  .project-key__title {
+    font-size: 0.9375rem;
+  }
+
+  .project-key .project-result--text {
+    font-size: 1.0625rem;
+  }
+}
+
+/* ---- Desenho ---- */
+
+.project-keys__felt,
+.project-keys__slip {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-inline: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Régua da frente: a tecla apertada desce por trás dela. */
+.project-keys__slip {
+  height: 0.75rem;
+}
+
+.project-keys__paper {
+  fill: var(--bg);
+}
+
+.project-key__black {
+  display: none;
+}
+
+.project-key:active {
+  --text-muted: var(--text);
+}
+
+.project-key:active .white-key__lit {
+  opacity: 1;
 }
 
 /* Só com ponteiro: no toque o hover ficaria preso na última tecla tocada. */
 @media (hover: hover) {
-  .project-key:not(:active):hover {
-    background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  .project-key:hover {
+    --text-muted: var(--text);
   }
+
+  .project-key:hover .white-key__lit {
+    opacity: 1;
+  }
+}
+
+.project-key:has(:focus-visible) .white-key__lit {
+  opacity: 1;
 }
 
 /* Em alto contraste os fundos somem; a borda devolve o contorno de cada tecla. */
@@ -140,33 +201,42 @@
     --lip: 0.625rem;
     --key-height: clamp(8.75rem, 22svh, 14.5rem);
     --black-width: clamp(2.5rem, 5vw, 4.75rem);
-    --key-bottom: clamp(0.75rem, 2.2svh, 1.5rem);
+    --key-bottom: clamp(1.25rem, 3svh, 2rem);
     --key-start: 3rem; /* Do começo da primeira tecla até o texto, em telas largas */
   }
 
-  /* Em telas largas o teclado para de crescer e sobra laca dos lados, como na lateral do piano. */
+  /* Em telas largas o teclado para de crescer e sobra papel dos lados. */
+  .project-keys :is(.project-keys__list, .project-keys__felt, .project-keys__slip) {
+    max-width: calc(var(--container-max) + 2 * var(--key-start));
+  }
+
   .project-keys__list {
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    max-width: calc(var(--container-max) + 2 * var(--key-start));
-    height: var(--key-height);
+    min-height: var(--key-height); /* Se o texto não couber, a régua desce junto com as teclas */
     margin-inline: auto;
   }
 
   .project-key {
     --result-size: clamp(2.25rem, min(4.4vw, 7.6svh), 4.25rem);
+  }
 
+  /* Em pé, o lado esquerdo é a divisa que a vizinha já traçou. */
+  .project-key:not(:first-child) .white-key__start {
+    display: none;
+  }
+
+  .project-key__face {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
     gap: 0;
-    padding: 0 1rem var(--key-bottom) calc(var(--black-width) / 2 + 0.75rem);
-    border-radius: 0 0 0.375rem 0.375rem;
+    padding: 0 1rem var(--key-bottom) calc(var(--black-width) / 2 + 1rem);
   }
 
   /* O texto da primeira tecla continua a coluna do nome e da faixa de dados. */
-  .project-key:first-child {
+  .project-key:first-child .project-key__face {
     padding-left: clamp(
       var(--gutter) - var(--lip),
       (100cqw - var(--container-max)) / 2,
@@ -177,7 +247,6 @@
   .project-key__title {
     align-self: auto;
     font-size: clamp(1rem, 0.25rem + 1vw, 1.25rem);
-    font-stretch: var(--width-heading);
   }
 
   /* À direita destas há uma tecla preta: o nome quebra antes dela. */
@@ -197,63 +266,44 @@
 
   .project-key__label {
     align-self: auto;
-    margin-top: 0.5rem;
-  }
-
-  /* Tecla preta na divisa com a anterior. Só desenho: o clique passa para a tecla branca. */
-  .project-key:not(:first-child, .project-key--all)::before {
-    position: absolute;
-    top: 0;
-    left: calc(var(--black-width) / -2 - 1px);
-    z-index: 1;
-    width: var(--black-width);
-    height: 40%;
-    border-radius: 0 0 0.25rem 0.25rem;
-    background: linear-gradient(var(--ink) 55%, #26262b);
-    box-shadow:
-      inset 0 -0.5rem 0 -0.125rem var(--ink),
-      inset 1px 0 0 #26262b,
-      inset -1px 0 0 #26262b;
-    content: '';
-    pointer-events: none;
-  }
-
-  /* Luz acesa na laca, logo acima da tecla apontada, em foco ou pressionada */
-  .project-key::after {
-    position: absolute;
-    bottom: calc(100% + 0.375rem);
-    left: 50%;
-    width: 4rem;
-    height: 3px;
-    background: var(--orange);
-    box-shadow: 0 0 0.75rem 1px var(--orange);
-    opacity: 0;
-    content: '';
-    transform: translateX(-50%);
-  }
-
-  .project-key:is(:hover, :active, :has(:focus-visible))::after {
-    opacity: 1;
-  }
-
-  .project-key:active {
-    transform: translateY(3px);
-  }
-
-  .project-key--all {
-    justify-content: stretch;
-    padding: 0;
-    border-bottom-right-radius: calc(var(--notch-large) - 0.586 * var(--lip));
+    margin-top: 0.375rem;
   }
 
   .project-key--all .project-key__link {
-    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
     gap: 0.75rem;
-    padding: 0 1rem var(--key-bottom) calc(var(--black-width) / 2 + 0.75rem);
+    padding: 0 1rem var(--key-bottom) calc(var(--black-width) / 2 + 1rem);
     line-height: 1.25;
+  }
+
+  .project-key__black {
+    position: absolute;
+    top: 0;
+    left: calc(var(--black-width) / -2);
+    z-index: 1;
+    display: block;
+    width: var(--black-width);
+    height: 40%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .project-key:is(:active, :has(:focus-visible)) .project-key__face {
+    transform: translateY(var(--press));
+  }
+
+  /* A tecla desce, mas a pintura continua até o feltro, sem fresta branca. */
+  .project-key .white-key__lit rect {
+    y: calc(-1 * var(--press));
+    height: calc(100% + var(--press));
+  }
+}
+
+@media (min-width: 48rem) and (hover: hover) {
+  .project-key:hover .project-key__face {
+    transform: translateY(var(--press));
   }
 }
 
@@ -261,16 +311,23 @@
 @media (min-width: 48rem) {
   @container (max-width: 71.99rem) {
     .project-keys__list {
-      height: max(var(--key-height), 11.25rem);
+      min-height: max(var(--key-height), 12rem);
     }
   }
 }
 
-/* Longe do chanfro do painel, a última tecla volta a ter o canto das outras. */
-@container (min-width: 94rem) {
-  .project-key--all {
-    border-bottom-right-radius: 0.375rem;
-    corner-shape: round;
+/* Janela baixa (notebook com as barras do navegador): o texto encolhe para caber na tecla. */
+@media (min-width: 48rem) and (max-height: 47.99rem) {
+  .project-keys {
+    --key-bottom: 1rem;
+  }
+
+  .project-key .project-result {
+    margin-top: 0.375rem;
+  }
+
+  .project-key .project-result--text {
+    font-size: clamp(1rem, 1.45vw, 1.375rem);
   }
 }
 
@@ -279,30 +336,43 @@
  * silêncio: o olhar sai do nome e cai nos projetos. Uma vez por visita.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .project-key {
+  .project-key__face {
     transition: transform var(--duration-fast) var(--ease-out);
   }
 
-  .project-key::after {
+  .project-key .white-key__lit {
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
   [data-phase='done'] .project-key:not(.project-key--all) {
-    animation: project-key-press 520ms var(--ease-out);
-  }
+    --press-delay: 0ms;
 
-  [data-phase='done'] .project-key:nth-child(2) {
-    animation-delay: 170ms;
-  }
+    .project-key__face {
+      animation: project-key-press 520ms var(--press-delay) var(--ease-out);
+    }
 
-  [data-phase='done'] .project-key:nth-child(3) {
-    animation-delay: 340ms;
+    .white-key__lit {
+      animation: project-key-lit 520ms var(--press-delay) var(--ease-out);
+    }
+
+    &:nth-child(2) {
+      --press-delay: 170ms;
+    }
+
+    &:nth-child(3) {
+      --press-delay: 340ms;
+    }
   }
 }
 
 @keyframes project-key-press {
   25% {
-    background: var(--orange);
-    transform: translateY(3px);
+    transform: translateY(var(--press));
+  }
+}
+
+@keyframes project-key-lit {
+  25% {
+    opacity: 1;
   }
 }

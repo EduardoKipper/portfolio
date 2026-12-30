@@ -1,14 +1,21 @@
-import { FaArrowUp } from 'react-icons/fa6'
 import { LinkIcon } from './icons'
-import { iconProps } from '../lib/iconProps'
 import { useContent } from '../i18n/LocaleContext'
 import { PageLink } from './PageLink'
+import { PencilIcon } from './PencilIcon'
 import './Footer.css'
 
 const currentYear = new Date().getFullYear()
 
-export function Footer() {
+interface FooterProps {
+  /** Acorda o dragão do rodapé (src/dragon). */
+  onWakeDragon: () => void
+  /** A frase que a luta deixou no lugar da original. */
+  afterDragon: string | null
+}
+
+export function Footer({ onWakeDragon, afterDragon }: FooterProps) {
   const { site, home } = useContent()
+  const tagline = afterDragon ?? site.footer.tagline
 
   return (
     <footer className="site-footer">
@@ -18,7 +25,9 @@ export function Footer() {
           <p className="site-footer__name" suppressHydrationWarning>
             © {currentYear} {site.brand.name}
           </p>
-          {site.footer.tagline && <p className="meta">{site.footer.tagline}</p>}
+          {tagline && (
+            <DragonLine text={tagline} action={site.palette.dragon} onWake={onWakeDragon} />
+          )}
         </div>
         <nav aria-label={site.footer.socialLabel}>
           <ul className="site-footer__links">
@@ -32,7 +41,7 @@ export function Footer() {
             ))}
             <li>
               <PageLink anchor="inicio">
-                <FaArrowUp {...iconProps} />
+                <PencilIcon name="arrow-up" />
                 {site.footer.backToTop}
               </PageLink>
             </li>
@@ -40,5 +49,24 @@ export function Footer() {
         </nav>
       </div>
     </footer>
+  )
+}
+
+interface DragonLineProps {
+  text: string
+  action: string
+  onWake: () => void
+}
+
+/** "Nenhum dragão foi ferido na criação deste site. Ainda.": a última frase é um botão. */
+function DragonLine({ text, action, onWake }: DragonLineProps) {
+  const [, start, last] = /^(.*[.!?]\s+)?(.+)$/s.exec(text) ?? ['', '', text]
+  return (
+    <p className="site-footer__dragon meta">
+      {start}
+      <button type="button" aria-label={`${last} ${action}`} onClick={onWake}>
+        {last}
+      </button>
+    </p>
   )
 }

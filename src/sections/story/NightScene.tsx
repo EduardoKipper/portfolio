@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { useContent } from '../../i18n/LocaleContext'
-import { NightLandscape, NightRevealed } from './nightDrawing'
+import { Edge, Graphite, NightLandscape, NightRevealed } from './nightDrawing'
 import { Vanish } from './nightEscape'
 import { hideouts } from './nightTerrain'
 import type { SceneProps } from './SceneProps'
@@ -33,6 +33,9 @@ const centerOf = (element: Element) => {
   const { left, top, width, height } = element.getBoundingClientRect()
   return { x: left + width / 2, y: top + height / 2 }
 }
+
+/** Até onde a janela riscada chega (nightGraphite.ts), em raios da luz. */
+const REACH = 0.98
 
 /** Tocha que alcança o alvo com um pequeno atraso, como quem a carrega na mão. */
 function useTorch(onChange: (light: Light, radius: number) => void) {
@@ -78,8 +81,17 @@ function useTorch(onChange: (light: Light, radius: number) => void) {
     })
   }
 
+  /** O chão segura a luz: mais baixa, ela terminaria num corte reto na faixa do botão. */
+  function aboveGround(y: number) {
+    const torch = torchRef.current
+    if (!torch?.parentElement) return y
+    const radius = torch.offsetWidth / 2
+    return Math.min(y, torch.parentElement.clientHeight - torch.offsetTop - radius * (1 + REACH))
+  }
+
   function shine(target: Partial<Light>) {
-    targetRef.current = { ...targetRef.current, ...target }
+    const next = { ...targetRef.current, ...target }
+    targetRef.current = { ...next, y: aboveGround(next.y) }
     // Apagada, a tocha acende já no lugar, sem atravessar a cena.
     if (lightRef.current.glow === 0) lightRef.current = { ...targetRef.current, glow: 0 }
     if (!allowsMotion()) {
@@ -101,28 +113,33 @@ function useTorch(onChange: (light: Light, radius: number) => void) {
   return { torchRef, worldRef, shine, rebase }
 }
 
-/** Olho do modo furtivo: `open` vai de 0 (fechado) a 1. */
+/** Olho do modo furtivo, em retas: `open` vai de 0 (fechado) a 1. */
 function StealthEye({ open }: { open: number }) {
-  const lid = Math.round((23 - open * 20) * 10) / 10
+  // A pálpebra de cima sobe do mesmo lugar da de baixo.
+  const lid = (low: number, high: number) => Math.round((low - (low - high) * open) * 10) / 10
+  const upper = `L13,${lid(20, 6)}L24,${lid(22, 3)}L35,${lid(19.5, 6)}L45,14`
   return (
     <svg className="night__eye" viewBox="0 0 48 30" aria-hidden="true" focusable="false">
       <clipPath id="night-eye">
-        <path d={`M3,14C12,${lid} 36,${lid} 45,14C36,25 12,25 3,14Z`} />
+        <path d={`M3,14${upper}L35,20L24,22.5L13,20.5Z`} />
       </clipPath>
-      <circle cx="24" cy="14" r="6" fill="currentColor" clipPath="url(#night-eye)" />
       <path
-        d={`M3,14C12,${lid} 36,${lid} 45,14M3,14C12,25 36,25 45,14`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
+        d="M20,8.5L27,7.5L31,12.5L29,18.5L22,19.5L18,14.5Z"
+        fill="currentColor"
+        clipPath="url(#night-eye)"
       />
       <path
-        d="M10,20L7,24.5M17,22.5L15.5,27.5M24,23.4V28.6M31,22.5L32.5,27.5M38,20L41,24.5"
+        d={`M3,14${upper}M2,13.4L13,20.5L24,22.5L35,20L46,13.2`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="bevel"
+      />
+      <path
+        d="M10,20L6.6,24.5M17,22.5L15,27.5M24,23.4V28.6M31,22.5L33,27.5M38,20L41.4,24.5"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
-        strokeLinecap="round"
         opacity={Math.max(0, 1 - open * 2.5)}
       />
     </svg>
@@ -266,7 +283,7 @@ export function NightScene({ caption, children }: SceneProps) {
 
   return (
     <div
-      className="panel scene-dark night"
+      className="scene-dark night"
       data-entrance={entrance}
       data-detected={detected || undefined}
       data-hits={hits || undefined}
@@ -278,6 +295,7 @@ export function NightScene({ caption, children }: SceneProps) {
         } as CSSProperties
       }
     >
+      <Graphite />
       <div
         className="night__stage"
         data-cursor="lit"
@@ -331,6 +349,7 @@ export function NightScene({ caption, children }: SceneProps) {
           </button>
         </div>
       </div>
+      <Edge />
       <div ref={setSight} className="night__sight" />
     </div>
   )

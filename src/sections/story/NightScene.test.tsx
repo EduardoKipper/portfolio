@@ -118,8 +118,8 @@ describe('noite com um arqueiro escondido', () => {
 
   it('o arqueiro só existe na paisagem iluminada', () => {
     const { container } = renderScene()
-    expect(container.querySelector('.night__drawing--dark .night__cloth')).toBeNull()
-    expect(container.querySelector('.night__drawing--lit .night__cloth')).not.toBeNull()
+    expect(container.querySelector('.night__drawing--dark .night__archer')).toBeNull()
+    expect(container.querySelector('.night__drawing--lit .night__archer')).not.toBeNull()
   })
 
   it('o desenho é ignorado por leitores de tela', () => {
@@ -163,11 +163,36 @@ describe('noite com um arqueiro escondido', () => {
   })
 
   it('a paisagem é sempre a mesma, no pré-render e no navegador', async () => {
-    const terrain = await import('./nightTerrain')
+    const load = async () => [
+      await import('./nightTerrain'),
+      await import('./nightShapes'),
+      await import('./nightArcher'),
+      await import('./nightRunner'),
+      await import('./nightGraphite'),
+    ]
+    const drawn = await load()
     vi.resetModules()
-    const again = await import('./nightTerrain')
-    expect(again).not.toBe(terrain)
-    expect(JSON.stringify(again)).toBe(JSON.stringify(terrain))
+    const again = await load()
+    expect(again[1]).not.toBe(drawn[1])
+    expect(JSON.stringify(again)).toBe(JSON.stringify(drawn))
+    expect(JSON.stringify(drawn)).not.toMatch(/NaN|undefined/)
+  })
+
+  it('a versão iluminada repete as mesmas peças da escura, sem desenhá-las de novo', () => {
+    const { container } = renderScene()
+    const pieces = (look: string) =>
+      [...container.querySelectorAll(`.night__camera.night__drawing--${look} > g > use`)].map(
+        (use) => use.getAttribute('href'),
+      )
+    expect(pieces('dark').length).toBeGreaterThan(8)
+    expect(pieces('lit')).toEqual(expect.arrayContaining(pieces('dark')))
+  })
+
+  it('é tudo lápis: sem degradê, filtro nem círculo', () => {
+    const { container } = renderScene()
+    expect(
+      container.querySelector('linearGradient, radialGradient, filter, circle, ellipse'),
+    ).toBeNull()
   })
 
   it('mostra a legenda, que some quando não existe', () => {
@@ -296,8 +321,9 @@ describe('segredo da noite: as flechadas', () => {
   it('a câmera vai atrás dele, mas o céu fica: as luas não passam por trás do texto', () => {
     const { container } = renderScene()
     expect(container.querySelectorAll('.night__camera')).toHaveLength(3)
-    expect(container.querySelector('.night__sky .night__moons')).not.toBeNull()
-    expect(container.querySelector('.night__camera .night__moons')).toBeNull()
+    expect(container.querySelector('#night-sky .night__moons')).not.toBeNull()
+    expect(container.querySelectorAll('.night__sky use[href="#night-sky"]')).toHaveLength(2)
+    expect(container.querySelector('.night__camera use[href="#night-sky"]')).toBeNull()
   })
 
   it('de um esconderijo ao outro há mais de duas vezes o raio da tocha', () => {

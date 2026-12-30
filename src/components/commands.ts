@@ -9,10 +9,11 @@ export type CommandAction =
   | { type: 'navigate'; to: { pathname: string; hash?: string } }
   | { type: 'open'; href: string; download?: boolean }
   | { type: 'cursor' }
+  | { type: 'dragon' }
 
 /** Tipo do destino, usado para escolher o ícone. */
 export type CommandKind =
-  'section' | 'project' | 'language' | 'email' | 'link' | 'resume' | 'cursor'
+  'section' | 'project' | 'language' | 'email' | 'link' | 'resume' | 'cursor' | 'dragon'
 
 export interface Command {
   id: string
@@ -22,6 +23,8 @@ export interface Command {
   /** Destino mostrado à direita, como um caminho de terminal. Também entra na busca. */
   hint: string
   keywords?: string
+  /** Só aparece para quem digita algo que combine. */
+  secret?: boolean
   action: CommandAction
 }
 
@@ -164,6 +167,17 @@ export function buildCommands(
       keywords: 'mouse ponteiro seta flecha pointer arrow',
       action: { type: 'cursor' },
     })
+  actions.push({
+    id: 'dragao',
+    kind: 'dragon',
+    label: palette.dragon,
+    group: palette.actionsGroup,
+    hint: 'rpg',
+    keywords:
+      'dragão dragon jogo minijogo game rpg classe bardo arqueiro guerreiro feiticeiro bard archer warrior sorcerer',
+    secret: true,
+    action: { type: 'dragon' },
+  })
 
   return [...sections, ...projectCommands, ...actions]
 }
@@ -173,7 +187,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, 
 /** Filtra por rótulo, grupo, palavras-chave e destino, sem diferenciar acentos. */
 export function filterCommands(commands: Command[], query: string): Command[] {
   const normalizedQuery = normalize(query)
-  if (!normalizedQuery) return commands
+  if (!normalizedQuery) return commands.filter(({ secret }) => !secret)
   return commands.filter((command) =>
     normalize([command.label, command.group, command.hint, command.keywords].join(' ')).includes(
       normalizedQuery,

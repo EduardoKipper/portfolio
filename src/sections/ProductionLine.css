@@ -1,0 +1,107 @@
+/*
+ * Linha de produção a lápis: o que se move no desenho. Os tons do grafite estão em
+ * story/pencil.css; o palco e a câmera, em Highlights.css. Laranja só nas caixas prontas e no que
+ * está ligado.
+ */
+
+/* Mostra também o que passa do quadro para os lados: a máscara da cena é que apaga as pontas. */
+.line__svg {
+  overflow: visible;
+}
+
+.line__world {
+  transform: translateX(calc(var(--cam) * var(--gap) * -1px));
+}
+
+/* Parede: relógio, quadro e os recortes de papel. Com --pace menor que 1 ela anda menos que a linha. */
+.line__wall {
+  transform: translateX(calc(var(--cam) * var(--gap) * (1 - var(--pace)) * 1px));
+}
+
+.line__hung {
+  transform: translateX(calc(var(--x) * var(--pace) * 1px));
+}
+
+/*
+ * O mesmo item existe em cada trecho da linha e só aparece no dele, de --start a --end (o centro
+ * das máquinas): a troca acontece dentro da máquina, onde ninguém vê.
+ */
+.line__item {
+  /* Uma estação por passo de --s: em todas, o primeiro item chega no mesmo ponto da montagem. */
+  --x: calc(var(--from) + var(--s) * var(--gap));
+
+  transform: translateX(calc(var(--x) * 1px));
+  opacity: calc(
+    clamp(0, calc((var(--x) - var(--start)) / 20), 1) *
+      clamp(0, calc((var(--end) - var(--x)) / 20), 1)
+  );
+}
+
+/*
+ * Tempo de cada estação, em frações da distância até a próxima: monta de -0,44 a -0,04 (enquanto
+ * a câmera chega) e acende de 0 a 0,5. A cena para em 0,55 (useJourney.ts).
+ */
+.line__station {
+  --build: calc((var(--s) - var(--i) + 0.44) / 0.4);
+  --glow: calc((var(--s) - var(--i)) / 0.5);
+}
+
+.line__part {
+  --k: clamp(0, calc((var(--build) - var(--at)) * 2.4), 1);
+
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * -70px));
+}
+
+.line__light {
+  opacity: clamp(0, calc((var(--glow) - var(--at)) * 14), 1);
+}
+
+/* O maço escorrega da pilha para dentro da bandeja, e encolhe para caber nela. */
+.line__slab {
+  --gone: clamp(0, calc((var(--glow) - var(--at)) * 7), 1);
+
+  opacity: clamp(0, calc((1 - var(--gone)) * 5), 1);
+  transform: translate(calc(var(--gone) * 136px), calc(var(--gone) * var(--gone) * var(--dy) * 1px))
+    rotate(calc(var(--gone) * 16deg)) scale(calc(1 - var(--gone) * 0.45));
+}
+
+/* Os maços que ficam não têm hora para sair. */
+.line__slab:not([style]) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Engrenagens e manivela giram só com a rolagem. */
+.line__gear {
+  transform: rotate(calc(var(--s) * 240deg));
+}
+
+.line__gear--small {
+  transform: rotate(calc(var(--s) * -330deg + 14deg));
+}
+
+.line__gear--crank {
+  transform: rotate(calc(var(--s) * 360deg + 40deg));
+}
+
+.line__needle {
+  transform: rotate(calc(clamp(0, var(--glow), 1) * 150deg - 80deg));
+}
+
+/*
+ * As variáveis da rolagem param aqui. Sem isso, cada passo da rolagem recalcularia o estilo de todos
+ * os pedaços do desenho, e não só o das peças que se movem.
+ */
+.line__world defs,
+.line__world use,
+.line__world clipPath,
+.line__fixed {
+  --s: initial;
+  --cam: initial;
+  --build: initial;
+  --glow: initial;
+  --k: initial;
+  --gone: initial;
+  --x: initial;
+}

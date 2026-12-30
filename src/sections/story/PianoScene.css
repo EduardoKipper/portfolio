@@ -1,3 +1,9 @@
+.piano-scene {
+  /* As linhas compridas do piano passam um pouco da coluna do texto. */
+  overflow: hidden;
+  padding-bottom: var(--section-padding);
+}
+
 .piano-scene__text {
-  padding-block: var(--section-padding) var(--space-8);
+  padding-block: var(--section-padding) var(--space-6);
 }

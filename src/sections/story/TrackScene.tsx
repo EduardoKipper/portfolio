@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useContent } from '../../i18n/LocaleContext'
 import type { SceneProps } from './SceneProps'
-import { Circuit } from './trackDrawing'
+import { Circuit, Pieces } from './trackDrawing'
 import { createRace, type Action, type Race } from './trackDriver'
 import { useEntrance } from './useEntrance'
 import './TrackScene.css'
 
 /**
- * Corrida noturna vista de cima: a pista dá a volta em torno do texto e o carro, uma volta nela.
+ * Circuito visto de cima, a lápis: a pista dá a volta em torno do texto e o carro, uma volta nela.
  * Segredo: uma flechada no carro estoura o pneu, e ele sai derrapando da pista; outra o traz de volta.
  */
 export function TrackScene({ caption, children }: SceneProps) {
@@ -38,7 +38,7 @@ export function TrackScene({ caption, children }: SceneProps) {
   const line = isOff ? crash.message : caption
 
   return (
-    <div className="panel scene-dark track">
+    <div className="track">
       <div className="track__infield">
         <div className="track__text">{children}</div>
 
@@ -64,6 +64,7 @@ export function TrackScene({ caption, children }: SceneProps) {
         </div>
 
         <div ref={stageRef} className="track__stage" onClick={shootNear}>
+          <Pieces />
           <Circuit name="compact" />
           <Circuit name="tall" />
           <Circuit name="wide" />

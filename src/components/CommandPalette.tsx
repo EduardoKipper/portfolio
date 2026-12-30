@@ -1,13 +1,3 @@
-import {
-  FaArrowPointer,
-  FaArrowTurnDown,
-  FaDownload,
-  FaEnvelope,
-  FaFolder,
-  FaHashtag,
-  FaLanguage,
-  FaMagnifyingGlass,
-} from 'react-icons/fa6'
 import * as m from 'motion/react-m'
 import {
   useEffect,
@@ -21,15 +11,23 @@ import {
 import { useLocation, useNavigate } from 'react-router'
 import { usesArrow } from '../cursor/usesArrow'
 import { useContent, useLocale } from '../i18n/LocaleContext'
+import type { Locale } from '../i18n/locales'
 import { buildCommands, filterCommands, type Command } from './commands'
-import { LinkIcon } from './icons'
-import { iconProps } from '../lib/iconProps'
+import { LinkIcon, PaletteIcon } from './icons'
+import { PencilIcon } from './PencilIcon'
 import './CommandPalette.css'
 
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
+  onWakeDragon: () => void
 }
+
+const CLOSE_LABEL: Record<Locale, string> = { pt: 'Fechar', en: 'Close' }
+
+/** Sem mouse não há Esc nem setas: a busca mostra um botão de fechar e um convite curto. */
+const usesTouch = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches
 
 /** Cursor em uso, para a busca oferecer o outro. */
 function currentCursor() {
@@ -41,7 +39,7 @@ function currentCursor() {
  * Busca rápida (Ctrl K / ⌘K): leva a seções, projetos, links e à troca de idioma.
  * Usa o <dialog> nativo, que prende o foco e o devolve a quem abriu ao fechar.
  */
-export function CommandPalette({ open, onClose }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onWakeDragon }: CommandPaletteProps) {
   const { site } = useContent()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -60,17 +58,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   return (
     <dialog
       ref={dialogRef}
-      className="palette"
+      className="palette scene-dark"
       aria-label={site.palette.title}
       onClose={onClose}
       onClick={onBackdropClick}
     >
-      {open && <PaletteContent onClose={onClose} />}
+      {open && <PaletteContent onClose={onClose} onWakeDragon={onWakeDragon} />}
     </dialog>
   )
 }
 
-function PaletteContent({ onClose }: { onClose: () => void }) {
+function PaletteContent({ onClose, onWakeDragon }: Omit<CommandPaletteProps, 'open'>) {
   const locale = useLocale()
   const content = useContent()
   const { palette } = content.site
@@ -79,6 +77,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
   const listId = useId()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [touch] = useState(usesTouch)
 
   const commands = useMemo(
     () => buildCommands(locale, content, pathname, currentCursor()),
@@ -111,6 +110,10 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
     }
     if (action.type === 'cursor') {
       void import('../cursor/arrowCursor').then(({ toggleArrowCursor }) => toggleArrowCursor())
+      return
+    }
+    if (action.type === 'dragon') {
+      onWakeDragon()
       return
     }
     const link = document.createElement('a')
@@ -146,7 +149,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="palette__search">
-        <FaMagnifyingGlass {...iconProps} className="icon palette__prompt" />
+        <PencilIcon name="search" className="palette__prompt" />
         <input
           className="palette__input"
           type="text"
@@ -159,7 +162,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
           autoFocus
           autoComplete="off"
           spellCheck={false}
-          placeholder={palette.placeholder}
+          placeholder={touch ? palette.button : palette.placeholder}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
@@ -167,7 +170,13 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
           }}
           onKeyDown={onKeyDown}
         />
-        <kbd className="palette__key">Esc</kbd>
+        {touch ? (
+          <button type="button" className="palette__close" onClick={onClose}>
+            {CLOSE_LABEL[locale]}
+          </button>
+        ) : (
+          <kbd className="palette__key">Esc</kbd>
+        )}
       </div>
 
       <div id={listId} className="palette__list" role="listbox" aria-label={palette.title}>
@@ -203,7 +212,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
                       {command.hint}
                     </span>
                   )}
-                  {isActive && <FaArrowTurnDown {...iconProps} className="icon palette__enter" />}
+                  {isActive && !touch && <PaletteIcon name="enter" className="palette__enter" />}
                 </div>
               )
             })}
@@ -214,7 +223,7 @@ function PaletteContent({ onClose }: { onClose: () => void }) {
         {results.length === 0 && <p className="palette__empty">{palette.noResults}</p>}
       </div>
 
-      <p className="palette__footer">{palette.instructions}</p>
+      {!touch && <p className="palette__footer">{palette.instructions}</p>}
     </m.div>
   )
 }
@@ -224,17 +233,19 @@ function CommandIcon({ command }: { command: Command }) {
   const { action } = command
   switch (command.kind) {
     case 'section':
-      return <FaHashtag {...iconProps} />
+      return <PaletteIcon name="hash" />
     case 'project':
-      return <FaFolder {...iconProps} />
+      return <PaletteIcon name="folder" />
     case 'language':
-      return <FaLanguage {...iconProps} />
+      return <PaletteIcon name="globe" />
     case 'email':
-      return <FaEnvelope {...iconProps} />
+      return <PencilIcon name="mail" />
     case 'resume':
-      return <FaDownload {...iconProps} />
+      return <PencilIcon name="download" />
     case 'cursor':
-      return <FaArrowPointer {...iconProps} />
+      return <PaletteIcon name="pointer" />
+    case 'dragon':
+      return <PaletteIcon name="claw" />
     case 'link':
       return <LinkIcon url={action.type === 'open' ? action.href : ''} />
   }

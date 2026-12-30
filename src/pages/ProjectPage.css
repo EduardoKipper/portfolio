@@ -1,10 +1,18 @@
-/* Topo: título à esquerda e resultado em número de ficha técnica à direita */
+/* A abertura e o corpo dividem as mesmas colunas: os resultados alinham com o texto. */
+.project-page {
+  --project-columns: minmax(0, 25rem) minmax(0, 1fr);
+  --project-gap: clamp(var(--space-8), 7vw, 7rem);
+  --story-gap: clamp(var(--space-5), 1.5rem + 2vw, var(--space-8));
+}
+
+/* Abertura: o nome em letra de forma, na largura toda; embaixo, o resumo e os resultados */
 .project-hero {
-  padding-block: var(--space-3) clamp(var(--space-6), 2rem + 4vw, var(--space-10));
+  padding-block: var(--space-3) var(--space-5);
 }
 
 .project-hero__layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5) var(--space-8);
 }
 
@@ -17,48 +25,84 @@
   color: var(--text-muted);
 }
 
+/* O nome e o resumo entram na grade, cada um no seu lugar. */
 .project-hero__main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: contents;
+}
+
+.project-hero h1 {
+  font-size: clamp(2.5rem, 1.5rem + 4.6vw, 6rem);
+  /* Folga para o cedilha não encostar no til da linha de baixo */
+  line-height: 1.12;
+}
+
+/* Em 320 px, "communication" ainda cabe na linha; menor que 2,5rem, a hachura embolaria. */
+@media (max-width: 24.25rem) {
+  .project-hero h1 {
+    font-family: var(--font-label);
+    font-size: min(11vw, 2.5rem);
+  }
 }
 
 .project-hero__summary {
-  color: var(--text-muted);
+  max-width: 40ch;
+}
+
+/* Sem resultados, o resumo abre a coluna do texto, ao lado da ficha. */
+.project-hero[data-results='false'] {
+  padding-bottom: 0;
 }
 
 .project-hero__results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  gap: var(--space-3) var(--space-5);
   padding: 0;
   list-style: none;
 }
 
+.project-hero__results li {
+  padding-top: 1.25rem;
+  background: var(--line-strong-top);
+}
+
+.project-hero .project-result--text {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+}
+
 .project-hero__label {
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border-strong);
+  margin-top: 0.625rem;
+  color: var(--text-muted);
+}
+
+@media (min-width: 40rem) {
+  .project-hero__results:has(li + li) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 64rem) {
   .project-hero__layout {
-    row-gap: clamp(var(--space-6), 10vh, var(--space-14));
+    row-gap: clamp(var(--space-4), 6vh, var(--space-8));
   }
 
-  .project-hero[data-results='true'] .project-hero__layout {
-    grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr);
-    align-items: end;
+  .project-hero__layout {
+    grid-template-columns: var(--project-columns);
+    column-gap: var(--project-gap);
+    align-items: start;
   }
 
-  .project-hero[data-results='true'] .project-hero__back {
+  .project-hero[data-results='false'] {
+    padding-bottom: var(--space-2);
+  }
+
+  .project-hero :is(.project-hero__back, h1) {
     grid-column: 1 / -1;
   }
 }
 
 /* Corpo: ficha técnica fixa e texto */
 .project-page__content {
-  padding-block: var(--section-padding) var(--space-8);
+  padding-block: var(--space-5) var(--space-8);
 }
 
 .project-page__content > .project-cover {
@@ -70,31 +114,56 @@
   gap: var(--space-8);
 }
 
-.project-spec__title {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+/* Ficha pautada, como a da lista de projetos */
+.project-spec {
+  padding: var(--space-2) var(--space-2) 0.375rem;
+  border: 1px solid transparent;
+  border-image: var(--frame);
 }
 
-.project-spec__list {
-  margin-top: var(--space-3);
-  border-bottom: var(--rule);
+.project-spec__title {
+  padding-bottom: var(--space-2);
+  background: var(--line-orange-bottom);
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
 }
 
 .project-spec__list > div {
   display: grid;
   gap: var(--space-1) var(--space-2);
   padding-block: var(--space-2);
-  border-top: var(--rule);
+}
+
+.project-spec__list > div + div {
+  background: var(--line-top);
 }
 
 @media (min-width: 30rem) {
+  .project-spec {
+    padding-inline: var(--space-3);
+  }
+
   .project-spec__list > div {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: 6.75rem minmax(0, 1fr);
   }
 }
 
 /* Nomes longos quebram em vez de alargar a página. */
 .project-page .tag {
   white-space: normal;
+}
+
+/* Neste tamanho a hachura dos logos embolaria: fica só o contorno, fino para os miúdos não fecharem. */
+.project-page .tag svg {
+  overflow: visible;
+}
+
+.project-page .tag svg path {
+  fill: var(--surface-raised);
+  stroke: var(--text);
+  stroke-linejoin: round;
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
 }
 
 .project-spec dt {
@@ -118,7 +187,7 @@
 .project-story {
   display: flex;
   flex-direction: column;
-  gap: clamp(var(--space-5), 1.5rem + 2vw, var(--space-8));
+  gap: var(--story-gap);
 }
 
 .project-story > section {
@@ -128,6 +197,7 @@
 }
 
 .project-story h2 {
+  font-family: var(--font-label);
   font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
 }
 
@@ -138,20 +208,27 @@
 
 @media (min-width: 64rem) {
   .project-page__body {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-    gap: clamp(var(--space-8), 8vw, 8rem);
+    grid-template-columns: var(--project-columns);
+    grid-template-rows: auto 1fr;
+    gap: var(--story-gap) var(--project-gap);
   }
 
   .project-spec {
+    grid-row: 1 / -1;
     align-self: start;
+  }
+
+  .project-page__summary,
+  .project-story {
+    grid-column: 2;
   }
 }
 
 /* A ficha só acompanha a rolagem quando cabe inteira na janela. */
-@media (min-width: 64rem) and (min-height: 48rem) {
+@media (min-width: 64rem) and (min-height: 40rem) {
   .project-spec {
     position: sticky;
-    top: calc(var(--header-height) + var(--space-4));
+    top: calc(var(--header-height) + var(--space-3));
   }
 }
 
@@ -165,26 +242,41 @@
 .method__step {
   display: grid;
   gap: 0.25rem var(--space-3);
-  padding-block: var(--space-2);
-  border-top: var(--rule);
+  padding-block: 1.125rem;
+  background: var(--line-top);
 }
 
 .method__step:last-child {
-  border-bottom: var(--rule);
+  background: var(--line-top), var(--line-bottom);
+}
+
+.method__step h3 {
+  font-size: 1.125rem;
 }
 
 @media (min-width: 40rem) {
   .method__step {
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-columns: 10rem minmax(0, 1fr);
     align-items: baseline;
   }
 }
 
-/* Processo: linha do tempo numerada */
-.process {
-  --step-column: 2.75rem;
-
+/* Processo: cada número numa volta de lápis, ligada à próxima por uma linha à mão */
+.project-story .project-story__process {
+  gap: var(--space-4);
   margin-top: var(--space-2);
+  padding-top: var(--space-5);
+  background: var(--line-strong-top);
+}
+
+.project-story .project-story__process h2 {
+  font-family: var(--font-block);
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
+}
+
+.process {
+  --step-column: 3.25rem;
+
   padding: 0;
   list-style: none;
   counter-reset: etapa;
@@ -194,9 +286,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.875rem;
   padding-bottom: var(--space-6);
-  padding-left: calc(var(--step-column) + var(--space-3));
+  padding-left: calc(var(--step-column) + var(--space-2));
   counter-increment: etapa;
 }
 
@@ -212,52 +304,49 @@
   place-items: center;
   width: var(--step-column);
   height: var(--step-column);
-  border-radius: var(--radius) var(--radius) 0.75rem var(--radius);
-  corner-shape: round round bevel round;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ring);
   content: counter(etapa);
-  font-stretch: var(--width-display);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-label);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* A mesma volta, virada, para os números não parecerem carimbo */
+.process__step:nth-child(even)::before {
+  rotate: -7deg;
 }
 
 /* Trilho entre um número e o próximo; a última etapa não tem continuação. */
 .process__step:not(:last-child)::after {
   position: absolute;
-  top: calc(var(--step-column) + var(--space-1));
-  bottom: var(--space-1);
-  left: calc(var(--step-column) / 2);
-  width: 1px;
-  background: var(--border-strong);
+  top: calc(var(--step-column) + 0.125rem);
+  bottom: 0.125rem;
+  left: calc(var(--step-column) / 2 - 2px);
+  width: 5px;
+  background: var(--line-left);
   content: '';
 }
 
 .process__heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.25rem var(--space-3);
   max-width: var(--measure);
   min-height: var(--step-column);
-  padding-top: 0.5rem;
 }
 
 .process__learned {
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius) var(--radius) var(--notch) var(--radius);
-  corner-shape: round round bevel round;
-  background: var(--surface);
+  border: 1px solid transparent;
+  border-image: var(--frame-b);
 }
 
 .process__learned strong {
   display: block;
+  font-family: var(--font-label);
   font-weight: var(--font-weight-semibold);
-}
-
-.process .tag {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--border-subtle);
 }
 
 /* Convite de contato */
@@ -266,13 +355,17 @@
   gap: var(--space-4);
   margin-top: var(--section-padding);
   padding-block: var(--space-6);
-  border-top: var(--rule-strong);
+  background: var(--line-strong-top), var(--line-bottom);
 }
 
 .project-contact__text {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.project-contact h2 {
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
 }
 
 .project-contact__actions {
@@ -285,39 +378,47 @@
 .project-next {
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--space-2);
-  padding-block: var(--space-6) 0;
-  border-top: var(--rule-strong);
+  gap: var(--space-1);
+  padding-top: var(--space-6);
 }
 
+.project-next__label {
+  color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: 1.125rem;
+}
+
+/* Em 320 px, "communication" e a seta ainda cabem na mesma linha. */
 .project-next__link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-1);
+  gap: var(--space-1);
+  padding-bottom: max(0.16em, 0.625rem);
+  background: var(--line-strong-bottom);
   color: var(--text);
-  font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem);
-  font-stretch: var(--width-heading);
-  font-weight: var(--font-weight-light);
-  letter-spacing: -0.04em;
+  font-family: var(--font-line);
+  font-size: clamp(1.9rem, 1rem + 5vw, 5.5rem);
   line-height: 1.05;
   text-wrap: balance;
 }
 
-.project-next__link:hover {
-  color: var(--accent);
+.project-next__link:is(:hover, :focus-visible) {
+  --swipe: 100%;
+
+  color: var(--text);
 }
 
 .project-next__arrow {
-  width: 0.6em;
-  height: 0.6em;
-  color: var(--accent);
+  flex-shrink: 0;
+  width: 0.8em;
+  height: 0.8em;
 }
 
 @media (max-width: 47.99rem) {
   .project-contact__actions .button {
     flex: 1 1 100%;
+    padding-inline: var(--space-1);
   }
 }
 
@@ -330,10 +431,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .project-next__arrow {
-    transition: transform 400ms var(--ease-out);
+    transition:
+      color var(--duration-base) var(--ease),
+      transform var(--duration-base) var(--ease-out);
   }
+}
 
+@media (hover: hover) {
   .project-next__link:hover .project-next__arrow {
-    transform: translateX(0.15em);
+    color: var(--orange);
+    transform: translateX(-0.2em);
   }
 }

@@ -1,6 +1,8 @@
-@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/mona-sans/wght.css';
 @import '@fontsource-variable/martian-mono/wdth.css';
+@import './fonts.css';
 @import './tokens.css';
+@import './pencil-kit.css';
 @import './base.css';
 @import './components.css';
 @import '../sections/sections.css';

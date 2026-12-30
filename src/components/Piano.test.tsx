@@ -74,5 +74,5 @@ describe('Piano', () => {
     // O jsdom não calcula estilos; contraste é verificado em src/styles/contrast.test.ts.
     const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })
     expect(results.violations.map(({ id }) => id)).toEqual([])
-  }, 20_000)
+  })
 })

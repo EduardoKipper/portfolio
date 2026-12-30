@@ -1,6 +1,8 @@
 import {
   EXIT_LANE,
   LENGTH,
+  WIDE_TOWER,
+  SECOND_EXIT,
   WAY_OUT,
   cars,
   lane,
@@ -11,7 +13,7 @@ import {
   type Spot,
   type Stretch,
 } from './cityPlan'
-import { VIEW, screen } from './cityGeometry'
+import { SCALE, VIEW, project } from './cityView'
 
 /*
  * O trânsito depois de uma flechada, sem DOM: quem arranca, quando e por onde. A rota de cada carro
@@ -149,12 +151,14 @@ function poseOf({ route, distance, home, offset }: Runner): Pose {
 
 const halfOf = ({ car }: Runner) => LENGTH[car.model] / 2
 
-/** Se alguma parte do carro cabe na janela do desenho, com folga para os faróis. */
+/** Se alguma parte do carro aparece, com alguma folga: a ponte some atrás do prédio largo. */
 function isInView(runner: Runner) {
   const { x, y } = poseOf(runner)
-  const [at] = screen([x, y, 0])
-  const margin = 50 * (halfOf(runner) + 0.3)
-  return at > VIEW.x - margin && at < VIEW.x + VIEW.w + margin
+  const [at] = project(x, y)
+  const margin = SCALE * (halfOf(runner) + 0.3)
+  const isOnBridge = y < SECOND_EXIT.y1
+  const edge = isOnBridge ? WIDE_TOWER.at - WIDE_TOWER.left : VIEW.w
+  return at > -margin && at < edge + margin
 }
 
 /* ---- Saída: cada um arranca um instante depois do da frente ---- */
@@ -222,7 +226,7 @@ function arrive(runner: Runner, clock: number) {
 
 /* ---- Outro sentido: dá uma volta por fora da cena e para onde estava ---- */
 
-const LOOP = { distance: 24, end: 14.2, time: 4.4, rush: 0.16, rest: 0.26 } as const
+const LOOP = { distance: 20, end: 8.5, time: 4.4, rush: 0.16, rest: 0.26 } as const
 
 function loop({ car }: Runner, clock: number): Pose {
   const { distance, end, time, rush, rest } = LOOP

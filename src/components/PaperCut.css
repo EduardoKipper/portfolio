@@ -1,0 +1,47 @@
+/*
+ * Recortes de papel texturizado (docs/estilo-ek/papel.py). A página é branca e lisa: o grão só
+ * aparece nestes pedaços, sempre atrás de um desenho e nunca atrás de texto.
+ */
+.paper-cut {
+  position: absolute;
+  z-index: -1;
+  background: var(--paper-grain);
+  clip-path: var(--cut);
+  pointer-events: none;
+}
+
+.paper-cut--disc {
+  --cut: polygon(
+    47% 0,
+    73% 5%,
+    92% 23%,
+    100% 49%,
+    93% 74%,
+    76% 93%,
+    51% 100%,
+    25% 95%,
+    7% 77%,
+    0 51%,
+    6% 25%,
+    22% 7%
+  );
+}
+
+.paper-cut--slab {
+  --cut: polygon(6% 8%, 95% 0, 100% 91%, 0 100%);
+}
+
+.paper-cut--kite {
+  --cut: polygon(0 34%, 43% 0, 100% 22%, 93% 94%, 9% 100%);
+}
+
+.paper-cut--peak {
+  --cut: polygon(0 100%, 35% 6%, 54% 0, 100% 97%);
+}
+
+/* Em alto contraste o fundo é do sistema; o recorte só atrapalharia. */
+@media (forced-colors: active) {
+  .paper-cut {
+    display: none;
+  }
+}

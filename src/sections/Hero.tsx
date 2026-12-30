@@ -1,12 +1,13 @@
-import { FaFileArrowDown } from 'react-icons/fa6'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import type { LayoutContext } from '../app/layoutContext'
 import { LinkIcon } from '../components/icons'
+import { PaperCut } from '../components/PaperCut'
+import { PencilIcon } from '../components/PencilIcon'
 import { ProjectKeys } from '../components/ProjectKeys'
+import type { HomeContent } from '../content/schema'
 import { useContent } from '../i18n/LocaleContext'
 import { assetUrl } from '../lib/assetUrl'
-import { iconProps } from '../lib/iconProps'
 import { resumeUrl } from '../lib/resumeUrl'
 import { useShortcutLabel } from '../lib/shortcut'
 import { techIcon } from '../lib/techIcons'
@@ -55,6 +56,39 @@ function useNameTyping(name: string) {
   return state
 }
 
+/**
+ * Vaivém da mão num quadrado de 1000, de um canto ao outro do retrato: linhas paralelas na
+ * inclinação da hachura, que passam um pouco da borda.
+ */
+const HAND_PATH = Array.from({ length: 21 }, (_, index) => {
+  const sum = index * 100
+  const high = Math.min(sum + 90, 1090)
+  const low = sum - high
+  return index % 2 ? `${low} ${high} ${high} ${low}` : `${high} ${low} ${low} ${high}`
+}).join(' ')
+
+/**
+ * Retrato que aparece como se fosse riscado: a imagem já está lá, coberta por papel, e cada volta
+ * da mão tira uma faixa. Sem movimento a cobertura nem é exibida (Hero.css).
+ */
+function Portrait({ photo }: { photo: NonNullable<HomeContent['hero']['photo']> }) {
+  return (
+    <div className="hero__portrait">
+      <PaperCut cut="disc" className="hero__paper" />
+      <img
+        src={assetUrl(photo.src)}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        fetchPriority="high"
+      />
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <polyline points={HAND_PATH} pathLength={1} />
+      </svg>
+    </div>
+  )
+}
+
 /** Uma palavra do nome por linha, com o cursor depois da última letra digitada. */
 function NameWords({ text, caret = false }: { text: string; caret?: boolean }) {
   const words = text.split(' ')
@@ -67,7 +101,7 @@ function NameWords({ text, caret = false }: { text: string; caret?: boolean }) {
 }
 
 /**
- * Capa: foto e apresentação em cima, projetos embaixo. O teclado na base cabe na primeira tela,
+ * Capa: retrato a lápis e apresentação em cima, projetos embaixo. O teclado na base cabe na primeira tela,
  * para o recrutador ver o que já foi feito antes de rolar.
  */
 export function Hero() {
@@ -80,25 +114,9 @@ export function Hero() {
   const shortcut = useShortcutLabel()
 
   return (
-    <section
-      id="inicio"
-      className="hero panel scene-dark"
-      aria-labelledby="inicio-titulo"
-      data-phase={typing.phase}
-    >
+    <section id="inicio" className="hero" aria-labelledby="inicio-titulo" data-phase={typing.phase}>
       <div className="hero__scene">
-        {hero.photo && (
-          <img
-            className="hero__photo"
-            src={assetUrl(hero.photo.src)}
-            alt={hero.photo.alt}
-            width={hero.photo.width}
-            height={hero.photo.height}
-            // O tamanho do arquivo limita o da foto na tela: esticada, ela perde nitidez.
-            style={{ ['--file-width' as string]: `${hero.photo.width}px` }}
-            fetchPriority="high"
-          />
-        )}
+        {hero.photo && <Portrait photo={hero.photo} />}
 
         <div className="container hero__main">
           <p className="hero__prompt" aria-hidden="true" translate="no">
@@ -131,13 +149,18 @@ export function Hero() {
               className="button button--primary button--large"
               download={site.resume.fileName}
             >
-              <FaFileArrowDown {...iconProps} />
+              <PencilIcon name="download" />
               {site.resume.label}
             </a>
             <ul className="hero__links">
               {contact.links.map((link) => (
                 <li key={link.url}>
-                  <a href={link.url} aria-label={link.label} title={link.label}>
+                  <a
+                    className="sketch-icon"
+                    href={link.url}
+                    aria-label={link.label}
+                    title={link.label}
+                  >
                     <LinkIcon url={link.url} />
                   </a>
                 </li>
@@ -162,7 +185,14 @@ export function Hero() {
                   const Icon = techIcon(item)
                   return (
                     <li key={item}>
-                      {Icon && <Icon size="1.125rem" aria-hidden focusable={false} />}
+                      {Icon && (
+                        <Icon
+                          className="sketch-icon"
+                          size="1.375rem"
+                          aria-hidden
+                          focusable={false}
+                        />
+                      )}
                       {item}
                     </li>
                   )

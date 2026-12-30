@@ -1,0 +1,76 @@
+/* Pedras com runas e o pavio que marca o tempo. */
+.runes__fuse {
+  --left: 1;
+
+  position: relative;
+  width: min(25rem, 88vw);
+  height: 1.75rem;
+}
+
+.runes__rope {
+  width: calc(var(--left) * 100%);
+  height: 100%;
+  overflow: hidden;
+}
+
+.runes__rope svg {
+  display: block;
+}
+
+.runes__spark {
+  position: absolute;
+  top: -0.25rem;
+  left: calc(var(--left) * 100% - 1.125rem);
+  visibility: hidden;
+}
+
+.runes[data-phase='play'] .runes__spark {
+  visibility: visible;
+}
+
+.runes__stones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 6.5rem));
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.runes__stone {
+  display: grid;
+  justify-items: center;
+  min-height: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.runes__stone[aria-disabled='true'] {
+  cursor: default;
+}
+
+.runes__stone svg {
+  display: block;
+  width: 100%;
+}
+
+.runes__name {
+  font-family: var(--font-label);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.runes__on,
+.runes__stone[data-lit] .runes__off {
+  display: none;
+}
+
+.runes__stone[data-lit] .runes__on {
+  display: inline;
+}

@@ -1,0 +1,39 @@
+/* Ao lado do título só quando sobra largura à direita dos botões; antes disso, uma faixa mais baixa. */
+.tin-phone--tall {
+  display: none;
+}
+
+.tin-phone--flat {
+  width: 100%;
+}
+
+.tin-phone__guide {
+  fill: none;
+  stroke: #fff; /* máscara: branco mostra */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 14;
+}
+
+@media (min-width: 75rem) {
+  .tin-phone--tall {
+    display: block;
+  }
+
+  .tin-phone--flat {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tin-phone__guide {
+    stroke-dasharray: 1.02;
+    animation: tin-phone-cord 1.4s 250ms var(--ease) backwards;
+  }
+}
+
+@keyframes tin-phone-cord {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}

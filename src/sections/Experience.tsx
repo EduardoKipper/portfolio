@@ -1,6 +1,9 @@
 import type { SectionProps } from './SectionProps'
+import { PaperPattern } from '../components/PaperCut'
 import { useContent } from '../i18n/LocaleContext'
+import { DESK, deskMarks } from './experienceDesk'
 import { techIcon } from '../lib/techIcons'
+import './story/pencil.css'
 import './Experience.css'
 
 export function Experience({ titleAs: Title = 'h2' }: SectionProps) {
@@ -11,9 +14,23 @@ export function Experience({ titleAs: Title = 'h2' }: SectionProps) {
   return (
     <section id="experiencia" className="section" aria-labelledby="experiencia-titulo">
       <div className="container experience">
-        <Title id="experiencia-titulo" className="experience__title">
-          {experience.title}
-        </Title>
+        <div className="experience__header">
+          <Title id="experiencia-titulo" className="experience__title">
+            {experience.title}
+          </Title>
+          <svg
+            className="experience__desk pencil"
+            viewBox={`0 0 ${DESK.width} ${DESK.height}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <PaperPattern id="mesa-papel" tile={450} />
+            <polygon points="70,64 566,8 604,290 34,290" fill="url(#mesa-papel)" />
+            {deskMarks.map((mark, index) => (
+              <path key={index} className={mark.name} d={mark.d} />
+            ))}
+          </svg>
+        </div>
         <ol className="experience__list">
           {experience.items.map((item) => (
             <li key={`${item.company}-${item.role}`}>
@@ -28,7 +45,7 @@ export function Experience({ titleAs: Title = 'h2' }: SectionProps) {
                 <div className="job__body">
                   <p className="lead">{item.summary}</p>
                   <div className="stack-2">
-                    <Detail className="heading-4">{item.highlightsTitle}</Detail>
+                    <Detail className="job__label">{item.highlightsTitle}</Detail>
                     <ul className="job__highlights">
                       {item.highlights.map((highlight) => (
                         <li key={highlight}>{highlight}</li>
@@ -37,7 +54,7 @@ export function Experience({ titleAs: Title = 'h2' }: SectionProps) {
                   </div>
                   {item.tools.length > 0 && (
                     <div className="stack-2">
-                      <Detail className="heading-4">{item.toolsTitle}</Detail>
+                      <Detail className="job__label">{item.toolsTitle}</Detail>
                       <ul className="job__tools">
                         {item.tools.map((tool) => {
                           const Icon = techIcon(tool)
@@ -45,8 +62,8 @@ export function Experience({ titleAs: Title = 'h2' }: SectionProps) {
                             <li key={tool}>
                               {Icon && (
                                 <Icon
-                                  size="1.5rem"
-                                  className="icon"
+                                  size="2rem"
+                                  className="icon sketch-icon"
                                   aria-hidden
                                   focusable={false}
                                 />

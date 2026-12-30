@@ -1,17 +1,16 @@
 /*
- * Busca rápida: o único lugar que continua com cara de terminal (fundo preto, mono, destaque
- * laranja cheio), porque é a parte de que o dono do site mais gosta.
+ * Busca rápida: o único lugar com cara de terminal (fundo escuro, mono, destaque laranja), porque
+ * é a parte de que o dono do site mais gosta. Aqui o terminal é papel coberto de grafite: as linhas
+ * são de borracha, e os riscos passam um pouco da área pintada (palette-edge.svg, na cor de --bg).
  */
 .palette {
-  /* Mesmos valores da cena escura, independentes da página por trás. */
-  --bg: #0b0b0d;
+  /* Grafite mais carregado que o de .scene-dark, de onde vêm as linhas de borracha. */
+  --bg: #232124;
   --text: #ffffff;
-  --text-muted: #a9a9b2;
-  --accent: #ff8a47;
-  --border-subtle: #2c2c32;
-  --border-strong: #5b5b64;
-  --rule: 1px solid var(--border-subtle);
-  --rule-strong: 1px solid var(--border-strong);
+  --text-muted: #c4c1c6;
+  --accent: #ff9a63;
+  --border-subtle: #4f4c51;
+  --border-strong: #8d8a8e;
   --focus-color: var(--accent);
 
   width: min(42rem, calc(100vw - 2 * var(--gutter)));
@@ -30,7 +29,8 @@
 }
 
 .palette::backdrop {
-  background: rgb(11 11 13 / 60%);
+  /* Folha de papel vegetal sobre a página. */
+  background: rgb(255 255 255 / 80%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -47,23 +47,23 @@
 
 .palette__panel {
   display: grid;
-  overflow: hidden;
-  border: 1px solid var(--orange);
-  border-radius: var(--radius) var(--radius) 1.25rem var(--radius);
-  corner-shape: round round bevel round;
-  background: var(--bg);
+  border: 1px solid transparent;
+  border-image: url('./palette-edge.svg') 14 / 14px / 13px round;
+  background: var(--hatch-light), var(--bg);
 }
 
 .palette__search {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3); /* Como nos itens: o texto digitado começa na coluna dos nomes */
   padding-inline: var(--space-3);
-  border-bottom: var(--rule-strong);
+  background: var(--line-bottom);
 }
 
 .palette__prompt {
   flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
   color: var(--accent);
 }
 
@@ -97,17 +97,37 @@
 
 .palette__key {
   padding: 0.0625rem var(--space-1);
-  border: var(--rule-strong);
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-image: var(--frame-small);
   color: var(--text-muted);
   font-size: var(--text-meta);
 }
 
+/* No toque, no lugar do Esc. */
+.palette__close {
+  flex-shrink: 0;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 0.625rem;
+  margin-right: -0.625rem;
+  border: 1px solid transparent;
+  border-image: var(--frame-small);
+  background: none;
+  font-size: var(--text-meta);
+}
+
+/* O fim da lista some aos poucos: a linha do rodapé não corta mais um nome ao meio. */
 .palette__list {
+  --fade: 1.75rem;
+
   max-height: min(26rem, 55vh);
-  padding-block: var(--space-1);
+  padding-block: var(--space-1) var(--fade);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: var(--space-1) var(--fade);
+  -webkit-mask: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  mask: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .palette__group + .palette__group {
@@ -131,11 +151,36 @@
   cursor: var(--cursor-action);
 }
 
+/* Ícones no traço da busca; os logos ficam só no contorno, com um risco leve por dentro. */
+.palette__option .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.palette__option .icon[stroke] path {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+
 .palette__highlight {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--orange);
+  background: var(--hatch-orange-strong);
+  clip-path: polygon(
+    3px 3px,
+    22% 1px,
+    51% 3px,
+    78% 0,
+    calc(100% - 2px) 2px,
+    calc(100% - 4px) 48%,
+    calc(100% - 1px) calc(100% - 2px),
+    64% calc(100% - 3px),
+    33% 100%,
+    1px calc(100% - 2px),
+    4px 55%
+  );
 }
 
 .palette__option[aria-selected='true'] {
@@ -169,7 +214,7 @@
 .palette__footer {
   max-width: none;
   padding: var(--space-1) var(--space-3);
-  border-top: var(--rule);
+  background: var(--line-top);
   color: var(--text-muted);
   font-size: var(--text-meta);
 }
@@ -177,5 +222,19 @@
 @media (max-width: 479px) {
   .palette__hint {
     display: none;
+  }
+
+  /* Sem espaço ao lado, o nome comprido desce para outra linha em vez de ser cortado. */
+  .palette__label {
+    line-height: 1.35;
+    white-space: normal;
+  }
+}
+
+/* Alto contraste: a borda do sistema no lugar da moldura desenhada, e nada atrás do texto. */
+@media (forced-colors: active) {
+  .palette__panel {
+    border-image: none;
+    background: Canvas;
   }
 }

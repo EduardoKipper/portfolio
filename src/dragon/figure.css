@@ -1,0 +1,6 @@
+/* Peças das figuras: cada pose é um giro, e a passagem entre duas é rápida, como em jogo de mesa. */
+@media (prefers-reduced-motion: no-preference) {
+  .figure__part {
+    transition: transform var(--figure-pace, 260ms) var(--ease-out);
+  }
+}

@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import type { IconType } from 'react-icons'
-import { FaArrowRight, FaCube } from 'react-icons/fa6'
+import { FaCube } from 'react-icons/fa6'
 import { Link } from 'react-router'
 import type { SectionProps } from './SectionProps'
+import { PencilIcon } from '../components/PencilIcon'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { projectPath } from '../i18n/locales'
 import { iconProps } from '../lib/iconProps'
@@ -11,6 +12,25 @@ import './Skills.css'
 
 /** Ícone da habilidade; um nome novo no painel, ainda sem ícone próprio, usa o genérico. */
 const skillIcon = (name: string): IconType => techIcon(name) ?? FaCube
+
+/** Logos em que a hachura aberta se mistura com as letras ou os recortes. */
+const DENSE = new Set(['next.js', 'typescript', 'javascript', 'css', 'docker', 'html', 'seo'])
+
+/** Riscos paralelos num quadrado de lado 1, com distância e começo irregulares. */
+function strokes(count: number): string {
+  return Array.from({ length: count }, (_, index) => {
+    const sum = (2 * (index + 0.5 + (((index * 7) % 5) - 2) * 0.09)) / count
+    const [from, to] = [Math.max(0, sum - 1), Math.min(1, sum)]
+    const slip = ((index * 3) % 4) * 0.006
+    return `M${(from + slip).toFixed(3)} ${(sum - from).toFixed(3)}L${to.toFixed(3)} ${(sum - to + slip).toFixed(3)}`
+  }).join('')
+}
+
+/** Pinturas dos logos: grafite fechado para os miúdos, laranja de risco fino para o da ficha. */
+const PAINTS = [
+  { id: 'hachura-densa', color: 'var(--ink)', rub: 0.42, d: strokes(18), width: 0.04 },
+  { id: 'hachura-ficha', color: 'var(--orange)', rub: 0.34, d: strokes(38), width: 0.02 },
+]
 
 /** Posição na grade. O mesmo nome aparece em mais de um grupo, então o nome não basta. */
 interface Slot {
@@ -112,7 +132,25 @@ export function Skills({ titleAs: Title = 'h2' }: SectionProps) {
   return (
     <section id="competencias" className="section" aria-labelledby="competencias-titulo">
       <div className="container stack-6">
-        <Title id="competencias-titulo">{skills.title}</Title>
+        <Title id="competencias-titulo" className="skills__title">
+          {skills.title}
+        </Title>
+        <svg className="skills__paints" aria-hidden="true" focusable="false">
+          <defs>
+            {PAINTS.map(({ id, color, rub, d, width }) => (
+              <pattern
+                key={id}
+                id={id}
+                width="1"
+                height="1"
+                patternContentUnits="objectBoundingBox"
+              >
+                <rect width="1" height="1" fill={color} opacity={rub} />
+                <path d={d} fill="none" stroke={color} strokeWidth={width} />
+              </pattern>
+            ))}
+          </defs>
+        </svg>
         <div className="skills">
           <div className="skills__groups">
             {skills.groups.map((group, groupIndex) => {
@@ -145,7 +183,11 @@ export function Skills({ titleAs: Title = 'h2' }: SectionProps) {
                           onClick={() => setChosen(slot)}
                           onKeyDown={(event) => handleKeyDown(event, slot)}
                         >
-                          <Icon {...iconProps} size="2.5rem" className="icon skill-slot__icon" />
+                          <Icon
+                            {...iconProps}
+                            size="2.5rem"
+                            className={`icon sketch-icon skill-slot__icon ${DENSE.has(techKey(name)) ? 'skill-slot__icon--dense' : ''}`.trimEnd()}
+                          />
                           <span className="skill-slot__name">{name}</span>
                         </div>
                       )
@@ -187,11 +229,11 @@ function SkillDetail({ slotKey, name, icon: Icon, category, usedIn }: SkillDetai
   const { skills } = useContent().home
 
   return (
-    <div className="skill-detail panel scene-dark">
+    <div className="skill-detail">
       <div className="skill-detail__live" aria-live="polite" aria-atomic="true">
         <div key={slotKey} className="skill-detail__item">
           <div className="skill-detail__frame">
-            <Icon {...iconProps} size="7rem" className="icon skill-detail__icon" />
+            <Icon {...iconProps} size="7rem" className="icon sketch-icon skill-detail__icon" />
           </div>
           <div className="skill-detail__heading">
             <p className="skill-detail__name" translate="no">
@@ -209,7 +251,7 @@ function SkillDetail({ slotKey, name, icon: Icon, category, usedIn }: SkillDetai
                   <li key={project.path}>
                     <Link to={project.path} className="skill-detail__link">
                       {project.title}
-                      <FaArrowRight {...iconProps} size="1rem" />
+                      <PencilIcon name="arrow-right" />
                     </Link>
                   </li>
                 ))}

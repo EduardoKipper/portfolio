@@ -3,12 +3,12 @@ import { useContent } from '../../i18n/LocaleContext'
 import type { SceneProps } from './SceneProps'
 import './PianoScene.css'
 
-/** O painel é o corpo do piano: o teclado, que toca de verdade, encosta na base. */
+/** Piano desenhado no papel da página, com um teclado que toca de verdade. */
 export function PianoScene({ children }: SceneProps) {
   const { piano } = useContent().home.beyond
 
   return (
-    <div className="panel scene-dark piano-scene">
+    <div className="piano-scene">
       <div className="container piano-scene__text">{children}</div>
       <Piano label={piano.label} hint={piano.hint} />
     </div>

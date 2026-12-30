@@ -17,10 +17,10 @@
       "stackKey": "stack"
     },
     "photo": {
-      "src": "/images/hero-eduardo-kipper.webp",
-      "alt": "Eduardo Kipper sorrindo, de moletom laranja",
-      "width": 1400,
-      "height": 788
+      "src": "/images/retrato-eduardo-kipper.avif",
+      "alt": "Retrato a lápis de Eduardo Kipper sorrindo, de moletom laranja",
+      "width": 1080,
+      "height": 1031
     }
   },
   "highlights": {
@@ -234,7 +234,7 @@
         "tempo": "Allegro, se o trânsito deixar",
         "title": "A rodovia é inocente",
         "text": "Em jogos de cidade, como Cities: Skylines, gosto mesmo é de planejar. Quando a rodovia trava, procuro onde a fila começa: pode ser um bairro sem ônibus ou um horário de pico. No trabalho, a fila era de reservas de hotel, conferidas à mão, uma por uma. Ali não dava para abrir outra rua, então fiz o HUNIT Control. Hoje ele percorre as reservas, e a fila anda.",
-        "caption": "Cidade em miniatura com fila na rodovia. O bairro com uma única saída finge que não é com ele."
+        "caption": "Cidade a lápis com fila na rodovia. O bairro com uma única saída finge que não é com ele."
       },
       {
         "topic": "racing",
@@ -246,7 +246,7 @@
     ],
     "piano": {
       "label": "Piano",
-      "hint": "Sua vez. Toque em uma tecla do piano para começar. Depois, use também o teclado do computador: A até K nas brancas, W, E, T, Y e U nas pretas. Só o comecinho já vale."
+      "hint": "Sua vez. Toque em uma tecla do piano para começar. No computador, as letras do teclado também tocam. Só o comecinho já vale."
     },
     "stealth": {
       "hidden": "Escondido",

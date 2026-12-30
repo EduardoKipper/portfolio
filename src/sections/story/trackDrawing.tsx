@@ -1,396 +1,392 @@
-import { memo, type CSSProperties } from 'react'
+import { memo } from 'react'
+import { sketch, type Dot, type Mark } from './pencil'
 import {
   circuits,
+  cornersAlong,
   courseAt,
   grandstand,
-  pathAlong,
   round,
   SEAT,
   toTheRight,
   type CircuitName,
   type Course,
-  type Path,
+  type Point,
 } from './trackCourse'
 import { place, TRAIL } from './trackDriver'
-import { planOf } from './trackLap'
+import { planOf, TREAD } from './trackLap'
+import {
+  boards,
+  car as carMarks,
+  GRAVEL,
+  HATCH,
+  HATCH_ANGLE,
+  hatch,
+  longLine,
+  pebbles,
+  simplify,
+  tree,
+} from './trackShapes'
+import './pencil.css'
 
-/** Largura da linha branca e da zebra, por fora do asfalto. */
-const EDGE = 2.4
+/** Largura da zebra, por fora da borda, e da faixa de papel que faz de linha branca. */
 const KERB = 9
+const WHITE = 3
+const EDGE_SCALE = 1.6
+
+const dot = ({ x, y }: Point): Dot => [x, y]
+/** Números inteiros bastam numa folha deste tamanho. */
+const written = (points: Point[]) =>
+  `M${points.map(({ x, y }) => `${Math.round(x)} ${Math.round(y)}`).join('L')}`
+
+function Marks({ marks }: { marks: Mark[] }) {
+  return marks.map(({ name, d }, index) => <path key={index} className={name} d={d} />)
+}
 
 /** Zebras por dentro de cada curva e, quando ela abre numa reta, também por fora, na saída. */
-function layKerbs(course: Course, road: number): Path[] {
-  const offset = road / 2 + EDGE + KERB / 2
+function layKerbs(course: Course, road: number) {
+  const offset = road / 2 + KERB / 2
   return course.legs.flatMap((leg, index) => {
     if (!leg.radius || Math.abs(leg.radius) > 250) return []
-    const inside = Math.sign(leg.radius) * offset
+    const side = Math.sign(leg.radius)
     const end = leg.at + leg.length
     const next = course.legs[(index + 1) % course.legs.length]
-    const kerbs = [pathAlong(course, leg.at + leg.length * 0.12, end - leg.length * 0.04, inside)]
+    const kerbs = [{ from: leg.at + leg.length * 0.12, to: end - leg.length * 0.04, side }]
     if (!next.radius && next.length > 100) {
-      kerbs.push(pathAlong(course, end - leg.length * 0.22, end + road * 0.9, -inside))
+      kerbs.push({ from: end - leg.length * 0.22, to: end + road * 0.9, side: -side })
     }
-    return kerbs
+    return kerbs.map(({ from, to, side }) => ({
+      d: written(cornersAlong(course, from, to, side * offset)),
+      rim: cornersAlong(course, from, to, side * (offset + KERB / 2)).map(dot),
+      // Número ímpar de blocos: a zebra começa e termina em laranja.
+      blocks: 2 * Math.round((to - from) / 28) + 1,
+    }))
   })
 }
 
-/** Caixas de brita por fora das curvas fechadas, com as linhas do rastelo acompanhando a pista. */
-function layGravel(course: Course, road: number): { shape: string; furrows: string }[] {
-  return course.legs.flatMap(({ at, length, radius }) => {
+/** Caixas de brita por fora das curvas fechadas, com a barreira de pneus no fim delas. */
+function layGravel(course: Course, road: number, width: number) {
+  return course.legs.flatMap(({ at, length, radius }, index) => {
     if (radius >= 0 || radius < -250) return []
     const [from, to] = [at - 50, at + length + 70]
-    const inner = road / 2 + 14
-    const steps = Math.round((to - from) / 14)
-    const rim = Array.from({ length: steps + 1 }, (_, step) => {
-      const depth = 46 * Math.sin((Math.PI * step) / steps) ** 0.45
-      const { x, y } = toTheRight(
-        courseAt(course, from + ((to - from) * step) / steps),
-        inner + depth,
-      )
-      return `L${round(x)},${round(y)}`
-    })
+    const inner = road / 2 + 12
+    // Logo depois de uma curva para o outro lado, os pneus esbarrariam nos dela.
+    const isChicane = course.legs[index - 1]?.radius > 0
+    const rim = [
+      toTheRight(courseAt(course, from), inner),
+      ...cornersAlong(course, from + 38, to - 38, inner + 36),
+      toTheRight(courseAt(course, to), inner),
+    ]
     return {
-      shape: `${pathAlong(course, from, to, inner).d}${rim.reverse().join('')}Z`,
-      furrows: [6, 13, 20, 27, 34, 41]
-        .map((aside) => pathAlong(course, from, to, inner + aside).d)
-        .join(''),
+      shape: `${written([...cornersAlong(course, from, to, inner), ...rim.slice(1, -1).reverse()])}z`,
+      rim: sketch(40 + index, (pencil) => pencil.line(rim.map(dot), { faint: true }), width),
+      tyres: written(
+        cornersAlong(
+          course,
+          at + length * (isChicane ? 0.35 : 0.1),
+          at + length * 0.88,
+          inner + 42,
+        ),
+      ),
     }
   })
 }
 
-/** Pedrinhas espalhadas num ladrilho, sempre iguais: a sequência não se repete nem se amontoa. */
-const pebbles = (count: number, first: number, size: number) =>
-  Array.from({ length: count }, (_, index) => {
-    const at = (step: number) => round((((index + first) * step) % 1) * size)
-    return `M${at(0.7548777)},${at(0.5698403)}h0`
-  }).join('')
-
-/** Linha de chegada quadriculada: só os quadrados brancos. */
-function chequers(road: number): string {
-  const size = road / 8
-  return Array.from({ length: 24 }, (_, index) => [index % 3, Math.floor(index / 3)])
-    .filter(([column, row]) => (column + row) % 2 === 0)
-    .map(([column, row]) => `M${column * size},${row * size - road / 2}h${size}v${size}h${-size}z`)
+/** Trecho hachurado das curvas, com as pontas cortadas na direção dos riscos: nenhum sai pela metade. */
+function hatchBends(course: Course, half: number): string {
+  const slope = Math.tan(HATCH_ANGLE)
+  /** Onde o risco que sai da borda esquerda, nessa altura da volta, chega à direita. */
+  const across = (start: number) => {
+    const from = toTheRight(courseAt(course, start), -half)
+    const miss = (end: number) => {
+      const { x, y } = toTheRight(courseAt(course, end), half)
+      return Math.abs(y - from.y - slope * (x - from.x))
+    }
+    const ends = Array.from({ length: 37 }, (_, index) => start + (index - 18) * 4)
+    return ends.reduce((best, end) => (miss(end) < miss(best) ? end : best))
+  }
+  return course.legs
+    .filter(({ radius }) => radius && Math.abs(radius) < 250)
+    .map(({ at, length }) => {
+      const [from, to] = [at - 12, at + length + 12]
+      const left = cornersAlong(course, from, to, -half)
+      const right = cornersAlong(course, across(from), across(to), half)
+      return `${written([...left, ...right.reverse()])}z`
+    })
     .join('')
 }
 
-/** Vagas do grid, em zigue-zague até onde a reta alcança. O carro para na primeira. */
-function gridBoxes(road: number, car: number, room: number): string {
-  const step = car * 0.66
-  return Array.from({ length: Math.floor((room - car * 0.3) / step) }, (_, slot) => {
-    const [front, y] = [round(-8 - slot * step), (slot % 2 ? -1 : 1) * road * 0.25]
-    const [length, half] = [round(car * 0.22), round(car * 0.24)]
-    return `M${round(front - length)},${round(y - half)}h${length}v${2 * half}h${-length}`
-  }).join('')
+/** Linha de chegada quadriculada: só os quadrados escuros. */
+function chequers(road: number): Dot[][] {
+  const size = road / 8
+  return Array.from({ length: 24 }, (_, index) => [index % 3, Math.floor(index / 3)])
+    .filter(([column, row]) => (column + row) % 2 === 0)
+    .map(([column, row]) => {
+      const [x, y] = [column * size, row * size - road / 2]
+      return [
+        [x, y],
+        [x + size, y],
+        [x + size, y + size],
+        [x, y + size],
+      ]
+    })
 }
 
-/** As duas luzes laranja, uma maior e outra menor, são um pai e um filho vendo a corrida. */
-function Grandstand({ course, road }: { course: Course; road: number }) {
-  const { from, to, rows } = grandstand(course, road)
-  const middle = pathAlong(course, from, to, rows[2].offset).d
-  const depth = rows.length * SEAT
-  const [father, son] = rows[1].seats.slice(5).map(({ x, y }) => ({ cx: round(x), cy: round(y) }))
+/** Vagas do grid, em zigue-zague até onde a reta alcança. O carro para na primeira. */
+function gridBoxes(road: number, car: number, room: number): Dot[][] {
+  const step = car * 0.66
+  return Array.from({ length: Math.floor((room - car * 0.3) / step) }, (_, slot) => {
+    const [front, y] = [-8 - slot * step, (slot % 2 ? -1 : 1) * road * 0.25]
+    const [back, half] = [front - car * 0.22, car * 0.23]
+    return [
+      [back, y - half],
+      [front, y - half],
+      [front, y + half],
+      [back, y + half],
+    ]
+  })
+}
+
+/** O que a mão risca uma vez em cada circuito. */
+function sketchRoad(name: CircuitName) {
+  const { road, car } = circuits[name]
+  const { course } = planOf(name)
+  const width = name === 'compact' ? 3 : 2.3
+  const kerbs = layKerbs(course, road)
+  const gravel = layGravel(course, road, width)
+  const stand = grandstand(course, road)
+  const lastStraight = course.legs[course.legs.length - 1]
+  const rowAt = (offset: number) => cornersAlong(course, stand.from, stand.to, offset).map(dot)
+  const [front, back] = [stand.rows[0].offset - 8, stand.rows[stand.rows.length - 1].offset + 8]
+  /** Faixa da arquibancada entre duas distâncias da pista. */
+  const strip = (near: number, far: number) => [...rowAt(near), ...rowAt(far).reverse()]
+
+  return {
+    kerbs,
+    gravel,
+    stand,
+    ground: sketch(
+      31,
+      (pencil) => {
+        kerbs.forEach(({ rim }) => pencil.line(rim, { weight: 0.8 }))
+      },
+      width,
+    ),
+    /** A sombra cai para fora da pista, atrás da última fileira. */
+    seats: sketch(
+      32,
+      (pencil) => {
+        pencil.plane(strip(back, back + 20), 2, { edge: 0, angle: 0.9 })
+        pencil.plane(strip(front, back), 0, { edge: 1.1 })
+        stand.rows
+          .slice(1)
+          .forEach(({ offset }) => pencil.line(rowAt(offset - SEAT / 2), { weight: 0.5 }))
+      },
+      width,
+    ),
+    /** Desenhadas menores e ampliadas (EDGE_SCALE): numa linha comprida, a mão treme mais devagar. */
+    edges: sketch(
+      33,
+      (pencil) => {
+        for (const side of [-1, 1]) {
+          const border = cornersAlong(course, 0, course.length, (side * road) / 2)
+          longLine(
+            pencil,
+            border.map(({ x, y }) => [x / EDGE_SCALE, y / EDGE_SCALE]),
+            { strong: true, weight: 0.72 },
+          )
+        }
+      },
+      width / EDGE_SCALE,
+    ),
+    /** Desenhado na origem, na direção da reta. */
+    grid: sketch(
+      34,
+      (pencil) => {
+        gridBoxes(road, car, lastStraight.length).forEach((box) => pencil.line(box))
+        const line = (3 * road) / 8
+        pencil.plane(
+          [
+            [0, -road / 2],
+            [line, -road / 2],
+            [line, road / 2],
+            [0, road / 2],
+          ],
+          0,
+          { edge: 0.8 },
+        )
+        chequers(road).forEach((square) => pencil.plane(square, 4))
+      },
+      width,
+    ),
+  }
+}
+
+/** Onde ficam as placas de frenagem, por dentro da pista, no fim de uma reta que corre para a direita. */
+function placeBoards(name: CircuitName) {
+  const { road, line } = circuits[name]
+  const { length } = planOf(name).course.legs[0]
+  const isCompact = name === 'compact'
+  return boards.slice(isCompact ? 1 : 0).map(({ name: board }, index, all) => ({
+    board,
+    x: round(line.x + length - (all.length - 1 - index) * (isCompact ? 62 : 118) - 30),
+    y: line.y - road / 2 - (isCompact ? 16 : 14),
+  }))
+}
+
+/** As duas cabeças laranja, uma maior e outra menor, são um pai e um filho vendo a corrida. */
+function Crowd({ course, stand }: { course: Course; stand: ReturnType<typeof grandstand> }) {
+  const [father, son] = stand.rows[1].seats
+    .slice(5)
+    .map(({ x, y }) => ({ cx: round(x), cy: round(y) }))
   return (
-    <g className="track__stand">
-      <path className="track__stand-rim" d={middle} strokeWidth={depth + 11} />
-      <path className="track__stand-floor" d={middle} strokeWidth={depth + 8} />
-      {rows.map(({ offset }, index) => {
-        const { d } = pathAlong(course, from, to, offset)
+    <>
+      {stand.rows.map(({ offset }, index) => {
+        const d = written(cornersAlong(course, stand.from, stand.to, offset))
+        const seats = { d, strokeDashoffset: -index * 5 * SEAT }
         return (
           <g key={offset}>
-            <path className="track__crowd" d={d} strokeDasharray={`0 ${SEAT}`} />
-            <path
-              className="track__crowd track__crowd--lit"
-              d={d}
-              strokeDasharray={[0, 3, 0, 5, 0, 2, 0, 7].map((gap) => gap * SEAT).join(' ')}
-              strokeDashoffset={-index * 4 * SEAT}
-            />
+            <path className="track__shoulders" {...seats} />
+            <path className="track__heads" {...seats} />
           </g>
         )
       })}
-      <circle className="track__fans" {...father} r="3.9" />
-      <circle className="track__fans" {...son} r="2.9" />
-    </g>
+      <circle className="track__fans" {...father} r="4.4" />
+      <circle className="track__fans" {...son} r="3.3" />
+    </>
   )
 }
 
 /** O que fica parado. Uma volta nova não muda o desenho, então o React só o monta uma vez. */
 const Road = memo(function Road({ name }: { name: CircuitName }) {
   const { width, height, road, car } = circuits[name]
-  const { course, line } = planOf(name)
-  const axis = `${pathAlong(course, 0, course.length).d}Z`
-  const infield = `${pathAlong(course, 0, course.length, -road / 2 - EDGE).d}Z`
-  const outside = `M-600,-90H${width + 600}V${height + 500}H-600Z`
-  const lights = Array.from({ length: Math.round(course.length / 420) }, (_, index) =>
-    courseAt(course, 160 + index * 420),
-  )
-  const rubber = `M${line.x.map((x, i) => `${round(x)},${round(line.y[i])}`).join('L')}Z`
-  const lastStraight = course.legs[course.legs.length - 1]
+  const { course, line, poseAt, trees } = planOf(name)
+  const { kerbs, gravel, stand, ground, seats, edges, grid } = sketchRoad(name)
+  const axis = `${written(cornersAlong(course, 0, course.length).slice(0, -1))}z`
+  /** Por onde passam os pneus de um lado do carro, ou o meio dele, na linha de corrida. */
+  const driven = (side: number) => {
+    const wheels = Array.from({ length: 120 }, (_, index) =>
+      dot(toTheRight(poseAt((index * line.length) / 120), side * car * TREAD)),
+    )
+    return `${written(simplify(wheels, 1.8).map(([x, y]) => ({ x, y })))}z`
+  }
 
   return (
     <svg
-      className="track__road"
+      className="track__road pencil"
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <path id={`track-line-${name}`} d={rubber} />
-        <clipPath id={`track-floodlit-${name}`}>
-          <path d={`${outside}${infield}`} clipRule="evenodd" />
-        </clipPath>
-        <radialGradient id={`track-flood-${name}`}>
-          <stop className="track__flood" offset="0" stopOpacity="0.11" />
-          <stop className="track__flood" offset="0.5" stopOpacity="0.05" />
-          <stop className="track__flood" offset="1" stopOpacity="0" />
-        </radialGradient>
-        <pattern
-          id={`track-ground-${name}`}
-          width="56"
-          height="56"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(-52)"
-        >
-          <rect className="track__mown" width="28" height="56" />
-        </pattern>
-        <pattern
-          id={`track-gravel-${name}`}
-          width="46"
-          height="46"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(17)"
-        >
-          <rect className="track__gravel" width="46" height="46" />
-          <path className="track__pebbles" d={pebbles(52, 1, 46)} />
-          <path className="track__pebbles track__pebbles--lit" d={pebbles(20, 60, 46)} />
-        </pattern>
-        <linearGradient
-          id={`track-dusk-${name}`}
-          gradientUnits="userSpaceOnUse"
-          y1="-90"
-          y2="30"
-          x2="0"
-        >
-          <stop offset="0" stopColor="#000" />
-          <stop offset="1" stopColor="#fff" />
-        </linearGradient>
-        <mask
-          id={`track-field-${name}`}
-          maskUnits="userSpaceOnUse"
-          x="-600"
-          y="-90"
-          width={width + 1200}
-          height={height + 590}
-        >
-          <rect
-            x="-600"
-            y="-90"
-            width={width + 1200}
-            height={height + 590}
-            fill={`url(#track-dusk-${name})`}
-          />
-        </mask>
-      </defs>
-
-      {/* Do lado de fora, grama cortada em faixas; o miolo fica liso para o texto. */}
-      <path
-        d={`${outside}${axis}`}
-        fill={`url(#track-ground-${name})`}
-        fillRule="evenodd"
-        mask={`url(#track-field-${name})`}
-      />
-      <Grandstand course={course} road={road} />
-      {layGravel(course, road).map(({ shape, furrows }, index) => (
-        <g key={index}>
-          <clipPath id={`track-trap-${name}-${index}`}>
-            <path d={shape} />
-          </clipPath>
-          <path d={shape} fill={`url(#track-gravel-${name})`} />
-          <path
-            className="track__furrows"
-            d={furrows}
-            clipPath={`url(#track-trap-${name}-${index})`}
-          />
+      {gravel.map(({ shape, rim, tyres }) => (
+        <g key={shape}>
+          <path d={shape} fill="url(#track-gravel)" />
+          <Marks marks={rim} />
+          <path className="track__tyres" d={tyres} />
+          <path className="track__tyres track__tyres--hole" d={tyres} />
         </g>
       ))}
-
-      <path className="track__shoulder" d={axis} strokeWidth={road + 14} />
-      {layKerbs(course, road).map(({ d, length }) => {
-        // Número ímpar de blocos: a zebra começa e termina em laranja.
-        const blocks = 2 * Math.round(length / 26) + 1
-        return (
-          <g key={d} strokeWidth={KERB}>
-            <path className="track__kerb" d={d} />
-            <path className="track__kerb track__kerb--orange" d={d} pathLength={blocks} />
-          </g>
-        )
-      })}
-      <path className="track__edge" d={axis} strokeWidth={road + 2 * EDGE} />
-      <path className="track__asphalt" d={axis} strokeWidth={road} />
-      {[0.58, 0.48, 0.38, 0.28, 0.18].map((share) => (
+      {kerbs.map(({ d, blocks }) => (
+        <g key={d} strokeWidth={KERB}>
+          <path className="track__kerb" d={d} />
+          <path className="track__kerb track__kerb--orange" d={d} pathLength={blocks} />
+        </g>
+      ))}
+      <Marks marks={ground} />
+      <Marks marks={seats} />
+      <Crowd course={course} stand={stand} />
+      {trees.map(({ x, y }, index) => (
         <use
-          key={share}
-          className="track__rubber"
-          href={`#track-line-${name}`}
-          strokeWidth={round(car * share)}
+          key={`${x} ${y}`}
+          href="#track-tree"
+          transform={`translate(${x} ${y}) scale(${[1, 0.8, 0.9][index % 3]})`}
         />
       ))}
 
-      {/* Refletores da pista: o miolo fica no escuro, para o texto. */}
-      <g clipPath={`url(#track-floodlit-${name})`} fill={`url(#track-flood-${name})`}>
-        {lights.map(({ x, y }) => (
-          <circle key={`${x},${y}`} cx={round(x)} cy={round(y)} r="190" />
-        ))}
+      <path className="track__asphalt" d={axis} strokeWidth={road - 2 * WHITE} />
+      <path d={hatchBends(course, road / 2 - WHITE)} fill="url(#track-hatch)" />
+      <path className="track__rubber" d={driven(0)} strokeWidth={round(car * 0.5)} />
+      <path className="track__treads" d={driven(-1) + driven(1)} />
+      <g transform={`scale(${EDGE_SCALE})`}>
+        <Marks marks={edges} />
       </g>
 
       <g transform={place(courseAt(course, 0))}>
-        <path
-          className="track__finish"
-          d={`M0,${-road / 2}h${(road / 8) * 3}v${road}h${(-road / 8) * 3}z`}
-        />
-        <path className="track__chequers" d={chequers(road)} />
-        <path className="track__grid" d={gridBoxes(road, car, lastStraight.length)} />
+        <Marks marks={grid} />
       </g>
+      {placeBoards(name).map(({ board, x, y }) => (
+        <use key={board} href={`#track-board-${board}`} x={x} y={y} />
+      ))}
     </svg>
   )
 })
 
-/** Protótipo de endurance visto de cima, com o bico para a direita, em 200 × 82. */
-function Car() {
-  return (
-    <>
-      <path
-        className="track__floor"
-        d="M98,0C98,14 95,27 89,34C85,38.5 79,41 71,41H-86C-94,41 -99,38 -100,34V-34C-99,-38 -94,-41 -86,-41H71C79,-41 85,-38.5 89,-34C95,-27 98,-14 98,0Z"
-      />
-      <path
-        className="track__body"
-        d="M96,0C96,12 94,23 89.5,30C86,36 80,39.5 71,39.5H53C44,39.5 38,37 32,33C25,28.5 13,28 2,29C-12,30.5 -22,33.5 -30,37C-36,39.3 -42,39.8 -48,39.8H-78C-86,39.8 -91,37 -93,32L-95,20V-20L-93,-32C-91,-37 -86,-39.8 -78,-39.8H-48C-42,-39.8 -36,-39.3 -30,-37C-22,-33.5 -12,-30.5 2,-29C13,-28 25,-28.5 32,-33C38,-37 44,-39.5 53,-39.5H71C80,-39.5 86,-36 89.5,-30C94,-23 96,-12 96,0Z"
-      />
-      {[1, -1].map((side) => (
-        <g key={side} transform={`scale(1 ${side})`}>
-          {/* Crista dos para-lamas, vinco da tampa do motor, vão do bico e respiros das rodas */}
-          <path
-            className="track__crest"
-            d="M84,33C74,36 58,36 46,34.5M-34,34.5C-46,36.5 -64,36.5 -84,35"
-          />
-          <path
-            className="track__shade"
-            d="M-24,23C-40,19 -60,15 -94,14V23C-76,24.5 -56,27 -44,30.5C-37,31 -28,28 -24,23Z"
-          />
-          <path
-            className="track__floor"
-            d="M91,12.5L88.5,22.5C78,25.5 60,26.5 46,26C36,25.6 26,24.5 14,25.5L20,21C32,19 40,13.5 49,12C62,10.6 78,11 91,12.5Z"
-          />
-          <path
-            className="track__vents"
-            d="M52,29.5v5M59,29.5v5M66,29.5v5M-60,30v5M-67,30v5M-74,30v5"
-          />
-        </g>
-      ))}
-      {/* Cabine em gota, que se afina na barbatana */}
-      <path
-        className="track__floor"
-        d="M42,0C42,9 36,15.5 26,18C12,21 -6,20 -20,14.5C-38,8 -56,2.6 -94,1.8V-1.8C-56,-2.6 -38,-8 -20,-14.5C-6,-20 12,-21 26,-18C36,-15.5 42,-9 42,0Z"
-      />
-      <path
-        className="track__glass"
-        d="M39,0C39,8 33.5,13.6 25,15.6L16,13C19.5,9 21,4.5 21,0C21,-4.5 19.5,-9 16,-13L25,-15.6C33.5,-13.6 39,-8 39,0Z"
-      />
-      <path className="track__fin" d="M-34,0H-92" />
-      {/* Asa traseira */}
-      <path className="track__floor" d="M-103,-38h13v76h-13z" />
-      <path className="track__fin" d="M-90.8,-38v76" />
-      {[1, -1].map((side) => (
-        <g key={side} transform={`scale(1 ${side})`}>
-          <path className="track__body" d="M-106,37.9h23v3.6h-23z" />
-          <path className="track__headlight" d="M93,22L86.5,32.5L77,36L85,25.5Z" />
-          <path className="track__taillight" d="M-104,20v15" />
-        </g>
-      ))}
-      <path className="track__lightbar" d="M93.5,-22C95.2,-14 95.2,14 93.5,22" />
-    </>
-  )
-}
-
-/** O que muda: marcas, rastro e o carro, com os faróis acesos. O motorista (trackDriver) os conduz. */
+/** O que muda: marcas, riscos de velocidade e o carro. O motorista (trackDriver) os conduz. */
 const Traffic = memo(function Traffic({ name }: { name: CircuitName }) {
   const { car } = circuits[name]
   const { poseAt, start } = planOf(name)
 
   return (
     <>
-      <defs>
-        {/* O foco do gradiente fica no farol: a luz sai concentrada e se abre no asfalto. */}
-        <radialGradient id={`track-beam-${name}`} fx="0.02">
-          <stop offset="0" className="track__beam-core" />
-          <stop offset="0.08" className="track__beam-near" />
-          <stop offset="0.3" className="track__beam-middle" />
-          <stop offset="0.6" className="track__beam-far" />
-          <stop offset="1" className="track__beam-end" />
-        </radialGradient>
-        {['smoke', 'dust'].map((kind) => (
-          <radialGradient
-            key={kind}
-            id={`track-${kind}-${name}`}
-            className={`track__${kind}-cloud`}
-          >
-            <stop offset="0" stopOpacity="0.62" />
-            <stop offset="0.45" stopOpacity="0.32" />
-            <stop offset="1" stopOpacity="0" />
-          </radialGradient>
-        ))}
-        <radialGradient id={`track-brake-${name}`}>
-          <stop offset="0" className="track__brake-core" />
-          <stop offset="1" className="track__beam-end" />
-        </radialGradient>
-      </defs>
-
       <g className="track__marks" />
       <g className="track__trail">
         {Array.from({ length: TRAIL.layers }, (_, layer) => (
-          <g key={layer} strokeOpacity={((layer + 4) / (TRAIL.layers + 3)).toFixed(2)}>
-            <path className="track__trail-halo" strokeWidth={5 + layer} />
-            <path className="track__trail-streak" />
-          </g>
+          <path key={layer} />
         ))}
       </g>
-
       <g className="track__car" transform={place(poseAt(start))}>
         <g transform={`scale(${car / 200})`}>
-          <ellipse
-            className="track__brake"
-            cx="-112"
-            rx="52"
-            ry="50"
-            fill={`url(#track-brake-${name})`}
+          <path className="track__brake" d="M-82-31h-34M-80-24h-52M-82 24h-46M-80 32h-30" />
+          <use href="#track-car" />
+          {/* Vapor do motor, quando ele para fora da pista */}
+          <path
+            className="track__steam"
+            d="M-46-6l-15-9-3-15 11-10 15 5 1 13-12 5-9-11 6-19 16-7 15 9 0 14-13 5-9-12 7-20 18-7 13 11"
           />
-          <g className="track__beams">
-            {[1, -1].map((side) => (
-              <ellipse
-                key={side}
-                cx="428"
-                rx="352"
-                ry="92"
-                fill={`url(#track-beam-${name})`}
-                transform={`translate(0 ${30 * side}) rotate(${3 * side} 88 0)`}
-              />
-            ))}
-          </g>
-          <Car />
+          <path className="track__flash" d="M116-16l26-9M118 0h32M116 16l26 9" />
         </g>
       </g>
-      {/* Cada nuvem escolhe o seu tom por estas variáveis (TrackScene.css). */}
-      <g
-        className="track__smoke"
-        style={
-          {
-            '--track-smoke-fill': `url(#track-smoke-${name})`,
-            '--track-dust-fill': `url(#track-dust-${name})`,
-          } as CSSProperties
-        }
-      />
+      <g className="track__smoke" />
     </>
+  )
+})
+
+/** Peças comuns aos três circuitos, desenhadas uma vez só na página. */
+export const Pieces = memo(function Pieces() {
+  return (
+    <svg className="track__pieces pencil" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern
+          id="track-hatch"
+          {...HATCH}
+          patternUnits="userSpaceOnUse"
+          patternTransform={`rotate(${round((HATCH_ANGLE * 180) / Math.PI)})`}
+        >
+          <path className="track__strokes" d={hatch} />
+        </pattern>
+        <pattern
+          id="track-gravel"
+          width={GRAVEL}
+          height={GRAVEL}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(17)"
+        >
+          <rect className="track__sheet" width={GRAVEL} height={GRAVEL} />
+          <path className="track__pebbles" d={pebbles(34, 1)} />
+          <path className="track__pebbles track__pebbles--big" d={pebbles(9, 60)} />
+        </pattern>
+        <g id="track-tree">
+          <Marks marks={tree} />
+        </g>
+        <g id="track-car" className="track__body">
+          <Marks marks={carMarks} />
+        </g>
+        {boards.map(({ name, marks }) => (
+          <g key={name} id={`track-board-${name}`}>
+            <Marks marks={marks} />
+          </g>
+        ))}
+      </defs>
+    </svg>
   )
 })
 
@@ -401,7 +397,7 @@ export function Circuit({ name }: { name: CircuitName }) {
       <Road name={name} />
       {/* Num SVG à parte, para a pista não ser repintada a cada quadro. */}
       <svg
-        className="track__traffic"
+        className="track__traffic pencil"
         data-circuit={name}
         viewBox={`0 0 ${width} ${height}`}
         aria-hidden="true"

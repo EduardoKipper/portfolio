@@ -1,17 +1,12 @@
-import {
-  FaArrowLeft,
-  FaArrowRight,
-  FaArrowUpRightFromSquare,
-  FaEnvelope,
-  FaGithub,
-} from 'react-icons/fa6'
+import { FaGithub } from 'react-icons/fa6'
 import { Link, useParams } from 'react-router'
 import { iconProps } from '../lib/iconProps'
 import { techIcon } from '../lib/techIcons'
 import { WhatsappIcon } from '../components/icons'
 import { ProjectCover } from '../components/ProjectCover'
-import { ProjectResult } from '../components/ProjectRow'
+import { ProjectResult, SwipedName } from '../components/ProjectRow'
 import { PageLink } from '../components/PageLink'
+import { PencilIcon } from '../components/PencilIcon'
 import { findProject, format } from '../i18n/content'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { projectPath } from '../i18n/locales'
@@ -25,7 +20,7 @@ function TechList({ items }: { items: string[] }) {
         const Icon = techIcon(tech)
         return (
           <li key={tech} className="tag tag--icon" translate="no">
-            {Icon && <Icon {...iconProps} size="1rem" />}
+            {Icon && <Icon {...iconProps} size="1.125rem" />}
             {tech}
           </li>
         )
@@ -52,15 +47,15 @@ export function ProjectPage() {
 
   return (
     <article className="project-page">
-      <header className="panel scene-dark project-hero" data-results={hasResults}>
+      <header className="project-hero" data-results={hasResults}>
         <div className="container project-hero__layout">
           <PageLink anchor="projetos" className="project-hero__back">
-            <FaArrowLeft {...iconProps} />
+            <PencilIcon name="arrow-left" />
             {labels.backToProjects}
           </PageLink>
           <div className="project-hero__main">
             <h1>{project.title}</h1>
-            <p className="lead project-hero__summary">{project.summary}</p>
+            {hasResults && <p className="lead project-hero__summary">{project.summary}</p>}
           </div>
           {hasResults && (
             <ul className="project-hero__results">
@@ -79,6 +74,7 @@ export function ProjectPage() {
         {project.cover && <ProjectCover project={project} />}
 
         <div className="project-page__body">
+          {!hasResults && <p className="lead project-page__summary">{project.summary}</p>}
           <section className="project-spec" aria-labelledby="ficha">
             <h2 id="ficha" className="project-spec__title">
               {labels.specTitle}
@@ -106,13 +102,13 @@ export function ProjectPage() {
                   <dd className="project-spec__links">
                     {project.repositoryUrl && (
                       <a href={project.repositoryUrl} className="button button--secondary">
-                        <FaGithub {...iconProps} />
+                        <FaGithub {...iconProps} className="icon sketch-icon" />
                         {labels.repository}
                       </a>
                     )}
                     {project.demoUrl && (
                       <a href={project.demoUrl} className="button button--solid">
-                        <FaArrowUpRightFromSquare {...iconProps} />
+                        <PencilIcon name="link" />
                         {labels.demo}
                       </a>
                     )}
@@ -157,7 +153,7 @@ export function ProjectPage() {
               <p>{project.result}</p>
             </section>
             {project.process && project.process.length > 0 && (
-              <section aria-labelledby="processo">
+              <section className="project-story__process" aria-labelledby="processo">
                 <h2 id="processo">{labels.processTitle}</h2>
                 <ol className="process">
                   {project.process.map((step) => (
@@ -200,7 +196,7 @@ export function ProjectPage() {
               href={`mailto:${home.contact.email}`}
               className="button button--secondary button--large"
             >
-              <FaEnvelope {...iconProps} />
+              <PencilIcon name="mail" />
               {home.contact.emailLabel}
             </a>
           </div>
@@ -209,10 +205,10 @@ export function ProjectPage() {
         {next && next !== project && (
           <nav className="project-next" aria-label={labels.nextProject}>
             <Link to={projectPath(locale, next.slug)} className="project-next__link">
-              <span>{next.title}</span>
-              <FaArrowRight {...iconProps} className="icon project-next__arrow" />
+              <SwipedName>{next.title}</SwipedName>
+              <PencilIcon name="arrow-right" className="project-next__arrow" />
             </Link>
-            <p className="meta project-next__label">{labels.nextProject}</p>
+            <p className="project-next__label">{labels.nextProject}</p>
           </nav>
         )}
       </div>

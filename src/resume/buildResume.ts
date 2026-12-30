@@ -3,8 +3,10 @@ import { createRequire } from 'node:module'
 import PDFDocument from 'pdfkit'
 import { format, getContent } from '../i18n/content'
 import { homePath, htmlLang, type Locale } from '../i18n/locales'
+import { sketch, type Dot } from '../sections/story/pencil'
 import { phoneFromWhatsapp, projectText, readableUrl, sentences } from './resumeText'
 import { wrapRuns, type Run } from './textLayout'
+import blockFont from './ek-bloco.woff?inline'
 
 /*
  * Currículo em PDF gerado com os textos do site. Só roda no Node (build e servidor de
@@ -18,17 +20,21 @@ const require = createRequire(import.meta.url)
 const fontFile = (weight: number) =>
   require.resolve(`@fontsource/mona-sans/files/mona-sans-latin-${weight}-normal.woff`)
 
-const fonts = { regular: 400, semibold: 600, bold: 700, black: 800 }
+const fonts = { regular: 400, semibold: 600, bold: 700 }
+/*
+ * Letra do nome, a mesma dos títulos do site; o texto continua sendo texto. É uma cópia em WOFF
+ * porque o PDFKit não recorta fontes WOFF2.
+ */
+const nameFont = Buffer.from(blockFont.slice(blockFont.indexOf(',') + 1), 'base64')
 
+/* As cores do site (src/styles/tokens.css), em hexadecimal porque aqui não há CSS. */
 const colors = {
-  ink: '#0B0B0D',
-  body: '#2B2B31',
-  muted: '#5B5B64',
-  hairline: '#D9D9DE',
-  signal: '#FF6B1A',
-  signalLight: '#FF8A47',
+  ink: '#262426',
+  body: '#333133',
+  muted: '#5F5C60',
+  rule: '#8D8A8E',
+  signal: '#FF5A00',
   signalDark: '#B54200',
-  white: '#FFFFFF',
 }
 
 /** A4 em pontos. */
@@ -91,6 +97,7 @@ export async function buildResume(
     },
   })
   for (const [name, weight] of Object.entries(fonts)) doc.registerFont(name, fontFile(weight))
+  doc.registerFont('name', nameFont)
 
   const chunks: Uint8Array[] = []
   doc.on('data', (chunk: Uint8Array) => chunks.push(chunk))
@@ -111,6 +118,16 @@ export async function buildResume(
     doc.markContent('Artifact', { type: 'Layout' })
     draw()
     doc.endMarkedContent()
+  }
+
+  /** Linha a lápis, com o traço do site. A semente muda a mão de uma linha para a outra. */
+  function pencilRule(seed: number, y: number, width: number, thickness: number, color: string) {
+    const dots = [0, 0.27, 0.55, 0.81, 1].map((part, index): Dot => [
+      part * width,
+      (((seed + index * 3) % 5) - 2) * 0.16,
+    ])
+    const [line] = sketch(seed, (pencil) => pencil.line(dots, { loose: false }), thickness)
+    doc.save().translate(sheet.marginX, y).path(line.d).fill(color).restore()
   }
 
   // Medir é a parte lenta, e as mesmas palavras voltam a cada tentativa de espaçamento.
@@ -186,8 +203,8 @@ export async function buildResume(
       keepWithNext: true,
       draw: (y) => {
         decoration(() => {
-          doc.rect(sheet.marginX, y, contentWidth, 0.6).fill(colors.hairline)
-          doc.rect(sheet.marginX, y - 1, 24, 2.6).fill(colors.signal)
+          pencilRule(title.length, y, contentWidth, 0.8, colors.rule)
+          pencilRule(title.length + 1, y, 26, 2.4, colors.signal)
         })
         addText('H2', [bold(title)], y + headingTop, size, step)
       },
@@ -223,25 +240,22 @@ export async function buildResume(
     })
   }
 
-  /* Cabeçalho: faixa em preto piano de borda a borda, com o canto chanfrado do site. */
+  /* Cabeçalho: o nome na letra desenhada do site e, embaixo dos contatos, uma régua forte a lápis. */
   const homeUrl = `${siteUrl}${homePath(locale).replace(/\/$/, '')}`
   const link = (label: string, url: string): Run[] => [
-    ...(label ? [regular(`${label}: `, colors.white)] : []),
-    { ...regular(readableUrl(url), colors.white), link: url },
+    ...(label ? [regular(`${label}: `)] : []),
+    { ...regular(readableUrl(url)), link: url },
   ]
-  const separator = regular('  |  ', colors.white)
+  const separator = regular('  |  ', colors.muted)
   const phone = phoneFromWhatsapp(contact.whatsapp.url)
   const contactLines: Run[][] = [
     [
-      { ...regular(contact.email, colors.white), link: `mailto:${contact.email}` },
+      { ...regular(contact.email), link: `mailto:${contact.email}` },
       separator,
       ...(phone
-        ? [
-            { ...regular(phone, colors.white), link: `tel:${phone.replace(/[^+\d]/g, '')}` },
-            separator,
-          ]
+        ? [{ ...regular(phone), link: `tel:${phone.replace(/[^+\d]/g, '')}` }, separator]
         : []),
-      regular(contact.location, colors.white),
+      regular(contact.location),
     ],
     [
       ...contact.links.flatMap(({ label, url }) => [...link(label, url), separator]),
@@ -256,27 +270,10 @@ export async function buildResume(
     (sum, runs) => sum + wrap(runs, contactSize, contentWidth).length,
     0,
   )
-  const headerHeight = headerTop + 40 + 21 + 11 + contactRows * contactStep + 24
-  const notch = 34
-  decoration(() => {
-    doc
-      .polygon(
-        [0, 0],
-        [sheet.width, 0],
-        [sheet.width, headerHeight - notch],
-        [sheet.width - notch, headerHeight],
-        [0, headerHeight],
-      )
-      .fill(colors.ink)
-  })
-  let y = addText(
-    'H1',
-    [{ ...bold(site.brand.name, colors.white), font: 'black' }],
-    headerTop,
-    34,
-    40,
-  )
-  y = addText('P', [semibold(hero.role, colors.signalLight)], y, 14, 21) + 11
+  const headerHeight = headerTop + 40 + 21 + 11 + contactRows * contactStep + 12
+  decoration(() => pencilRule(7, headerHeight, contentWidth, 1.9, colors.ink))
+  let y = addText('H1', [{ ...bold(site.brand.name), font: 'name' }], headerTop, 34, 40)
+  y = addText('P', [semibold(hero.role, colors.signalDark)], y, 14, 21) + 11
   for (const runs of contactLines) y = addText('P', runs, y, contactSize, contactStep)
 
   function composeBody() {

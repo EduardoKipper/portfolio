@@ -1,0 +1,18 @@
+.aim__target {
+  opacity: 0.75;
+}
+
+/* Folga de papel em volta do traço, para a mira ler por cima das escamas. */
+.aim__sight path {
+  stroke: var(--paper);
+  stroke-width: 3.5;
+  paint-order: stroke;
+}
+
+.aim__path {
+  stroke: var(--graphite);
+  stroke-width: 2;
+  stroke-opacity: 0.45;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}

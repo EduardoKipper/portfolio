@@ -1,124 +1,65 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { FaArrowRight } from 'react-icons/fa6'
+import { Fragment, useMemo } from 'react'
 import { Link } from 'react-router'
+import { PencilIcon } from '../components/PencilIcon'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { projectPath } from '../i18n/locales'
-import { iconProps } from '../lib/iconProps'
 import { isAboutPeople, numericAmount, splitValue } from '../lib/resultValue'
 import { ProductionLine, type Station } from './ProductionLine'
 import './Highlights.css'
-
-/** Início e fim da rolagem, em estações: começa antes da primeira para ela também se montar. */
-const START = -0.55
-const END_MARGIN = 0.12
-
-const clamp = (value: number, min = 0, max = 1) => Math.min(Math.max(value, min), max)
-const smooth = (value: number) => value * value * (3 - 2 * value)
 
 /** Mais itens do que isso virariam pontinhos ilegíveis no desenho; o número em texto não muda. */
 const MAX_PIECES = 25
 
 /** Peças de um resultado sem número, como "Retorno financeiro": só preenche o desenho. */
 const DEFAULT_PIECES = 12
-/** Consoles de uma equipe sem número: mais do que isso, um encosta no outro. */
-const DEFAULT_CONSOLES = 6
+/** Mesas de uma equipe sem número: três por andar. */
+const DEFAULT_DESKS = 6
 
-/** Pessoas viram consoles; os outros resultados alternam entre máquina e pilha. */
+/** Pessoas viram mesas; os outros resultados alternam entre máquina e pilha. */
 function stationsFor(values: string[]): Station[] {
   let others = 0
   return values.map((value) => {
     const team = isAboutPeople(value)
-    const fallback = team ? DEFAULT_CONSOLES : DEFAULT_PIECES
-    const amount = clamp(Math.round(numericAmount(value) ?? fallback), 1, MAX_PIECES)
+    const fallback = team ? DEFAULT_DESKS : DEFAULT_PIECES
+    const amount = Math.min(Math.max(Math.round(numericAmount(value) ?? fallback), 1), MAX_PIECES)
     if (team) return { kind: 'team', amount }
     others += 1
     return { kind: others % 2 === 1 ? 'machine' : 'stack', amount }
   })
 }
 
-/** Quanto há para rolar e em que ponto da página o palco começa a ficar fixo. */
-function measure(node: HTMLElement) {
-  const stage = node.firstElementChild as HTMLElement
-  const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
-  return {
-    travel: node.offsetHeight - stage.offsetHeight,
-    start: window.scrollY + node.getBoundingClientRect().top - stickyTop,
-  }
+/** Nome do projeto com a seta presa à última palavra, para não ficar longe quando ele quebra. */
+function LinkText({ text }: { text: string }) {
+  const words = text.split(' ')
+  const last = words.pop()
+  return (
+    <>
+      {words.length > 0 && `${words.join(' ')} `}
+      <span className="line__link-end">
+        {last}
+        <PencilIcon name="arrow-right" />
+      </span>
+    </>
+  )
 }
 
-/**
- * Liga a rolagem à cena: escreve --s (posição na linha) e --cam (câmera) no elemento e devolve
- * a estação ativa. Na versão estática (sem JavaScript, movimento reduzido ou janela baixa) a
- * estação é nula e o CSS mostra a linha pronta e a lista inteira.
- */
-function useLineScroll(count: number) {
-  const ref = useRef<HTMLElement>(null)
-  const [active, setActive] = useState<number | null>(null)
-
-  useEffect(() => {
-    const node = ref.current
-    if (!node || typeof window.matchMedia !== 'function') return
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
-
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const { travel, start } = measure(node)
-      if (travel <= 0) {
-        node.style.removeProperty('--s')
-        node.style.removeProperty('--cam')
-        setActive(null)
-        return
-      }
-      const progress = clamp((window.scrollY - start) / travel)
-      const s = START + progress * (count - END_MARGIN - START)
-
-      let camera = 0
-      for (let index = 1; index < count; index += 1)
-        camera += smooth(clamp((s - index + 0.32) / 0.4))
-      node.style.setProperty('--s', s.toFixed(4))
-      node.style.setProperty('--cam', camera.toFixed(4))
-      setActive(clamp(Math.floor(s + 0.14), 0, count - 1))
-    }
-    const request = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    request()
-    window.addEventListener('scroll', request, { passive: true })
-    window.addEventListener('resize', request)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', request)
-      window.removeEventListener('resize', request)
-    }
-  }, [count])
-
-  /** Rola até a estação, para quem chega ao link dela pelo teclado. */
-  const goTo = useCallback(
-    (index: number) => {
-      const node = ref.current
-      if (!node) return
-      const { travel, start } = measure(node)
-      if (travel <= 0) return
-      const progress = (index + 0.6 - START) / (count - END_MARGIN - START)
-      window.scrollTo({ top: start + progress * travel })
-    },
-    [count],
-  )
-
-  return { ref, active, goTo }
+interface HighlightsProps {
+  /** Estação em cena; nula na versão parada, com todos os resultados à vista. */
+  active: number | null
+  /** Leva à estação, para quem chega ao link dela pelo teclado. */
+  onReach: (index: number) => void
 }
 
 /** Resultados em destaque: a rolagem percorre uma linha de produção com uma estação por resultado. */
-export function Highlights() {
+export function Highlights({ active, onReach }: HighlightsProps) {
   const locale = useLocale()
   const { highlights } = useContent().home
   const { items } = highlights
-  const { ref, active, goTo } = useLineScroll(items.length)
+  // Sem isso, cada troca de estação ativa refaria o desenho inteiro.
+  const stations = useMemo(() => stationsFor(items.map((item) => item.value)), [items])
 
   return (
     <section
-      ref={ref}
       id="resultados"
       className="line"
       aria-labelledby="resultados-titulo"
@@ -126,12 +67,18 @@ export function Highlights() {
     >
       <div className="line__stage">
         <div className="line__scene">
-          <ProductionLine stations={stationsFor(items.map((item) => item.value))} />
+          <ProductionLine stations={stations} />
         </div>
 
         <div className="container line__content">
           <h2 id="resultados-titulo" className="line__title">
-            {highlights.title}
+            {/* Uma frase por linha: quebrada no meio, a segunda perde a graça */}
+            {highlights.title.split(/(?<=\.)\s+/).map((sentence, index) => (
+              <Fragment key={sentence}>
+                {index > 0 && ' '}
+                <span>{sentence}</span>
+              </Fragment>
+            ))}
           </h2>
           <ul className="line__list">
             {items.map((item, index) => {
@@ -163,11 +110,10 @@ export function Highlights() {
                       className="line__link"
                       onFocus={(event) => {
                         // Só com foco de teclado: um clique não pode mover a página.
-                        if (event.currentTarget.matches(':focus-visible')) goTo(index)
+                        if (event.currentTarget.matches(':focus-visible')) onReach(index)
                       }}
                     >
-                      {item.context}
-                      <FaArrowRight {...iconProps} />
+                      <LinkText text={item.context} />
                     </Link>
                   ) : (
                     <p className="muted">{item.context}</p>

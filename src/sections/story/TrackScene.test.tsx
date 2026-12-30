@@ -20,9 +20,6 @@ import { TrackScene } from './TrackScene'
 
 const { lap: lapLabel, crash } = getContent('pt').home.beyond
 
-// São segundos de corrida simulados quadro a quadro: num computador ocupado, demoram.
-vi.setConfig({ testTimeout: 20_000 })
-
 /** Deixa a cena andar esse tempo. */
 const wait = (milliseconds: number) => act(() => vi.advanceTimersByTime(milliseconds))
 
@@ -117,7 +114,7 @@ describe('corrida vista de cima', () => {
     expect(document.body).toHaveFocus()
   })
 
-  it('cada gradiente, recorte e traço do desenho tem um id só dele, e nenhum falta', () => {
+  it('cada peça e hachura do desenho tem um id só dele, e nenhum falta', () => {
     const { container } = renderTrack()
     const ids = [...container.querySelectorAll('[id]')].map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
@@ -165,7 +162,7 @@ describe('volta do carro', () => {
     // O bico fica atrás da linha, e as rodas, dentro da pista.
     expect(x + car / 2).toBeLessThan(line.x)
     expect(Math.abs(y - line.y)).toBeLessThan(circuits.wide.road / 2)
-    expect(container.querySelector('.track__beams')).toBeInTheDocument()
+    expect(container.querySelector('.track__car use')).toBeInTheDocument()
   })
 
   it('das três proporções do circuito, só anda a que está na tela', () => {
@@ -195,7 +192,7 @@ describe('volta do carro', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('o rastro sai das duas lanternas, uma de cada lado da traseira', () => {
+  it('os riscos de velocidade saem dos dois lados da traseira', () => {
     const { container, askForLap, whereIsTheCar } = renderTrack()
     askForLap()
     wait(2000)
@@ -204,13 +201,13 @@ describe('volta do carro', () => {
     const [cos, sin] = [Math.cos((turned * Math.PI) / 180), Math.sin((turned * Math.PI) / 180)]
     const trail = container.querySelector('.track__circuit--wide .track__trail path')!
     // Começo de cada traço, visto do carro: quanto à frente e quanto à direita dele.
-    const lamps = [...trail.getAttribute('d')!.matchAll(/M(-?[\d.]+),(-?[\d.]+)/g)]
+    const streaks = [...trail.getAttribute('d')!.matchAll(/M(-?[\d.]+),(-?[\d.]+)/g)]
       .map(([, left, top]) => [Number(left) - x, Number(top) - y])
       .map(([dx, dy]) => ({ forward: dx * cos + dy * sin, right: dy * cos - dx * sin }))
-    expect(lamps).toHaveLength(2)
-    for (const { forward } of lamps) expect(forward).toBeCloseTo(-circuits.wide.car / 2, 0)
-    expect(lamps[1].right).toBeGreaterThan(circuits.wide.car * 0.1)
-    expect(lamps[0].right).toBeCloseTo(-lamps[1].right, 0)
+    expect(streaks).toHaveLength(2)
+    for (const { forward } of streaks) expect(forward).toBeCloseTo(-circuits.wide.car / 2, 0)
+    expect(streaks[1].right).toBeGreaterThan(circuits.wide.car * 0.1)
+    expect(streaks[0].right).toBeCloseTo(-streaks[1].right, 0)
   })
 
   it('clicar no meio da volta emenda outra, sem salto nem parada na linha', () => {
@@ -400,7 +397,7 @@ describe.each(Object.keys(circuits) as CircuitName[])('circuito %s', (name) => {
     expect(frames.at(-1)!.tail).toBe(start + line.length)
   })
 
-  it('o carro aponta para onde anda e não passa da linha branca', () => {
+  it('o carro aponta para onde anda e não passa da borda da pista', () => {
     const frames = driveLap()
     const axis = Array.from({ length: Math.round(course.length / 2) }, (_, index) =>
       courseAt(course, index * 2),

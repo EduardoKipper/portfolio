@@ -1,20 +1,12 @@
 .projects {
   --projects-padding: clamp(var(--space-5), 1.5rem + 2.5vw, var(--space-8));
 
-  isolation: isolate;
-  min-height: calc(100svh - var(--header-height) - var(--panel-inset));
-  margin-bottom: var(--panel-inset);
-  padding-block: var(--projects-padding);
-}
-
-/* O overflow: hidden do painel impediria a coluna fixa de acompanhar a rolagem. */
-.panel.projects {
-  overflow: clip;
+  padding-block: var(--projects-padding) var(--section-padding);
 }
 
 .projects__layout {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .projects__header {
@@ -24,7 +16,8 @@
 }
 
 .projects__title {
-  font-size: var(--text-h2);
+  font-size: clamp(2.5rem, 2.1rem + 0.95vw, 3rem);
+  line-height: 1.08;
 }
 
 .projects__intro {
@@ -36,101 +29,103 @@
   list-style: none;
 }
 
+/* Lista de caderno: uma régua à mão por projeto, sem repetir o mesmo traço */
+.projects__list li {
+  background: var(--line-top);
+}
+
+.projects__list li:nth-child(even) {
+  background-image: url('../styles/pencil/rule-2.svg');
+}
+
+.projects__others {
+  --name-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.125rem);
+
+  padding-top: var(--space-5);
+  background: var(--line-strong-top);
+}
+
 .projects__subtitle {
-  margin-top: var(--space-5);
-  margin-bottom: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-body);
-  font-stretch: var(--width-body);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: 0;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
 }
 
 .projects .project-preview {
   display: none;
 }
 
-/* Luz laranja suave, como um farol no escuro, na altura do projeto ativo. */
-.projects__light {
-  --light-size: clamp(30rem, 72vw, 68rem);
-
-  position: absolute;
-  top: calc(var(--light-size) / -2);
-  right: calc(var(--light-size) * -0.36);
-  z-index: -1;
-  width: var(--light-size);
-  height: var(--light-size);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--orange) 24%, transparent),
-    color-mix(in srgb, var(--orange) 13%, transparent) 42%,
-    color-mix(in srgb, var(--orange) 4%, transparent) 74%,
-    transparent
-  );
-  pointer-events: none;
-  transform: translateY(var(--light-y, 9rem));
-}
-
-/* Em janela baixa a prévia não caberia fixa ao lado: vale a lista de uma coluna, com resumos. */
-@media (max-width: 63.99rem), (max-height: 41.99rem) {
-  .projects__list li {
-    /* --rule guarda a cor da cena clara; aqui a linha usa a cor da cena atual. */
-    border-top: 1px solid var(--border-subtle);
+/* Em 320 px o título em inglês só fecha em três linhas na letra cheia, que é mais estreita. */
+@media (max-width: 22.49rem) {
+  .projects__title {
+    font-family: var(--font-label);
+    font-size: 2.3rem;
   }
 }
 
-@media (min-width: 64rem) and (min-height: 42rem) {
-  .projects__layout {
-    grid-template-columns: clamp(18rem, 28vw, 25rem) minmax(0, 1fr);
+/* Em janela larga e baixa a ficha não caberia ao lado: o resumo ocupa a direita de cada linha. */
+@media (min-width: 64rem) and (max-height: 55.99rem) {
+  .projects__header {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
     gap: var(--space-8);
   }
 
+  .projects__intro {
+    flex: 0 0 26rem;
+  }
+
+  .projects .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    column-gap: var(--space-8);
+  }
+
+  .projects .project-row__summary {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 56rem) {
+  .projects__layout {
+    grid-template-columns: clamp(20rem, 29vw, 25rem) minmax(0, 1fr);
+    gap: clamp(var(--space-8), 6vw, 6.5rem);
+  }
+
+  /* A coluna acompanha a rolagem; a ficha fica no pé, com a folga da sombra. */
   .projects__identity {
+    position: sticky;
+    top: calc(var(--header-height) + var(--projects-padding));
     display: flex;
     flex-direction: column;
+    align-self: start;
     justify-content: space-between;
     gap: var(--space-4);
+    min-height: calc(100svh - var(--header-height) - 2 * var(--projects-padding));
+  }
+
+  /* No tamanho em que "with a problem." cabe numa linha da coluna. */
+  .projects__title {
+    font-size: clamp(2.5rem, 3.6vw, 3rem);
   }
 
   .projects .project-preview {
     display: block;
   }
 
+  /* A primeira linha dispensa a régua: o nome alinha com o título. */
+  .projects__index > .projects__list li:first-child {
+    background: none;
+  }
+
   .projects__index {
-    /* Compensa o respiro da primeira linha para alinhar o nome ao topo do título. */
-    margin-top: -1.125rem;
+    margin-top: -1.25rem;
   }
 
-  .projects__subtitle {
-    margin-top: var(--space-4);
-    margin-bottom: var(--space-1);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-strong);
-    text-align: right;
-  }
-
-  /* Com um nome em foco os outros recuam, ainda acima de 3:1 sobre o preto e sobre a luz. */
-  .projects__index:has(.project-row__link:is(:hover, :focus-visible))
-    .project-row[data-active='false']
-    .project-row__link {
-    color: color-mix(in srgb, var(--text-muted) 72%, var(--bg));
-  }
-}
-
-/* A coluna só fica fixa quando cabe inteira na altura da janela. */
-@media (min-width: 64rem) and (min-height: 42rem) {
-  .projects__identity {
-    position: sticky;
-    top: calc(var(--header-height) + var(--projects-padding));
-    align-self: start;
-    min-height: calc(
-      100svh - var(--header-height) - var(--panel-inset) - 2 * var(--projects-padding)
-    );
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .projects__light {
-    transition: transform 700ms var(--ease-out);
+  .projects__others {
+    margin-top: var(--space-2);
   }
 }

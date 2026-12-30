@@ -1,6 +1,7 @@
 /*
- * Noite com um arqueiro escondido. O painel inteiro é a cena: o céu recebe o texto do movimento, a
- * paisagem se apoia na base e, embaixo dela, uma faixa de chão traz o estado e o botão.
+ * Noite com um arqueiro escondido: papel coberto de grafite. O painel inteiro é a cena: o céu recebe
+ * o texto do movimento, a paisagem se apoia na base e, embaixo dela, uma faixa de chão traz o estado
+ * e o botão. No escuro tudo é tom de grafite; a luz da tocha é o próprio papel, com o mesmo desenho.
  */
 .night {
   /*
@@ -18,8 +19,8 @@
   --night-room: calc(470 * var(--night-unit) + 1.5rem); /* Paisagem livre abaixo do texto */
 
   /*
-   * Tocha: raio da luz e o ponto de descanso, no peito do arqueiro. O esconderijo dele (--night-hide-*)
-   * vem de NightScene.tsx.
+   * Tocha: raio da luz e o ponto de onde ela é medida, no peito do arqueiro. O esconderijo dele
+   * (--night-hide-*) vem de NightScene.tsx.
    */
   --night-torch: 7.5rem;
   --night-x: calc(
@@ -30,8 +31,34 @@
     100cqh - (700 - var(--night-hide-y) + 112 * var(--night-hide-scale)) * var(--night-unit)
   );
 
+  /* Lápis: a camada de baixo, os riscos por cima dela e o traço mais escuro */
+  --night-coat: #2b292c;
+  --night-pass-dark: #1f1d20;
+  --night-pass-light: #3a383c;
+  --night-pass-bare: #58565b;
+  --night-lead: #262426;
+  --night-grass-lead: #131214;
+
+  /* Sem o respiro do painel, para o texto começar na mesma linha dos outros movimentos */
+  --night-gutter: calc(var(--gutter) - var(--panel-inset));
+
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  margin-inline: var(--panel-inset);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.night .container {
+  --gutter: var(--night-gutter);
+}
+
+/* Sobre o grafite, o texto apagado precisa ser um pouco mais claro que nas outras cenas escuras. */
+.night.scene-dark {
+  --text-muted: #c4c2c6;
+
+  background: none;
 }
 
 .night[data-hits='1'] {
@@ -42,73 +69,103 @@
   --night-pan: var(--night-pan-ruin);
 }
 
-/* Paleta no escuro: os planos escurecem de longe para perto, até o preto da laca. */
+/*
+ * Paleta no escuro. Cada camada tem o papel (--bg) e o grafite (--graphite) dela, e os planos de
+ * pencil.css misturam os dois: a serra, ao longe, é a mais clara, e o capim da frente, quase preto.
+ */
 .night__drawing--dark {
-  --night-haze: #2c2c32; /* Névoa no pé da serra e do mato */
+  --night-lamp: #ff8233; /* Laranja sobre grafite */
+  --night-ember: #96451c;
 
-  --night-moon: #2a2a30; /* Lua maior, quase apagada: disco, manchas e sombra */
-  --night-moon-sea: #232328;
-  --night-moon-shade: #17171a;
+  --night-moon: #646267;
+  --night-moon-lead: #232124;
+  --night-moon-small: #d6d4d8;
+  --night-star: #b9b7bc;
 
-  --night-range: #18181b; /* Serra: sombra, face voltada para a lua e neve */
-  --night-range-light: #25252a;
-  --night-range-snow: #3a3a42;
+  --night-range: #504e53;
+  --night-range-lead: #171518;
+  --night-snow: #9d9ba0;
+  --night-woods-far: #312f32;
+  --night-woods-far-lead: #100f11;
+  --night-hill-far: #343235;
+  --night-hill-far-lead: #151316;
+  --night-tower: #6d6b70;
+  --night-tower-lead: #151316;
+  --night-ruin: #3b393c;
+  --night-ruin-lead: #0f0e10;
+  --night-woods-near: #1d1b1e;
+  --night-woods-near-lead: #0a090b;
+  --night-hill-near: #252326;
+  --night-hill-near-lead: #0e0d0f;
+  --night-grass-back: #2f2d30;
+  --night-grass-back-lead: #131214;
+  --night-thicket: #232124;
+  --night-thicket-lead: #0c0b0d;
+  --night-grass-front: #171618;
+  --night-grass-front-lead: #0a090b;
 
-  --night-woods-far: #141417; /* Mata e colina do fundo */
-  --night-hill-far: #121215;
-
-  --night-tower: #1f1f23; /* Torre, muro caído, lado de dentro e juntas das pedras */
-  --night-tower-wall: #19191c;
-  --night-tower-inside: #0d0d0f;
-  --night-tower-courses: #2e2e34;
-  --night-ruin: #131316; /* Muro caído em primeiro plano, à direita, e as juntas dele */
-  --night-ruin-courses: #222227;
-
-  --night-woods-near: #0d0d0f; /* Primeiro plano */
-  --night-hill-near: #0e0e10;
-  --night-grass-back: #0e0e10;
-  --night-thicket: var(--ink);
-  --night-grass-front: var(--ink);
+  --night-runner: #d6d4d8;
 }
 
-.night__moon--small {
-  --night-moon: #c9c9cf; /* Lua menor, acesa */
-  --night-moon-sea: #a9a9b2;
-  --night-moon-shade: #5b5b64;
-}
-
-/* Paleta à luz da tocha: marrons, com os contornos em --orange-light. Não há serra nem céu. */
+/*
+ * Sob a tocha não há paleta: as camadas ficam com o papel e o grafite de verdade, que são os valores
+ * de reserva de cada uma. Só o fundo é riscado com a mão mais leve.
+ */
 .night__drawing--lit {
-  --night-woods-far: #241108; /* Mata e colina do fundo */
-  --night-hill-far: #221108;
+  --night-back: color-mix(in srgb, var(--night-lead), var(--paper) 45%);
+}
 
-  --night-tower: #4a2611; /* Torre, muro caído, lado de dentro e juntas das pedras */
-  --night-tower-wall: #361b0d;
-  --night-tower-inside: #1f0f07;
-  --night-tower-courses: #a34a1c;
-  --night-ruin: #3a1c0d; /* Muro caído em primeiro plano, à direita, e as juntas dele */
-  --night-ruin-courses: #a34a1c;
+/* ---- Papel coberto de grafite ---- */
 
-  --night-woods-near: #29140a; /* Primeiro plano */
-  --night-hill-near: #2e170b;
-  --night-grass-back: #3b1d0d;
-  --night-thicket: #241108;
-  --night-grass-front: #5a2c13;
+.night__shapes {
+  position: absolute;
+}
 
-  /* Panos do arqueiro, do lado das costas (shade) ao lado do arco (light) */
-  --night-cloth-1-shade: #0a0402; /* Couro */
-  --night-cloth-1-light: #1f0e06;
-  --night-cloth-2-shade: #130804; /* Capa */
-  --night-cloth-2-light: #2c1409;
-  --night-cloth-3-shade: #160a05; /* Túnica */
-  --night-cloth-3-light: #41200e;
-  --night-cloth-4-shade: #1d0e06; /* Manto */
-  --night-cloth-4-light: #592b13;
-  --night-seam: #8f3f17; /* Costuras e dobras */
-  --night-face: #050201; /* Sombra dentro do capuz */
+.night__graphite,
+.night__edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
-  --night-string: #ffb485; /* Arco conjurado: corda e flecha, e o miolo quase branco */
-  --night-core: #ffe3d1;
+.night__coat {
+  fill: var(--night-coat);
+}
+
+.night__pass {
+  fill: none;
+  stroke: var(--night-pass-dark);
+  stroke-width: 3.2;
+}
+
+.night__pass--light {
+  stroke: var(--night-pass-light);
+  stroke-width: 1.8;
+}
+
+.night__pass--bare {
+  stroke: var(--night-pass-bare);
+  stroke-width: 0.9;
+}
+
+.night__graphite--over {
+  opacity: 0.32;
+}
+
+/* Um pixel a mais de cada lado: com medida quebrada, sobraria um fio de grafite reto na borda. */
+.night__edge {
+  inset: -1px;
+  width: calc(100% + 2px);
+  max-width: none; /* o limite de base.css tiraria os dois pixels */
+  height: calc(100% + 2px);
+  fill: var(--paper);
+}
+
+/* O respiro do texto é menor nas telas estreitas, e as frestas da borda também. */
+.night__side {
+  transform: scale(var(--night-shore, 0.55));
 }
 
 /* No toque, deslizar de lado passeia com a luz; na vertical continua rolando a página. */
@@ -125,8 +182,17 @@
   container-type: size;
 }
 
+/*
+ * O texto é passado de borracha no grafite e, onde a tocha abre o papel, vira lápis: a diferença
+ * entre ele e o que está atrás é sempre grande.
+ */
 .night__text {
+  --text: var(--paper);
+  --text-muted: #dcdade;
+
   position: relative;
+  color: var(--text);
+  mix-blend-mode: difference;
   padding-block: var(--section-padding) var(--night-room);
 }
 
@@ -138,7 +204,6 @@
   max-width: none;
   height: var(--night-height);
   overflow: visible;
-  stroke-linejoin: round;
 }
 
 /* As duas paisagens e os efeitos andam juntos. */
@@ -153,9 +218,13 @@
 
 /* ---- Céu ---- */
 
-.night__heights,
-.night__stars {
+.night__heights {
   fill: var(--paper);
+  opacity: 0.7;
+}
+
+.night__stars {
+  fill: var(--night-star, var(--night-lead));
 }
 
 /* Só a faixa acima do texto: com qualquer tamanho de texto, nenhuma estrela encosta nas letras. */
@@ -167,7 +236,7 @@
   height: var(--section-padding);
 }
 
-.night__heights circle:nth-child(n + 6) {
+.night__heights > :nth-child(n + 6) {
   display: none;
 }
 
@@ -181,224 +250,118 @@
 }
 
 .night__moon {
-  fill: var(--night-moon);
+  --bg: var(--night-moon, var(--paper));
+  --graphite: var(--night-moon-lead, var(--night-lead));
 }
 
-.night__moon-sea {
-  fill: var(--night-moon-sea);
-}
-
-.night__moon-shade {
-  fill: var(--night-moon-shade);
+.night__moon--small {
+  --bg: var(--night-moon-small, var(--paper));
 }
 
 /* ---- Paisagem, de longe para perto ---- */
 
 .night__range {
-  fill: var(--night-range);
+  --bg: var(--night-range, var(--paper));
+  --graphite: var(--night-range-lead, var(--night-back));
 }
 
-.night__range-light {
-  fill: var(--night-range-light);
-}
-
-.night__range-snow {
-  fill: var(--night-range-snow);
+.night__snow {
+  --bg: var(--night-snow, var(--paper));
 }
 
 .night__woods-far {
-  fill: var(--night-woods-far);
+  --bg: var(--night-woods-far, var(--paper));
+  --graphite: var(--night-woods-far-lead, var(--night-back));
 }
 
 .night__hill-far {
-  fill: var(--night-hill-far);
+  --bg: var(--night-hill-far, var(--paper));
+  --graphite: var(--night-hill-far-lead, var(--night-back));
 }
 
-.night__tower-body {
-  fill: var(--night-tower);
-}
-
-.night__tower-wall {
-  fill: var(--night-tower-wall);
-}
-
-.night__tower-inside {
-  fill: var(--night-tower-inside);
-}
-
-.night__tower-courses {
-  fill: none;
-  stroke: var(--night-tower-courses);
-  stroke-width: 0.8;
-}
-
-.night__tower-door {
-  fill: var(--ink);
-}
-
-.night__window path {
-  fill: var(--orange);
+.night__tower {
+  --bg: var(--night-tower, var(--paper));
+  --graphite: var(--night-tower-lead, var(--night-lead));
 }
 
 .night__ruin {
-  fill: var(--night-ruin);
-}
-
-.night__ruin-courses {
-  fill: none;
-  stroke: var(--night-ruin-courses);
+  --bg: var(--night-ruin, var(--paper));
+  --graphite: var(--night-ruin-lead, var(--night-lead));
 }
 
 .night__woods-near {
-  fill: var(--night-woods-near);
+  --bg: var(--night-woods-near, var(--paper));
+  --graphite: var(--night-woods-near-lead, var(--night-lead));
 }
 
 .night__hill-near {
-  fill: var(--night-hill-near);
+  --bg: var(--night-hill-near, var(--paper));
+  --graphite: var(--night-hill-near-lead, var(--night-back));
 }
 
 .night__grass-back {
-  fill: var(--night-grass-back);
+  --bg: var(--night-grass-back, var(--paper));
+  --graphite: var(--night-grass-back-lead, var(--night-back));
 }
 
-.night__thicket {
-  fill: var(--night-thicket);
+.night__thicket,
+.night__cover {
+  --bg: var(--night-thicket, var(--paper));
+  --graphite: var(--night-thicket-lead, var(--night-back));
 }
 
 .night__grass-front {
-  fill: var(--night-grass-front);
+  --bg: var(--night-grass-front, var(--paper));
+  --graphite: var(--night-grass-front-lead, var(--night-lead));
 }
 
-/* Contornos acesos pela tocha, mais fortes no que está perto. */
-.night__drawing--lit
-  :is(.night__tower-body, .night__tower-wall, .night__tower-inside, .night__ruin) {
-  stroke: var(--orange-light);
+.night__window {
+  --bg: var(--night-ember, var(--paper));
+  --graphite: var(--night-lead);
+  --pencil-orange: var(--night-lamp, var(--orange));
 }
 
-.night__drawing--lit .night__tower-door {
-  stroke: var(--night-tower-courses);
-}
-
-.night__drawing--lit .night__hill-far {
-  stroke: var(--orange-light);
-  stroke-opacity: 0.3;
-}
-
-.night__drawing--lit .night__woods-far {
-  stroke: var(--orange-light);
-  stroke-opacity: 0.6;
-}
-
-.night__drawing--lit .night__woods-near {
-  stroke: var(--orange-light);
-  stroke-opacity: 0.8;
-}
-
-.night__drawing--lit .night__grass-back {
-  stroke: var(--orange-light);
-  stroke-opacity: 0.4;
-  stroke-width: 0.8;
-}
-
-.night__drawing--lit .night__thicket {
-  stroke: var(--orange-light);
-  stroke-opacity: 0.28;
-  stroke-width: 0.8;
-}
-
-.night__drawing--lit .night__grass-front {
-  stroke: var(--orange-light);
+.night__leaf {
+  fill: var(--bg);
+  stroke: var(--graphite);
   stroke-width: 0.9;
+}
+
+.night__leaf--shaded {
+  fill: color-mix(in srgb, var(--bg), var(--graphite) 34%);
 }
 
 /* ---- Arqueiro ---- */
 
-.night__cloth,
-.night__fold {
-  stroke: var(--night-seam);
-  stroke-width: 0.9;
+.night__archer {
+  --bg: var(--paper);
+  --graphite: var(--ink); /* Ele é o que tem o traço mais forte */
 }
 
-.night__fold {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.night__face {
-  fill: var(--night-face);
-}
-
-.night__eyes,
-.night__buckle,
-.night__bow,
-.night__sparks {
-  fill: var(--orange-light);
-}
-
-/* Bordas do corpo acesas pelo arco. */
-.night__rim {
-  fill: none;
-  stroke: var(--orange-light);
-  stroke-linecap: round;
-  stroke-width: 1.4;
-}
-
-.night__rim--thin {
-  stroke-width: 1;
-}
-
-.night__aura {
-  fill: none;
-  stroke: var(--orange);
-  stroke-linecap: round;
-}
-
-.night__feather,
-.night__flames {
+.night__eyes {
   fill: var(--orange);
 }
 
-.night__shaft,
-.night__string {
-  fill: none;
-  stroke: var(--night-string);
-  stroke-width: 0.8;
-}
-
-.night__shaft {
-  stroke-width: 1.4;
-}
-
-.night__core {
-  fill: none;
-  stroke: var(--night-core);
-  stroke-linecap: round;
-  stroke-width: 1.1;
-}
-
-.night__hot {
-  fill: var(--night-core);
-}
-
-/* As labaredas e as faíscas só sobem quando alguém o encontra. */
-.night__flames,
-.night__sparks circle {
+/* Os riscos em volta do arco só aparecem quando alguém o encontra. */
+.night__flames {
   opacity: 0;
-  transform: translateY(12px);
+  transform: scale(0.92);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
 }
 
-.night[data-detected='true'] :is(.night__flames, .night__sparks circle) {
-  opacity: 0.85;
+.night[data-detected='true'] .night__flames {
+  opacity: 1;
   transform: none;
 }
 
 /* ---- Tocha ---- */
 
 /*
- * Um círculo de máscara fixa que anda por transform; dentro dele, a paisagem iluminada anda o mesmo
- * tanto para o lado contrário e fica parada na tela. O deslocamento vem de NightScene.tsx. Sem o
- * will-change, o navegador redesenharia a paisagem inteira a cada quadro. A luz é fraca de propósito:
- * o texto apagado precisa de 4,5:1 mesmo com ela bem atrás.
+ * Uma janela de papel aberta no grafite, com a borda riscada (nightGraphite.ts), que anda por
+ * transform; dentro dela, a paisagem iluminada anda o mesmo tanto para o lado contrário e fica
+ * parada na tela. O deslocamento vem de NightScene.tsx. Sem o will-change, o navegador redesenharia
+ * a paisagem inteira a cada quadro.
  */
 .night__torch,
 .night__world {
@@ -412,15 +375,8 @@
   width: calc(2 * var(--night-torch));
   height: calc(2 * var(--night-torch));
   overflow: hidden;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--orange) 22%, transparent),
-    color-mix(in srgb, var(--orange) 11%, transparent) 60%,
-    transparent
-  );
-  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent);
-  mask-image: radial-gradient(closest-side, #000 52%, transparent);
+  background: var(--paper);
+  clip-path: url('#night-torch-window');
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -433,18 +389,6 @@
   width: 100cqw;
   height: 100cqh;
   overflow: hidden;
-}
-
-/* Mais forte no meio: clareia também o que é pintado na paisagem. */
-.night__torch::after {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--orange-light) 8%, transparent),
-    transparent 70%
-  );
-  content: '';
 }
 
 /* Centro da luz quando ela está no arqueiro: serve de medida para o ponteiro e para a entrada. */
@@ -473,7 +417,7 @@
 
 .night__bar {
   position: relative;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--night-grass-lead) 50%, transparent);
 }
 
 /* O estado fica com a sobra da linha; se o botão não couber ao lado, ocupa a linha de baixo. */
@@ -541,15 +485,6 @@
   }
 }
 
-/* No toque não há hover: sem isto, o botão fica branco depois de tocado. */
-@media (hover: none) {
-  .night__button:hover {
-    border-color: var(--border-strong);
-    background: transparent;
-    color: var(--text);
-  }
-}
-
 @media (min-width: 48rem) {
   .night {
     --night-height: 38rem;
@@ -557,6 +492,7 @@
     --night-pan-pine: -210;
     --night-pan-ruin: 350;
     --night-torch: 11rem;
+    --night-shore: 0.8;
   }
 }
 
@@ -564,6 +500,7 @@
   .night {
     /* Acima de 2700 px a altura acompanha a largura, para o desenho não acabar antes da borda. */
     --night-height: max(42.5rem, 27.5vw);
+    --night-shore: 1;
     --night-pan-grass: 40;
     --night-pan-pine: -140;
     --night-pan-ruin: 160;
@@ -571,7 +508,7 @@
   }
 
   .night__stars--wide,
-  .night__heights circle:nth-child(n) {
+  .night__heights > :nth-child(n) {
     display: inline;
   }
 
@@ -614,6 +551,13 @@
   }
 }
 
+/* Com o andamento no tamanho máximo, a vírgula dele chega até a lua pequena: ela desce. */
+@media (min-width: 100rem) {
+  .night__moon--small {
+    transform: translate(22px, 56px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .night[data-entrance='waiting'] .night__window {
     opacity: 0;
@@ -634,24 +578,14 @@
     transform-origin: center;
   }
 
-  .night__flames,
-  .night__sparks circle {
+  .night__flames {
     transition:
       opacity var(--duration-base) var(--ease),
       transform var(--duration-base) var(--ease);
   }
 
-  .night[data-detected='true'] :is(.night__flames, .night__sparks circle) {
-    transition-duration: 600ms, 900ms;
-    transition-timing-function: var(--ease-out);
-  }
-
-  .night[data-detected='true'] .night__sparks circle {
-    transition-delay: 120ms;
-  }
-
-  .night[data-detected='true'] .night__sparks circle:nth-child(3n) {
-    transition-delay: 300ms;
+  .night[data-detected='true'] .night__flames {
+    transition: 300ms var(--ease-out);
   }
 }
 

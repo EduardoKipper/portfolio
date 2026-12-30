@@ -1,0 +1,226 @@
+/* Cena da luta: a altura deixa lugar para o placar e o painel do desafio na mesma janela. */
+.battle {
+  --graphite-light: color-mix(in srgb, var(--bg), var(--graphite) 78%);
+
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: max(13rem, calc(100svh - 9.5rem - var(--panel, 13.5rem)));
+  overflow: visible;
+}
+
+/* O herói que caiu vira carvão: planos de grafite, linhas de papel. */
+.battle__hero[data-pose='down'] .figure__part [class^='pencil__rub'] {
+  fill: var(--graphite);
+}
+
+.battle__hero[data-pose='down'] .figure__part .pencil__rub-0 {
+  fill: var(--graphite-light);
+}
+
+.battle__hero[data-pose='down'] .figure__part :is(.pencil__line, .pencil__strong, .pencil__faint) {
+  fill: var(--bg);
+  fill-opacity: 0.85;
+}
+
+.battle__hero[data-pose='down'] .figure__part [class^='pencil__hatch'] {
+  stroke: var(--bg);
+  stroke-opacity: 0.22;
+}
+
+.battle__hero[data-pose='down'] .figure__part .pencil__orange {
+  fill: var(--pencil-orange);
+}
+
+/* Cada golpe toca uma vez; com menos movimento, aparece já no lugar de chegada. */
+@media (prefers-reduced-motion: no-preference) {
+  .battle__aside {
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .blow__fire {
+    animation: blow-fire 700ms var(--ease-out) both;
+  }
+
+  .blow__claw {
+    animation: blow-claw 620ms var(--ease-out) var(--wait) both;
+  }
+
+  .blow__slash {
+    animation: blow-slash 700ms var(--ease-out) both;
+  }
+
+  .blow__arrow {
+    animation: blow-arrow 640ms linear both;
+  }
+
+  .blow__rune {
+    animation: blow-rune 700ms var(--ease-out) both;
+  }
+
+  .blow__bolt {
+    animation: blow-bolt 300ms ease-in var(--wait) both;
+  }
+
+  .blow__note {
+    animation: blow-note 640ms ease-out var(--wait) both;
+  }
+
+  .battle__snore {
+    animation: battle-snore 900ms var(--ease-out) var(--wait) both;
+  }
+
+  .battle__smoke {
+    animation: battle-smoke 1400ms var(--ease-out) 240ms both;
+  }
+}
+
+@keyframes blow-fire {
+  from {
+    transform: scale(0.08, 0.2);
+  }
+
+  45% {
+    transform: scale(1, 1.04);
+    opacity: 1;
+  }
+
+  72% {
+    transform: scale(1.03, 0.94);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(40px) scale(0.96, 0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes blow-claw {
+  from {
+    transform: translate(34px, -80px) scale(0.1);
+    opacity: 0;
+  }
+
+  35%,
+  75% {
+    transform: none;
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes blow-slash {
+  from {
+    transform: rotate(-95deg) scale(0.6);
+    opacity: 0;
+  }
+
+  35%,
+  72% {
+    transform: none;
+    opacity: 1;
+  }
+
+  to {
+    transform: rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* A flecha chega na metade do tempo, treme e fica espetada. */
+@keyframes blow-arrow {
+  from {
+    transform: translateX(var(--from));
+  }
+
+  48% {
+    transform: none;
+  }
+
+  58% {
+    transform: rotate(5deg);
+  }
+
+  70% {
+    transform: rotate(-3deg);
+  }
+
+  84% {
+    transform: rotate(1.5deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes blow-rune {
+  from {
+    transform: rotate(-50deg) scale(0.2);
+    opacity: 0;
+  }
+
+  30%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes blow-bolt {
+  from {
+    transform: translateX(var(--from)) scale(0.4);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes blow-note {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) rotate(-18deg) scale(0.4);
+    opacity: 0;
+  }
+
+  30% {
+    transform: translate(calc(var(--from-x) * 0.66), calc(var(--from-y) * 0.66 - 14px))
+      rotate(16deg);
+    opacity: 1;
+  }
+
+  65% {
+    transform: translate(calc(var(--from-x) * 0.3), calc(var(--from-y) * 0.3 + 12px)) rotate(-12deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes battle-snore {
+  from {
+    transform: translate(-14px, 18px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes battle-smoke {
+  from {
+    transform: translateY(12px) scale(0.7, 0.1);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,6 @@
+/* Folga de papel em volta do traço, para o anel ler por cima do herói e do dragão. */
+.parry path {
+  stroke: var(--paper);
+  stroke-width: 3;
+  paint-order: stroke;
+}

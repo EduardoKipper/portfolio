@@ -1,7 +1,6 @@
 import type { SectionProps } from './SectionProps'
-import { FaChevronDown } from 'react-icons/fa6'
 import { useId, useState } from 'react'
-import { iconProps } from '../lib/iconProps'
+import { PencilIcon } from '../components/PencilIcon'
 import { format } from '../i18n/content'
 import { useContent } from '../i18n/LocaleContext'
 import './Education.css'
@@ -17,7 +16,9 @@ export function Education({ titleAs: Title = 'h2' }: SectionProps) {
   return (
     <section id="formacao" className="section" aria-labelledby="formacao-titulo">
       <div className="container education">
-        <Title id="formacao-titulo">{education.title}</Title>
+        <Title id="formacao-titulo" className="education__title">
+          {education.title}
+        </Title>
         <ol className="education__degrees">
           {education.degrees.map((degree) => (
             <li key={degree.degree} className="degree">
@@ -34,6 +35,7 @@ export function Education({ titleAs: Title = 'h2' }: SectionProps) {
           <ul
             id={listId}
             className="piano-roll"
+            data-all={showAll || undefined}
             style={{ ['--total' as string]: sumHours(courses) }}
           >
             {courses.map((course, index) => (
@@ -74,7 +76,7 @@ export function Education({ titleAs: Title = 'h2' }: SectionProps) {
               onClick={() => setShowAll((value) => !value)}
             >
               {showAll ? education.showFewerCourses : education.showAllCourses}
-              <FaChevronDown {...iconProps} size="1rem" className="icon education__caret" />
+              <PencilIcon name="chevron-down" className="education__caret" />
             </button>
           )}
         </div>

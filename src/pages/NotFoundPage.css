@@ -1,26 +1,56 @@
 .not-found {
   display: flex;
-  align-items: flex-end;
-  min-height: min(calc(100svh - var(--header-height) - var(--panel-inset)), 56rem);
-  padding-block: var(--space-6) clamp(var(--space-5), 1.5rem + 3vw, var(--space-10));
+  align-items: center;
+  min-height: min(calc(100svh - var(--header-height)), 60rem);
+  overflow: hidden;
+  padding-block: var(--space-4) var(--section-padding);
 }
 
 .not-found__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
 }
 
 .not-found__code {
-  margin-left: -0.01em;
-  font-size: clamp(8rem, 2rem + 28vw, 26rem);
-  font-stretch: var(--width-display);
-  font-weight: var(--font-weight-display);
-  letter-spacing: -0.035em;
-  line-height: 0.8;
+  font-family: var(--font-block);
+  font-size: clamp(6rem, 38vw, 18rem);
+  font-weight: var(--font-weight-regular);
+  line-height: 0.9;
 }
 
 .not-found__title {
+  max-width: 16em;
+  font-family: var(--font-label);
   font-size: var(--text-h2);
+  text-wrap: balance;
+}
+
+.not-found__bush {
+  justify-self: end;
+  width: min(100%, 28rem);
+  overflow: visible;
+}
+
+/* A moita divide o chão com o número, e a frase vem embaixo dos dois. */
+@media (min-width: 60rem) {
+  .not-found__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 43%);
+  }
+
+  .not-found__code {
+    align-self: end;
+    font-size: min(1.5rem + 21vw, 20.5rem);
+  }
+
+  .not-found__title {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .not-found__bush {
+    grid-area: 1 / 2;
+    align-self: end;
+    width: 100%;
+  }
 }

@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { alternatePath } from '../i18n/locales'
-import { BrazilFlag, UsaFlag } from './Flags'
+import { BrazilFlag, FlagLoop, UsaFlag } from './Flags'
 import './LanguageSwitch.css'
 
 /** Distância mínima, em px, para um gesto contar como arraste em vez de clique. */
@@ -101,7 +101,9 @@ export function LanguageSwitch({ onChange }: LanguageSwitchProps) {
         className="language-switch__thumb"
         aria-hidden="true"
         style={offset !== null ? { transform: `translateX(${offset}px)` } : undefined}
-      />
+      >
+        <FlagLoop />
+      </span>
     </button>
   )
 }

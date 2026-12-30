@@ -68,6 +68,8 @@ export const siteSchema = z.object({
     switchLanguage: text,
     systemCursor: text,
     arrowCursor: text,
+    /* Comando secreto: só aparece para quem procura por ele. */
+    dragon: text,
   }),
   /* O PDF é gerado no build a partir do conteúdo (src/resume). `file` é opcional e o substitui. */
   resume: z.object({

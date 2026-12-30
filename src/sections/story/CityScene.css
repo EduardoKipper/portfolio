@@ -1,6 +1,6 @@
 /*
- * Cidade isométrica engarrafada, direto na página branca, com o mesmo traço da linha de produção.
- * Os blocos usam as faces de IsoBox.css; o resto do desenho tem a paleta abaixo.
+ * Cidade a lápis, vista de lado, no traço do Eduardo (pencil.css). Laranja é só da fila, do alfinete
+ * e do risco da ponte, para o problema aparecer primeiro.
  */
 
 /* Distância de um carro da curva até o começo da fila, em unidades do desenho (cityDrawing.tsx). */
@@ -11,42 +11,6 @@
 }
 
 .city {
-  /* Ruas: asfalto, canteiro central e faixas pintadas */
-  --city-asphalt: #26262b;
-  --city-median: #dedee2;
-  --city-line: #ffffff;
-
-  /* Carros: vidros, faróis (e placa) e luz de freio, acesa e apagada */
-  --city-glass-left: #0b0b0d;
-  --city-glass-right: #1f1f24;
-  --city-glass-line: #45454d;
-  --city-lamp: #ffe9dc;
-  --city-brake: #a62b00;
-  --city-brake-off: #cf4d08;
-
-  /* Casas: paredes claras, telhado escuro e a beirada dele */
-  --city-wall-left: #c9c9cf;
-  --city-wall-right: #ececef;
-  --city-wall-line: #85858f;
-  --city-roof-left: #17171a;
-  --city-roof-right: #2f2f36;
-  --city-roof-line: #45454d;
-
-  /* Prédios: laje do topo e janelas apagadas, nos dois acabamentos */
-  --city-deck-ink: #26262b;
-  --city-deck-ink-line: #45454d;
-  --city-deck-steel: #e1e1e5;
-  --city-deck-steel-line: #b9b9c1;
-  --city-pane-ink: #26262b;
-  --city-pane-steel: #5b5b64;
-
-  /* Árvores, da faceta mais clara à mais escura, e o tronco */
-  --city-leaf-1: #dcdce1;
-  --city-leaf-2: #c6c6cd;
-  --city-leaf-3: #ababb4;
-  --city-leaf-4: #93939d;
-  --city-trunk: #6d6d77;
-
   position: relative;
   overflow: hidden;
 }
@@ -68,56 +32,53 @@
 .city__message > *,
 .city__message::after {
   grid-area: 1 / 1;
+  max-width: none;
+  text-wrap: balance; /* sem uma última linha de duas palavras */
 }
 
 .city__message::after {
-  max-width: var(--measure);
   content: attr(data-other);
-  text-wrap: pretty;
   visibility: hidden;
 }
 
-/* A cidade encosta na borda direita da janela; o que não couber sai pela esquerda. */
+/* O que não couber sai pela direita: o começo da fila, à esquerda, precisa aparecer inteiro. */
 .city__scene {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
 }
 
 .city__map {
   position: relative;
   flex: none;
-  width: clamp(37.5rem, 100%, 50rem);
+  width: min(100%, 50rem);
+  margin-inline: auto;
 }
 
 .city__svg {
-  /* Ruas e quadras se desfazem em cima e embaixo, em vez de terminar num corte. */
-  --fade: linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent);
+  /* No celular, os lados se desfazem em vez de terminar num corte. */
+  --fade: linear-gradient(to right, transparent 8%, #000 14%);
 
   width: 100%;
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
 
-@media (min-width: 50rem) {
-  .city__svg {
-    --fade:
-      linear-gradient(to bottom, transparent, #000 4%, #000 95%, transparent),
-      linear-gradient(to right, transparent 6%, #000 22%);
-
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
+/* No celular, o desenho fica maior que a tela e recua um pouco: cabem a fila e o prédio largo. */
+@media (max-width: 31rem) {
+  .city__map {
+    width: max(27rem, 100% + 1.25rem);
+    margin-inline: -1.25rem 0;
   }
 }
 
 /* Texto em 5/12 da largura; a cidade ocupa o resto e se desfaz antes de chegar nele. */
 @media (min-width: 60rem) {
   .city {
-    --city-width: max(36rem, min(60vw, 54vw + 5rem, 108svh, 78rem));
+    --city-width: max(36rem, min(60vw, 54vw + 5rem, 122svh, 78rem));
 
     display: grid;
     align-content: center;
-    min-height: calc(var(--city-width) * 0.961);
+    min-height: calc(var(--city-width) * 0.76);
   }
 
   .city__column,
@@ -140,224 +101,36 @@
   }
 }
 
-/* ---- Chão ---- */
+/* ---- Ponte: a segunda saída do bairro só existe depois da flechada ---- */
 
-.city__grid {
-  fill: none;
-  stroke: var(--border-subtle);
-}
-
-.city__asphalt {
-  fill: var(--city-asphalt);
-}
-
-.city__median {
-  fill: var(--city-median);
-}
-
-/* A segunda saída do bairro só existe depois da flechada: um traço de luz e, sobre ele, o asfalto. */
 .city__opening {
-  transform: scaleX(0);
-}
-
-.city__opening--plan {
-  fill: var(--orange);
+  clip-path: inset(-10px 100% -10px 0);
 }
 
 .city__scene[data-exit='open'] .city__opening {
-  transform: none;
-}
-
-.city__edge,
-.city__dashes,
-.city__stop {
-  fill: none;
-  stroke: var(--city-line);
-}
-
-.city__edge {
-  stroke-width: 1.2;
-  opacity: 0.55;
-}
-
-.city__dashes {
-  stroke-width: 2;
-  stroke-dasharray: 24 24;
-}
-
-.city__stop {
-  stroke-width: 5;
-}
-
-.city__field {
-  fill: var(--surface-raised);
-}
-
-.city__chalk {
-  fill: none;
-  stroke: var(--city-line);
-  stroke-width: 1.5;
-}
-
-.city__goal {
-  fill: none;
-  stroke: var(--city-wall-line);
-  stroke-width: 1.5;
-}
-
-.city__players {
-  fill: var(--ink);
-  stroke: var(--ink);
-  stroke-linecap: round;
-  stroke-width: 1.5;
-}
-
-.city__players path {
-  fill: none;
-}
-
-.city__players .city__shirt {
-  stroke-width: 3.6;
-}
-
-.city__players circle {
-  stroke: none;
-}
-
-.city__ball {
-  fill: var(--orange);
-  stroke: none;
-}
-
-/* ---- Construções e árvores ---- */
-
-.city__terrace--ink {
-  fill: var(--city-deck-ink);
-  stroke: var(--city-deck-ink-line);
-}
-
-.city__terrace--steel {
-  fill: var(--city-deck-steel);
-  stroke: var(--city-deck-steel-line);
-}
-
-.city__pane--ink {
-  fill: var(--city-pane-ink);
-}
-
-.city__pane--steel {
-  fill: var(--city-pane-steel);
-}
-
-.city__pane--lit {
-  fill: var(--orange);
-}
-
-.city__wall {
-  stroke: var(--city-wall-line);
-}
-
-.city__wall .iso__left {
-  fill: var(--city-wall-left);
-}
-
-.city__wall .iso__right {
-  fill: var(--city-wall-right);
-}
-
-.city__roof {
-  stroke: var(--city-roof-line);
-}
-
-.city__roof .iso__left {
-  fill: var(--city-roof-left);
-}
-
-.city__roof .iso__right {
-  fill: var(--city-roof-right);
-}
-
-.city__fascia {
-  fill: var(--city-roof-line);
-}
-
-.city__trunk {
-  stroke: var(--city-trunk);
-  stroke-width: 3;
-}
-
-/* O contorno na cor da própria faceta fecha as emendas entre elas. */
-.city__crown polygon {
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-linejoin: round;
-}
-
-.city__leaf--high {
-  color: var(--city-leaf-1);
-}
-
-.city__leaf--mid {
-  color: var(--city-leaf-2);
-}
-
-.city__leaf--low {
-  color: var(--city-leaf-3);
-}
-
-.city__leaf--deep {
-  color: var(--city-leaf-4);
+  clip-path: inset(-10px 0 -10px 0);
 }
 
 /* ---- Carros ---- */
 
-.city__glass {
-  stroke: var(--city-glass-line);
-}
-
-.city__glass .iso__left {
-  fill: var(--city-glass-left);
-}
-
-.city__glass .iso__right,
-.city__glass .iso__top {
-  fill: var(--city-glass-right);
-}
-
-.city__tire {
-  fill: var(--ink);
-}
-
-.city__lamp {
-  fill: var(--city-lamp);
-}
-
 .city__brake {
-  fill: var(--city-brake);
+  fill: var(--graphite);
 }
 
 .city__brake--off {
-  fill: var(--city-brake-off);
-}
-
-.city__beam {
-  fill: url('#city-beam');
+  opacity: 0.3;
 }
 
 .city__pose--passing {
   display: none;
 }
 
-/* Em camada própria, o carro desliza sem que as casas e os prédios sejam pintados de novo. */
+/* Em camada própria, o carro desliza sem que o resto do papel seja pintado de novo. */
 .city__car--moving {
   will-change: transform;
 }
 
 /* ---- Marcador ---- */
-
-.city__glow {
-  fill: url('#city-glow');
-}
 
 .city__circle,
 .city__pulse {
@@ -399,12 +172,12 @@
 
 /* ---- Flechada: o círculo se acalma e o alfinete mostra o verso ---- */
 
-.city__scene[data-traffic='free'] :is(.city__glow, .city__pin-mark) {
+.city__scene[data-traffic='free'] .city__pin-mark {
   opacity: 0;
 }
 
 .city__scene[data-traffic='free'] .city__circle {
-  stroke: var(--city-line);
+  stroke: var(--graphite);
   stroke-width: 2.5;
   opacity: 0.6;
 }
@@ -423,11 +196,13 @@
 
 /* Alvo invisível em volta do círculo e do alfinete, com alguma folga. */
 .city__target {
+  --reach: max(var(--target-min), 9.2%);
+
   position: absolute;
-  top: calc(var(--foot-y) - 18.2%);
-  left: calc(var(--foot-x) - 5.6%);
-  width: 11.2%;
-  height: 22.6%;
+  top: calc(var(--foot-y) - 19.5%);
+  left: calc(var(--foot-x) - var(--reach) / 2);
+  width: var(--reach);
+  height: 23%;
   padding: 0;
   border: 0;
   border-radius: 99rem;
@@ -459,32 +234,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .city__scene[data-entrance='waiting']
-    :is(
-      .city__players,
-      .city__rise,
-      .city__tree,
-      .city__car,
-      .city__ring,
-      .city__pin,
-      .city__target
-    ) {
+    :is(.city__rise, .city__car, .city__ring, .city__pin, .city__target) {
     visibility: hidden;
   }
 
+  /* Cada peça aparece da base para o alto, como quem desenha. */
   .city__scene[data-entrance='playing'] .city__rise {
-    animation: city-rise 600ms var(--ease-out) calc(var(--wave) * 800ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__tree {
-    animation: city-grow 500ms var(--ease-out) calc(var(--wave) * 800ms + 100ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__pane--lit {
-    animation: city-light 300ms linear calc(var(--wave) * 1200ms + 700ms) backwards;
-  }
-
-  .city__scene[data-entrance='playing'] .city__players {
-    animation: city-light 300ms linear 900ms backwards;
+    animation: city-draw 700ms var(--ease-out) calc(var(--wave) * 900ms) backwards;
   }
 
   .city__scene[data-entrance='playing'] .city__pose {
@@ -568,7 +324,6 @@
       fill 1ms linear 310ms;
   }
 
-  .city__glow,
   .city__circle {
     transition:
       opacity 700ms linear 200ms,
@@ -576,16 +331,16 @@
       stroke-width 700ms linear 200ms;
   }
 
-  .city__opening.city__asphalt {
-    transition: transform 420ms var(--ease);
+  .city__opening {
+    transition: clip-path 420ms var(--ease);
   }
 
   .city__scene[data-exit='open'] .city__opening--plan {
-    transition: transform 420ms cubic-bezier(0.3, 0, 0.4, 1) 260ms;
+    transition: clip-path 420ms cubic-bezier(0.3, 0, 0.4, 1) 260ms;
   }
 
-  .city__scene[data-exit='open'] .city__opening.city__asphalt {
-    transition: transform 620ms cubic-bezier(0.4, 0, 0.3, 1) 420ms;
+  .city__scene[data-exit='open'] .city__opening--bridge {
+    transition: clip-path 620ms cubic-bezier(0.4, 0, 0.3, 1) 420ms;
   }
 
   .city__news {
@@ -593,15 +348,9 @@
   }
 }
 
-@keyframes city-rise {
+@keyframes city-draw {
   from {
-    transform: translateY(calc(var(--sunk) * 1px));
-  }
-}
-
-@keyframes city-grow {
-  from {
-    transform: scale(0);
+    clip-path: inset(100% 0 0 0);
   }
 }
 

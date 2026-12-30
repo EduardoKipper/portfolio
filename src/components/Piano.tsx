@@ -9,6 +9,9 @@ import {
   type PointerEvent,
 } from 'react'
 import { playNote, unlockSound } from '../lib/pianoSound'
+import { Drawing, KeyPieces, Marks, Piece, WhiteKey } from './keyDrawing'
+import { useKeyId } from './keyId'
+import { cheek, EDGE, felt, pianoBlack, rail, STAND, stand } from './keyShapes'
 import './Piano.css'
 
 interface PianoProps {
@@ -68,9 +71,61 @@ function midiFrom(element: Element | null): number | null {
   return key ? Number(key.dataset.midi) : null
 }
 
+/** Peças que só o piano usa: teclas pretas, laterais, feltro e a régua comprida do corpo. */
+function PianoPieces({ id }: { id: string }) {
+  const { width, height, marks, shadow, lit } = pianoBlack
+  return (
+    <KeyPieces id={id}>
+      <Piece id={`${id}b`} width={width} height={height} marks={marks} />
+      <Piece id={`${id}s`} width={width} height={height} marks={shadow} />
+      <Piece id={`${id}l`} width={width} height={height} marks={lit} />
+      <Piece id={`${id}c`} width={20} height={EDGE} marks={cheek} />
+      <Piece id={`${id}f`} width={1200} height={8} marks={felt} />
+      <Piece id={`${id}t`} width={1200} height={8} marks={rail} />
+    </KeyPieces>
+  )
+}
+
+/** Corpo do piano acima das teclas: a tampa em poucas linhas, a estante com a partitura e o feltro. */
+function PianoBody({ id }: { id: string }) {
+  return (
+    <div className="piano__body" aria-hidden="true">
+      <Drawing className="piano__lid">
+        <rect className="piano__front" y="20" width="100%" />
+        <rect
+          x="68%"
+          y="100%"
+          width="32%"
+          height="16"
+          transform="translate(0 -23)"
+          fill={`url(#${id}h)`}
+        />
+        <use href={`#${id}t`} y="16" width="100%" height="8" />
+        <use href={`#${id}r1`} x="4%" y="28" width="30%" height="8" opacity="0.6" />
+        <use href={`#${id}r0`} x="71%" y="29" width="25%" height="8" opacity="0.6" />
+        <use href={`#${id}f`} y="100%" width="100%" height="8" transform="translate(0 -8)" />
+      </Drawing>
+      <Drawing className="piano__stand" viewBox={`0 0 ${STAND.width} ${STAND.height}`}>
+        <Marks marks={stand} />
+      </Drawing>
+    </div>
+  )
+}
+
+function BlackKey({ id }: { id: string }) {
+  return (
+    <Drawing className="piano__block">
+      <use className="piano__shadow" href={`#${id}s`} width="100%" height="100%" />
+      <use href={`#${id}b`} width="100%" height="100%" />
+      <use className="piano__lit" href={`#${id}l`} width="100%" height="100%" />
+    </Drawing>
+  )
+}
+
 /** Piano tocável por mouse, toque e teclado. É uma única parada de Tab; as setas mudam a tecla. */
 export function Piano({ label, hint }: PianoProps) {
   const hintId = useId()
+  const id = useKeyId()
   const keyboardRef = useRef<HTMLDivElement>(null)
   const [activeMidi, setActiveMidi] = useState(firstMidi)
   // Cada dedo, mouse ou tecla do computador segura no máximo uma nota: origem → nota.
@@ -199,6 +254,8 @@ export function Piano({ label, hint }: PianoProps) {
       <p id={hintId} className="piano__hint meta container">
         {hint}
       </p>
+      <PianoPieces id={id} />
+      <PianoBody id={id} />
       <div
         ref={keyboardRef}
         role="group"
@@ -232,6 +289,7 @@ export function Piano({ label, hint }: PianoProps) {
             aria-label={name}
             aria-keyshortcuts={shortcut}
           >
+            {black ? <BlackKey id={id} /> : <WhiteKey id={id} index={position} />}
             {shortcut && (
               <kbd className="piano__shortcut" aria-hidden="true">
                 {shortcut}
@@ -240,6 +298,17 @@ export function Piano({ label, hint }: PianoProps) {
           </button>
         ))}
       </div>
+      <Drawing className="piano__case">
+        <use href={`#${id}c`} x="-19" width="20" height="100%" />
+        <use href={`#${id}c`} x="100%" width="20" height="100%" />
+      </Drawing>
+      <Drawing className="piano__slip">
+        <rect className="piano__paper" width="100%" height="100%" />
+        <use href={`#${id}t`} width="100%" height="8" />
+        <use href={`#${id}r2`} x="-1%" y="15" width="38%" height="8" />
+        <use href={`#${id}r0`} x="41%" y="16" width="60%" height="8" />
+        <rect x="62%" y="3" width="38%" height="13" fill={`url(#${id}h)`} />
+      </Drawing>
     </div>
   )
 }

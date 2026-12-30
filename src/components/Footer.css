@@ -4,12 +4,24 @@
 }
 
 .site-footer__inner {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1) var(--space-4);
-  padding-block: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+/* Régua do tamanho do texto, não da página. */
+.site-footer__inner::before {
+  position: absolute;
+  top: 0;
+  right: var(--gutter);
+  left: var(--gutter);
+  height: 5px;
+  background: var(--line-top);
+  content: '';
 }
 
 .site-footer__status {
@@ -20,7 +32,32 @@
 }
 
 .site-footer__name {
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-label);
+  font-size: 1rem;
+}
+
+/*
+ * A última frase acorda o dragão. É um segredo: parece texto, com um risco laranja leve por baixo, e a
+ * área de toque passa da linha sem mudar a altura dela.
+ */
+.site-footer__dragon button {
+  position: relative;
+  padding: 0 0 3px;
+  border: 0;
+  background: var(--line-orange-bottom);
+  color: inherit;
+  cursor: var(--cursor-action);
+  font: inherit;
+}
+
+.site-footer__dragon button::after {
+  position: absolute;
+  content: '';
+  inset: -12px -8px;
+}
+
+.site-footer__dragon button:hover {
+  color: var(--accent);
 }
 
 .site-footer__links {
@@ -37,6 +74,21 @@
   gap: 0.5em;
   min-height: var(--target-min);
   color: var(--text);
+  font-family: var(--font-label);
+  font-size: 1rem;
+}
+
+/* Logos só no contorno, com um grafite leve por dentro. */
+.site-footer .site-footer__links .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.site-footer__links .icon[stroke] path {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  stroke-linejoin: round;
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
 }
 
 .site-footer__links a:hover {

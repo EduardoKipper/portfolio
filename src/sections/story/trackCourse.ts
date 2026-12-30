@@ -24,6 +24,8 @@ export interface Circuit {
   /** Linha de chegada, no eixo da pista. A reta principal corre para a direita da tela. */
   line: Point
   sectors: readonly string[]
+  /** Árvores em volta, longe de onde o carro escapa. */
+  trees: readonly Point[]
 }
 
 /*
@@ -48,6 +50,13 @@ export const circuits = {
       'D168/60 110', // cotovelo
       'E180/104 103', // última curva e a volta à reta
     ],
+    trees: [
+      { x: 40, y: 62 },
+      { x: 76, y: 40 },
+      { x: 725, y: 52 },
+      { x: 362, y: 676 },
+      { x: 398, y: 684 },
+    ],
   },
   tall: {
     width: 1600,
@@ -64,6 +73,18 @@ export const circuits = {
       'D170/82 290',
       'E174/160 287.14',
     ],
+    trees: [
+      { x: 24, y: 652 },
+      { x: 68, y: 640 },
+      { x: 340, y: 24 },
+      { x: 384, y: 18 },
+      { x: 560, y: 42 },
+      { x: 604, y: 26 },
+      { x: 1000, y: 22 },
+      { x: 700, y: 1126 },
+      { x: 1050, y: 1124 },
+      { x: 1094, y: 1131 },
+    ],
   },
   wide: {
     width: 1600,
@@ -79,6 +100,19 @@ export const circuits = {
       'E94/104 113.85 E82/88 380',
       'D172/70 310',
       'E176/110 299.66',
+    ],
+    trees: [
+      { x: 22, y: 500 },
+      { x: 64, y: 508 },
+      { x: 292, y: 24 },
+      { x: 334, y: 18 },
+      { x: 560, y: 42 },
+      { x: 604, y: 26 },
+      { x: 1010, y: 22 },
+      { x: 1576, y: 330 },
+      { x: 660, y: 876 },
+      { x: 1010, y: 874 },
+      { x: 1054, y: 881 },
     ],
   },
 } satisfies Record<string, Circuit>
@@ -101,7 +135,6 @@ export interface Course {
 
 /** Uma casa decimal: é o que basta no desenho. */
 export const round = (value: number) => Math.round(value * 10) / 10
-const written = ({ x, y }: Point) => `${round(x)},${round(y)}`
 
 function readNote(note: string) {
   const [, side, amount, radius] = /^([ED]?)([\d.]+)\/?([\d.]*)$/.exec(note)!
@@ -154,37 +187,22 @@ export function toTheRight({ x, y, heading }: Pose, offset: number): Point {
   return { x: x - offset * Math.sin(heading), y: y + offset * Math.cos(heading) }
 }
 
-export interface Path {
-  d: string
-  length: number
-}
+/** Maior quina de uma curva: a mão a faz em retas curtas. */
+const BEND = (22 * Math.PI) / 180
 
-/** Caminho paralelo ao eixo entre duas distâncias da linha de chegada, com `offset` à direita. */
-export function pathAlong(course: Course, start: number, end: number, offset = 0): Path {
-  let d = `M${written(toTheRight(courseAt(course, start), offset))}`
-  let length = 0
-  for (const leg of course.legs) {
-    // Um caminho que passa da linha de chegada continua na volta seguinte.
-    for (const at of [leg.at, leg.at + course.length]) {
-      const [from, to] = [Math.max(start, at), Math.min(end, at + leg.length)]
+/** Quinas de uma linha paralela ao eixo, com `offset` à direita, entre duas distâncias da chegada. */
+export function cornersAlong(course: Course, start: number, end: number, offset = 0): Point[] {
+  const stops = [start]
+  // Um caminho que passa da linha de chegada continua na volta seguinte.
+  for (const lap of [0, course.length]) {
+    for (const { at, length, radius } of course.legs) {
+      const [from, to] = [Math.max(start, at + lap), Math.min(end, at + lap + length)]
       if (to - from < 0.01) continue
-      if (leg.radius) {
-        const radius = Math.abs(leg.radius - offset)
-        const angle = (to - from) / Math.abs(leg.radius)
-        // Em pedaços de até 90 graus: perto de 180, o arredondamento tiraria o centro do lugar.
-        const parts = Math.ceil(angle / (Math.PI / 2))
-        for (let part = 1; part <= parts; part += 1) {
-          const target = toTheRight(along(leg, from - at + ((to - from) * part) / parts), offset)
-          d += `A${round(radius)} ${round(radius)} 0 0 ${leg.radius > 0 ? 1 : 0} ${written(target)}`
-        }
-        length += angle * radius
-      } else {
-        d += `L${written(toTheRight(along(leg, to - at), offset))}`
-        length += to - from
-      }
+      const parts = radius ? Math.ceil((to - from) / Math.abs(radius) / BEND) : 1
+      for (let part = 1; part <= parts; part += 1) stops.push(from + ((to - from) * part) / parts)
     }
   }
-  return { d, length }
+  return stops.map((stop) => toTheRight(courseAt(course, stop), offset))
 }
 
 /** Distância entre os lugares da arquibancada, e quantas fileiras ela tem. */

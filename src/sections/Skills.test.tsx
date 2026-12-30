@@ -50,7 +50,7 @@ const used = slots.filter(({ name }) => pathsUsing(name).length > 0)
 const unused = slots.find(({ name }) => pathsUsing(name).length === 0)
 const largest = skills.groups.reduce((a, b) => (b.items.length > a.items.length ? b : a))
 
-describe('inventário de habilidades', { timeout: 20_000 }, () => {
+describe('inventário de habilidades', () => {
   it('mostra uma lista por categoria, com todos os itens', () => {
     renderSkills()
     for (const { title, items } of skills.groups) {
