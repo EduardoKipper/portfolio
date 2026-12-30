@@ -58,9 +58,9 @@
     "moreTitle": "Outros projetos"
   },
   "about": {
-    "title": "Um pé no financeiro, dez dedos no teclado.",
+    "title": "Prazer, Eduardo.",
     "fullName": "Eduardo Kipper Della Santa Rubio",
-    "bio": "Sou desenvolvedor full stack e trabalho na Rede Andrade desde 2024, como Analista Financeiro e Tech Lead. Faço sistemas web, aplicativos e automações, e lidero tecnicamente uma equipe de 6 pessoas. Vivo entre o financeiro e o código: a reunião de alinhamento entre os dois cabe numa cadeira.",
+    "bio": "Sou desenvolvedor de sistemas na Rede Andrade, onde trabalho desde 2024. Faço sistemas web, aplicativos e automações, e lidero tecnicamente uma equipe de 6 pessoas. Até dezembro de 2026, meu cargo era no financeiro. Ajuda até hoje: já estive do lado de quem usa a planilha.",
     "location": "Florianópolis, SC",
     "approachTitle": "Como trabalho",
     "workingApproach": [
@@ -76,24 +76,34 @@
     "items": [
       {
         "company": "Rede Andrade",
-        "role": "Analista Financeiro e Tech Lead",
-        "period": "2024 – atual",
-        "summary": "Desenvolvimento full stack, aplicações móveis, automação financeira e análise de dados.",
+        "role": "Desenvolvedor de Sistemas",
+        "period": "dez. 2026 – atual",
+        "summary": "Desenvolvimento full stack de sistemas web, aplicativos móveis e automações.",
         "highlightsTitle": "Destaques",
         "highlights": [
           "Liderança técnica de uma equipe de 6 pessoas no sistema interno",
-          "Desenvolvimento mobile com React Native e Expo",
-          "Automações de lançamentos, caixa, cartões virtuais e notas fiscais",
-          "Conciliação com Cielo e Hunit",
-          "Dashboards em Power BI"
+          "Desenvolvimento mobile com React Native e Expo"
         ],
         "toolsTitle": "Organização e entregas",
         "tools": ["Obsidian", "Notion", "ClickUp", "Trello"]
+      },
+      {
+        "company": "Rede Andrade",
+        "role": "Analista Financeiro e Tech Lead",
+        "period": "2024 – dez. 2026",
+        "summary": "Atuação no financeiro junto com o desenvolvimento de sistemas, automações e análise de dados para a área.",
+        "highlightsTitle": "Destaques",
+        "highlights": [
+          "Criação do HUNIT Control, da especificação ao aplicativo desktop",
+          "Automações financeiras, conciliação com Cielo e Hunit e dashboards em Power BI"
+        ],
+        "toolsTitle": "Organização e entregas",
+        "tools": []
       }
     ]
   },
   "skills": {
-    "title": "Inventário de tecnologias, sem poções.",
+    "title": "Stack e tecnologias",
     "usedIn": "Usado em",
     "hint": "Escolha um item para ver os projetos ligados a ele, quando houver. As setas do teclado também funcionam.",
     "groups": [
