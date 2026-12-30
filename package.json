@@ -2,7 +2,17 @@
   "name": "portfoly",
   "private": true,
   "version": "0.0.0",
+  "description": "Portfólio de Eduardo Kipper: site estático em React, em português e inglês.",
+  "author": "Eduardo Kipper",
+  "homepage": "https://edukipper.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EduardoKipper/portfoly.git"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22.22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
@@ -12,7 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
   },
   "dependencies": {
     "@fontsource-variable/martian-mono": "^5.3.1",

@@ -6,7 +6,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { routes } from './app/routes'
 import { usesArrow } from './cursor/usesArrow'
 
-// BASE_URL vem do `base` do Vite (ex.: /portfoly/ no GitHub Pages).
+// BASE_URL vem do `base` do Vite (ex.: /portfoly/ num subcaminho).
 const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
 
 const container = document.getElementById('root')!

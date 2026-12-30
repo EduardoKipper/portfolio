@@ -37,7 +37,7 @@ function resumePdf(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  // No GitHub Pages o site é servido em /<repositório>/; o workflow define BASE_PATH.
+  // BASE_PATH serve para publicar o site num subcaminho; em edukipper.dev não é definido.
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), resumePdf()],
   test: {
