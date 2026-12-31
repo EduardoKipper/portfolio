@@ -99,7 +99,8 @@ export function ProjectPreview({ project }: { project: Project }) {
       <div className="project-preview__content" key={project.slug}>
         <p className="project-preview__category">{project.category}</p>
         {project.cover && <ProjectCover project={project} variant="thumb" />}
-        {result && <ProjectResult value={result.value} />}
+        {/* A capa toma o lugar do resultado, que já está na linha: a ficha mantém a altura. */}
+        {result && !project.cover && <ProjectResult value={result.value} />}
         <p className="project-preview__summary">{project.summary}</p>
         {icons.length > 0 && (
           <div className="project-preview__icons">

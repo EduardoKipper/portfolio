@@ -29,6 +29,7 @@ import {
 } from 'react-icons/fa6'
 import {
   SiClickup,
+  SiCloudflareworkers,
   SiCss,
   SiDocker,
   SiElectron,
@@ -75,6 +76,7 @@ const icons: Record<string, IconType> = {
   fastify: SiFastify,
   'github actions': SiGithubactions,
   'google sheets': SiGooglesheets,
+  'cloudflare workers': SiCloudflareworkers,
   html: SiHtml5,
   css: SiCss,
   jwt: SiJsonwebtokens,

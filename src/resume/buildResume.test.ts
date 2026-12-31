@@ -137,6 +137,11 @@ describe.each(locales)('currículo em PDF (%s)', (locale) => {
 })
 
 describe('textos do currículo', () => {
+  it('resume em uma frase os projetos que não são destaque', () => {
+    const [project] = getContent('pt').projects.items
+    expect(projectText({ ...project, featured: false })).toBe(project.summary)
+  })
+
   it('omite o resultado quando ele só repete a solução', () => {
     const [project] = getContent('pt').projects.items
     const solution = 'Plataforma com arquivos e comunicação na web.'

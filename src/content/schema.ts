@@ -100,6 +100,7 @@ export const siteSchema = z.object({
     solutionTitle: text,
     technologiesTitle: text,
     resultsTitle: text,
+    galleryTitle: text,
     processTitle: text,
     learnedTitle: text,
     teamSize: text.regex(/\{count\}/, 'precisa conter {count}'),
@@ -293,6 +294,8 @@ export const projectSchema = z.object({
     )
     .optional(),
   cover: image.nullish(),
+  /* Telas do projeto, cada uma com a sua legenda. Imagem em pé ocupa a altura de duas linhas. */
+  gallery: z.array(image.extend({ caption: text })).optional(),
   /* Quem fez o design, com o link do case no portfólio da pessoa. */
   design: z.object({ name: text, url }).nullish(),
   repositoryUrl: optionalUrl,

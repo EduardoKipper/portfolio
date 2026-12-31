@@ -157,6 +157,108 @@
       ]
     },
     {
+      "slug": "site-hotelaria",
+      "title": "Site para rede de hotéis",
+      "category": "Full Stack",
+      "featured": true,
+      "summary": "Proposta de site para uma rede de hotéis, com mapa de destinos, pedido de reserva e um painel para mudar tudo sem mexer no código.",
+      "context": "Eu queria propor uma repaginada no site da rede de hotéis onde trabalho: mais atual, mais seguro e mais bonito. Explicar isso por mensagem é difícil, então montei um exemplo para abrir e clicar. A marca, os hotéis e os textos são fictícios.",
+      "role": "Cuidei do projeto de ponta a ponta: site, painel, API, banco de dados e publicação.",
+      "solution": "O visitante escolhe o destino por fotos ou pelo mapa do Brasil e pede a reserva com hotel, datas e hóspedes. O pedido segue para o sistema de reservas do hotel ou vira uma mensagem pronta no WhatsApp. No painel, a equipe troca cores, textos, fotos, hotéis e destinos sem mexer no código.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "PostgreSQL",
+        "Cloudflare Workers",
+        "GitHub Actions"
+      ],
+      "result": "Uma proposta que dá para abrir, testar e discutir, no ar em um endereço gratuito.",
+      "results": [
+        {
+          "value": "Edição sem código",
+          "label": "Cores, textos e hotéis mudam pelo painel"
+        },
+        {
+          "value": "Exemplo no ar",
+          "label": "Proposta aberta para testar, com dados fictícios"
+        }
+      ],
+      "process": [
+        {
+          "title": "Páginas e visual",
+          "description": "O site começou pelas páginas e por hotéis de exemplo. Depois vieram a paleta, as fotos, o movimento e a busca, já pensada para uma rede com muitos hotéis.",
+          "technologies": [
+            "React",
+            "TypeScript"
+          ]
+        },
+        {
+          "title": "Painel e banco de dados",
+          "description": "O conteúdo saiu do código e foi para o banco, para que trocar uma cor ou um texto não dependa de um novo orçamento. O painel ganhou prévia ao lado das cores, com aviso quando o contraste atrapalha a leitura.",
+          "technologies": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "title": "Publicação",
+          "description": "Cada mudança enviada ao repositório passa por checagens e vai para o ar.",
+          "technologies": [
+            "Cloudflare Workers",
+            "GitHub Actions"
+          ]
+        },
+        {
+          "title": "Pedido de reserva",
+          "description": "O botão Reservar pede hotel, datas e hóspedes e leva esses dados adiante, para o visitante não preencher tudo de novo."
+        }
+      ],
+      "cover": {
+        "src": "/images/site-hotelaria-capa.webp",
+        "alt": "Página inicial do site de exemplo: o título “Escolha o caminho” e fotos de seis destinos em janelas arredondadas",
+        "width": 1920,
+        "height": 1080
+      },
+      "gallery": [
+        {
+          "src": "/images/site-hotelaria-mapa.webp",
+          "alt": "Mapa do Brasil com os destinos marcados e, ao lado, os hotéis de Gramado",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Mapa com os destinos e os hotéis de cada um"
+        },
+        {
+          "src": "/images/site-hotelaria-hotel.webp",
+          "alt": "Página de um hotel fictício, com fotos e botões de reserva e WhatsApp",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Página de um hotel"
+        },
+        {
+          "src": "/images/site-hotelaria-painel-cores.webp",
+          "alt": "Painel na tela de cores, com a prévia do site ao lado",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Painel: cores com prévia ao lado"
+        },
+        {
+          "src": "/images/site-hotelaria-painel-hoteis.webp",
+          "alt": "Painel na lista de hotéis, com busca e filtro por destino",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Painel: cadastro de hotéis"
+        },
+        {
+          "src": "/images/site-hotelaria-celular.webp",
+          "alt": "Página inicial no celular, com os destinos empilhados",
+          "width": 780,
+          "height": 1688,
+          "caption": "No celular"
+        }
+      ],
+      "repositoryUrl": "https://github.com/EduardoKipper/site-hotelaria",
+      "demoUrl": "https://site-hotelaria.eduardo-k-rubio.workers.dev/"
+    },
+    {
       "slug": "conciliacao-cartoes-virtuais",
       "title": "Automação e conciliação de dados de cartões virtuais",
       "category": "Automação e dados",

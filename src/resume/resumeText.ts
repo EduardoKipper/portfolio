@@ -19,8 +19,12 @@ export function readableUrl(url: string): string {
 const significantWords = (text: string) =>
   (text.toLowerCase().match(/[\p{L}\d]+/gu) ?? []).filter((word) => word.length > 2)
 
-/** Solução e resultado do projeto. O resultado sai quando só repete palavras da solução. */
-export function projectText({ solution, result }: Project): string {
+/**
+ * Destaques levam solução e resultado, que sai quando só repete palavras da solução. Os outros levam
+ * só o resumo, para o currículo caber em duas páginas.
+ */
+export function projectText({ featured, summary, solution, result }: Project): string {
+  if (!featured) return summary
   const known = new Set(significantWords(solution))
   const words = significantWords(result)
   const repeated = words.filter((word) => known.has(word)).length

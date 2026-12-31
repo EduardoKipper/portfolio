@@ -4,6 +4,7 @@ import { iconProps } from '../lib/iconProps'
 import { techIcon } from '../lib/techIcons'
 import { WhatsappIcon } from '../components/icons'
 import { ProjectCover } from '../components/ProjectCover'
+import { ProjectGallery } from '../components/ProjectGallery'
 import { ProjectResult, SwipedName } from '../components/ProjectRow'
 import { PageLink } from '../components/PageLink'
 import { PencilIcon } from '../components/PencilIcon'
@@ -39,7 +40,7 @@ export function ProjectPage() {
   return project ? <ProjectSheets key={project.slug} project={project} /> : <NotFoundPage />
 }
 
-/** Três folhas: a abertura com os resultados, o texto com a ficha ao lado e o convite no fim. */
+/** As folhas: a abertura com os resultados, o texto com a ficha ao lado, as telas e o convite no fim. */
 function ProjectSheets({ project }: { project: Project }) {
   const ref = useSheets()
   const locale = useLocale()
@@ -204,6 +205,12 @@ function ProjectSheets({ project }: { project: Project }) {
           </div>
         </div>
       </div>
+
+      {project.gallery && project.gallery.length > 0 && (
+        <div className="sheet">
+          <ProjectGallery title={labels.galleryTitle} items={project.gallery} />
+        </div>
+      )}
 
       <div className="sheet">
         <div className="container project-page__end">

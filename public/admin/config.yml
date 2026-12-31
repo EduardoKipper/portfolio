@@ -564,6 +564,30 @@ collections:
                       { name: height, label: Altura (px), widget: number, value_type: int },
                     ],
                 }
+              - name: gallery
+                label: Telas (opcional)
+                widget: list
+                required: false
+                i18n: true
+                summary: '{{fields.caption}}'
+                fields:
+                  - { name: src, label: Imagem, widget: image, i18n: duplicate }
+                  - { name: alt, label: Texto alternativo, widget: string, i18n: true }
+                  - {
+                      name: width,
+                      label: Largura (px),
+                      widget: number,
+                      value_type: int,
+                      i18n: duplicate,
+                    }
+                  - {
+                      name: height,
+                      label: Altura (px),
+                      widget: number,
+                      value_type: int,
+                      i18n: duplicate,
+                    }
+                  - { name: caption, label: Legenda, widget: string, i18n: true }
               - name: design
                 label: Crédito do design (opcional)
                 widget: object
@@ -733,6 +757,7 @@ collections:
                   widget: string,
                   i18n: true,
                 }
+              - { name: galleryTitle, label: Telas, widget: string, i18n: true }
               - { name: designTitle, label: Design, widget: string, i18n: true }
               - { name: designCase, label: Link do case de design, widget: string, i18n: true }
               - { name: linksTitle, label: Links, widget: string, i18n: true }
