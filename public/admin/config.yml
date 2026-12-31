@@ -564,6 +564,14 @@ collections:
                       { name: height, label: Altura (px), widget: number, value_type: int },
                     ],
                 }
+              - name: design
+                label: Crédito do design (opcional)
+                widget: object
+                required: false
+                i18n: true
+                fields:
+                  - { name: name, label: Quem fez o design, widget: string, i18n: duplicate }
+                  - { name: url, label: Link do case, widget: string, i18n: true }
               - name: repositoryUrl
                 label: Link do repositório
                 widget: string
@@ -725,6 +733,8 @@ collections:
                   widget: string,
                   i18n: true,
                 }
+              - { name: designTitle, label: Design, widget: string, i18n: true }
+              - { name: designCase, label: Link do case de design, widget: string, i18n: true }
               - { name: linksTitle, label: Links, widget: string, i18n: true }
               - { name: repository, label: Repositório, widget: string, i18n: true }
               - { name: demo, label: Demonstração, widget: string, i18n: true }

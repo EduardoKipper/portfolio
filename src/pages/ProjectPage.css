@@ -182,6 +182,13 @@
   font-weight: var(--font-weight-regular);
 }
 
+.project-spec__design {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
 .project-spec__links {
   display: flex;
   flex-wrap: wrap;

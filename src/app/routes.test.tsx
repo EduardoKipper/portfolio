@@ -111,6 +111,19 @@ describe('páginas', () => {
     expect(links[0]).toHaveAttribute('href', `/projetos/${items[0].slug}`)
   })
 
+  it.each([
+    ['/projetos/hunit-control', pt, 'https://biancavolpato.com/cases/hunit-control'],
+    ['/en/projects/hunit-control', en, 'https://biancavolpato.com/en/cases/hunit-control'],
+  ])('credita o design em %s, com o case no mesmo idioma', (path, { site }, href) => {
+    renderRoute(path)
+    const spec = screen.getByRole('region', { name: site.project.specTitle })
+    expect(spec).toHaveTextContent('Bianca Volpato')
+    expect(within(spec).getByRole('link', { name: site.project.designCase })).toHaveAttribute(
+      'href',
+      href,
+    )
+  })
+
   it('conta a história na página Sobre, sem as competências', () => {
     renderRoute('/sobre')
     const { about, beyond, skills } = pt.home

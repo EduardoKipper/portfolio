@@ -103,6 +103,8 @@ export const siteSchema = z.object({
     processTitle: text,
     learnedTitle: text,
     teamSize: text.regex(/\{count\}/, 'precisa conter {count}'),
+    designTitle: text,
+    designCase: text,
     linksTitle: text,
     repository: text,
     demo: text,
@@ -291,6 +293,8 @@ export const projectSchema = z.object({
     )
     .optional(),
   cover: image.nullish(),
+  /* Quem fez o design, com o link do case no portfólio da pessoa. */
+  design: z.object({ name: text, url }).nullish(),
   repositoryUrl: optionalUrl,
   demoUrl: optionalUrl,
 })

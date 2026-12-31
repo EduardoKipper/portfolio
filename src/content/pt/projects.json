@@ -7,7 +7,7 @@
       "featured": true,
       "summary": "Sistema que mostra quais reservas pagas com cartão virtual ainda não foram cobradas e guarda a prova de cada cobrança.",
       "context": "O cartão virtual tem prazo para ser cobrado, e o que passa do prazo pode virar prejuízo. O Hunit não tem API, e a conferência era feita à mão, reserva por reserva, entre e-mails e planilhas. Eram reservas demais para olhar uma a uma.",
-      "role": "Fiz este sistema por iniciativa própria. Vi o problema, escrevi a especificação e só depois o código, de ponta a ponta: servidor, API, banco de dados e aplicativo desktop. As telas foram desenhadas pela UX no Figma, o que explica por que são bonitas.",
+      "role": "Fiz este sistema por iniciativa própria. Vi o problema, escrevi a especificação e só depois o código, de ponta a ponta: servidor, API, banco de dados e aplicativo desktop. A identidade visual e o redesign são da Bianca Volpato, UX/UI Designer, o que explica por que as telas são bonitas.",
       "solution": "O servidor lê no Hunit as reservas de cada hotel e classifica a situação de cobrança de cada uma. No aplicativo desktop, o Financeiro envia as pendências ao Comercial por uma planilha integrada e confirma o que foi cobrado, com responsável, data e comprovante. O acesso ao Hunit é só de leitura: o sistema nunca cobra nem altera nada por lá.",
       "technologies": [
         "TypeScript",
@@ -48,9 +48,13 @@
         },
         {
           "title": "Relatórios e novo visual",
-          "description": "As telas receberam o design da UX, e os relatórios passaram a mostrar quanto está em aberto e quanto já foi recuperado, por período e por hotel."
+          "description": "As telas receberam o redesign da Bianca Volpato, e os relatórios passaram a mostrar quanto está em aberto e quanto já foi recuperado, por período e por hotel."
         }
-      ]
+      ],
+      "design": {
+        "name": "Bianca Volpato",
+        "url": "https://biancavolpato.com/cases/hunit-control"
+      }
     },
     {
       "slug": "sistema-interno-arquivos-comunicacao",
