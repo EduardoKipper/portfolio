@@ -758,6 +758,7 @@ collections:
                   i18n: true,
                 }
               - { name: galleryTitle, label: Telas, widget: string, i18n: true }
+              - { name: closeScreen, label: Fechar a tela aberta, widget: string, i18n: true }
               - { name: designTitle, label: Design, widget: string, i18n: true }
               - { name: designCase, label: Link do case de design, widget: string, i18n: true }
               - { name: linksTitle, label: Links, widget: string, i18n: true }

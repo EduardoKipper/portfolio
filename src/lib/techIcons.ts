@@ -1,4 +1,5 @@
 import type { IconType } from 'react-icons'
+import type { Project } from '../content/schema'
 import {
   FaArrowRightArrowLeft,
   FaBuilding,
@@ -140,6 +141,11 @@ const aliases: Record<string, string> = {
 export function techKey(name: string): string {
   const key = name.trim().toLowerCase()
   return aliases[key] ?? key
+}
+
+/** Tudo o que o projeto usou: a ficha técnica e as etapas do processo, que citam o que ficou fora dela. */
+export function projectTechnologies({ technologies, process }: Project): string[] {
+  return [...technologies, ...(process ?? []).flatMap((step) => step.technologies ?? [])]
 }
 
 /** Ícone pelo nome como aparece no conteúdo, em qualquer idioma. Sem ícone, fica só o texto. */

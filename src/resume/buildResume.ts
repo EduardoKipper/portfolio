@@ -371,7 +371,9 @@ export async function buildResume(
 
   // O respiro se ajusta ao conteúdo: o maior que ainda couber no limite de páginas.
   let placed: ReturnType<typeof paginate> = []
-  for (density = 1.3; density >= 0.8; density -= 0.02) {
+  // Em centésimos inteiros: somando frações, o arredondamento pulava o último passo.
+  for (let step = 130; step >= 80; step -= 2) {
+    density = step / 100
     composeBody()
     placed = paginate()
     if (placed[placed.length - 1].page <= maxPages) break

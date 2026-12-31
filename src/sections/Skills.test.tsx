@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { getContent } from '../i18n/content'
 import { projectPath } from '../i18n/locales'
+import { projectTechnologies } from '../lib/techIcons'
 import { renderRoute } from '../test/renderRoute'
 import { Skills } from './Skills'
 
@@ -28,10 +29,10 @@ function detail() {
   return document.querySelector<HTMLElement>('#competencias [aria-live="polite"]')!
 }
 
-/** Projetos que declaram exatamente esta tecnologia, na ordem do conteúdo. */
+/** Projetos que usam exatamente esta tecnologia, na ficha ou no processo, na ordem do conteúdo. */
 function pathsUsing(technology: string) {
   return projects.items
-    .filter((project) => project.technologies.includes(technology))
+    .filter((project) => projectTechnologies(project).includes(technology))
     .map((project) => projectPath('pt', project.slug))
 }
 

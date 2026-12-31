@@ -101,6 +101,7 @@ export const siteSchema = z.object({
     technologiesTitle: text,
     resultsTitle: text,
     galleryTitle: text,
+    closeScreen: text,
     processTitle: text,
     learnedTitle: text,
     teamSize: text.regex(/\{count\}/, 'precisa conter {count}'),

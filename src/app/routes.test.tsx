@@ -143,6 +143,20 @@ describe('páginas', () => {
     }
   })
 
+  it('abre a tela do projeto por cima da página e volta ao projeto', async () => {
+    renderRoute('/projetos/site-hotelaria')
+    const { galleryTitle, closeScreen } = pt.site.project
+    const [first] = pt.projects.items.find(({ slug }) => slug === 'site-hotelaria')!.gallery!
+    const gallery = screen.getByRole('region', { name: galleryTitle })
+    await userEvent.click(within(gallery).getByRole('link', { name: first.alt }))
+
+    const viewer = screen.getByRole('dialog', { name: first.caption })
+    expect(within(viewer).getByRole('img', { name: first.alt })).toHaveAttribute('src', first.src)
+    await userEvent.click(within(viewer).getByRole('button', { name: closeScreen }))
+    expect(screen.queryByRole('dialog', { name: first.caption })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  })
+
   it('conta a história na página Sobre, sem as competências', () => {
     renderRoute('/sobre')
     const { about, beyond, skills } = pt.home
