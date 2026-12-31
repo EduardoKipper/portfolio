@@ -157,6 +157,108 @@
       ]
     },
     {
+      "slug": "site-hotelaria",
+      "title": "Website for a hotel chain",
+      "category": "Full Stack",
+      "featured": true,
+      "summary": "Website proposal for a hotel chain, with a destination map, booking requests and an admin panel to change everything without touching the code.",
+      "context": "I wanted to propose a makeover for the website of the hotel chain I work for: more modern, more secure and better looking. That is hard to explain in a message, so I built an example people can open and click through. The brand, the hotels and the texts are fictional.",
+      "role": "I took care of the project end to end: website, admin panel, API, database and deployment.",
+      "solution": "Visitors pick a destination from photos or the map of Brazil and request a booking with hotel, dates and guests. The request goes on to the hotel's booking system or becomes a ready-made WhatsApp message. In the admin panel, the team changes colors, texts, photos, hotels and destinations without touching the code.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "PostgreSQL",
+        "Cloudflare Workers",
+        "GitHub Actions"
+      ],
+      "result": "A proposal people can open, try and discuss, live at a free address.",
+      "results": [
+        {
+          "value": "No-code editing",
+          "label": "Colors, texts and hotels change in the admin panel"
+        },
+        {
+          "value": "Live example",
+          "label": "Proposal open for testing, with fictional data"
+        }
+      ],
+      "process": [
+        {
+          "title": "Pages and visuals",
+          "description": "The site started with its pages and sample hotels. Then came the palette, the photos, the motion and the search, already planned for a chain with many hotels.",
+          "technologies": [
+            "React",
+            "TypeScript"
+          ]
+        },
+        {
+          "title": "Admin panel and database",
+          "description": "The content moved out of the code and into the database, so that changing a color or a text does not depend on a new quote. The panel got a preview next to the colors, with a warning when low contrast makes text hard to read.",
+          "technologies": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "title": "Deployment",
+          "description": "Every change pushed to the repository goes through checks and then goes live.",
+          "technologies": [
+            "Cloudflare Workers",
+            "GitHub Actions"
+          ]
+        },
+        {
+          "title": "Booking requests",
+          "description": "The Book button asks for hotel, dates and guests and passes that data along, so visitors do not have to fill everything in again."
+        }
+      ],
+      "cover": {
+        "src": "/images/site-hotelaria-capa.webp",
+        "alt": "Home page of the example site, in Portuguese: the title “Escolha o caminho” (choose your path) and photos of six destinations in rounded windows",
+        "width": 1920,
+        "height": 1080
+      },
+      "gallery": [
+        {
+          "src": "/images/site-hotelaria-mapa.webp",
+          "alt": "Map of Brazil with the destinations marked and, beside it, the hotels in Gramado",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Map with the destinations and their hotels"
+        },
+        {
+          "src": "/images/site-hotelaria-hotel.webp",
+          "alt": "Page of a fictional hotel, with photos and buttons for booking and WhatsApp",
+          "width": 1600,
+          "height": 1000,
+          "caption": "A hotel page"
+        },
+        {
+          "src": "/images/site-hotelaria-painel-cores.webp",
+          "alt": "Admin panel on the colors screen, with a preview of the site beside it",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Admin panel: colors with a live preview"
+        },
+        {
+          "src": "/images/site-hotelaria-painel-hoteis.webp",
+          "alt": "Admin panel on the hotel list, with search and a destination filter",
+          "width": 1600,
+          "height": 1000,
+          "caption": "Admin panel: hotel records"
+        },
+        {
+          "src": "/images/site-hotelaria-celular.webp",
+          "alt": "Home page on a phone, with the destinations stacked",
+          "width": 780,
+          "height": 1688,
+          "caption": "On a phone"
+        }
+      ],
+      "repositoryUrl": "https://github.com/EduardoKipper/site-hotelaria",
+      "demoUrl": "https://site-hotelaria.eduardo-k-rubio.workers.dev/"
+    },
+    {
       "slug": "conciliacao-cartoes-virtuais",
       "title": "Virtual card data automation and reconciliation",
       "category": "Automation and data",

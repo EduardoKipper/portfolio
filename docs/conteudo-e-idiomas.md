@@ -38,7 +38,8 @@ const locale = useLocale() // 'pt' | 'en'
 - `method` (opcional) explica um jeito de trabalhar que marcou o projeto, em passos com nome e descrição; aparece entre a solução e os resultados.
 - `process` (opcional) é o passo a passo de como o projeto foi feito, em ordem (etapa + o que aconteceu); aparece como "Processo e evolução" no detalhe. Cada etapa aceita `period`, `description` (parágrafos separados por linha em branco), `technologies` e `learned`; só `title` e `description` são obrigatórios. Sem etapas, a seção some.
 - `design` (opcional) credita quem fez o design: nome e link do case, que pode ser diferente em cada idioma. Aparece na ficha técnica.
-- A capa (`cover`) aparece no detalhe do projeto.
+- A capa (`cover`) aparece no detalhe do projeto e, em miniatura, na ficha da lista.
+- `gallery` (opcional) são as telas do projeto, cada uma com texto alternativo e legenda; aparecem depois do texto. Cada imagem abre inteira ao clicar.
 
 ## História dos interesses
 

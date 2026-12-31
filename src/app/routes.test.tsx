@@ -124,6 +124,25 @@ describe('páginas', () => {
     )
   })
 
+  it.each([
+    ['/projetos/site-hotelaria', pt],
+    ['/en/projects/site-hotelaria', en],
+  ])('mostra as telas e os links do site de hotelaria em %s', (path, { site, projects }) => {
+    renderRoute(path)
+    const project = projects.items.find(({ slug }) => slug === 'site-hotelaria')!
+    const gallery = screen.getByRole('region', { name: site.project.galleryTitle })
+    for (const { alt, src } of project.gallery!) {
+      expect(within(gallery).getByRole('link', { name: alt })).toHaveAttribute('href', src)
+    }
+    const spec = screen.getByRole('region', { name: site.project.specTitle })
+    for (const [name, href] of [
+      [site.project.repository, project.repositoryUrl],
+      [site.project.demo, project.demoUrl],
+    ]) {
+      expect(within(spec).getByRole('link', { name })).toHaveAttribute('href', href)
+    }
+  })
+
   it('conta a história na página Sobre, sem as competências', () => {
     renderRoute('/sobre')
     const { about, beyond, skills } = pt.home

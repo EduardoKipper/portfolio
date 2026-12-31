@@ -9,6 +9,7 @@ O botão de baixar currículo entrega um PDF gerado com os textos do próprio si
 - Em desenvolvimento, o plugin `resume-pdf` de `vite.config.ts` gera o arquivo a cada acesso: `/curriculo-eduardo-kipper.pdf` e `/resume-eduardo-kipper.pdf`.
 - Os títulos das seções, o nome do arquivo e o resumo profissional ficam em `site.json`, na chave `resume`. O resumo é próprio do PDF, em tom formal; a apresentação da página Sobre tem outra voz e não entra nele.
 - O espaçamento se ajusta sozinho para caber em duas páginas. Se o conteúdo crescer demais, o teste avisa.
+- Projetos em destaque entram com solução e resultado; os outros, só com o resumo.
 - O resultado de um projeto é omitido quando só repete as palavras da solução.
 
 ## Regras para leitores automáticos (ATS)
