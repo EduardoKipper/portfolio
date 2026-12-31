@@ -113,19 +113,46 @@
       },
       {
         "title": "Back-end",
-        "items": ["Python", "Node.js", "APIs REST", "Microsserviços"]
+        "items": [
+          "Python",
+          "FastAPI",
+          "Node.js",
+          "Fastify",
+          "APIs REST",
+          "WebSocket",
+          "JWT",
+          "Microsserviços"
+        ]
       },
       {
-        "title": "Mobile",
-        "items": ["React Native", "Expo"]
+        "title": "Mobile e desktop",
+        "items": ["React Native", "Expo", "Electron"]
       },
       {
-        "title": "Dados",
-        "items": ["Power BI", "PostgreSQL", "Redis"]
+        "title": "Dados e automação",
+        "items": [
+          "Power BI",
+          "PostgreSQL",
+          "Redis",
+          "Google Sheets",
+          "Playwright",
+          "Modelagem de dados",
+          "Integração de dados",
+          "Automação de processos"
+        ]
       },
       {
         "title": "Infraestrutura e qualidade",
-        "items": ["Docker", "Cloud", "Observabilidade", "Testes unitários", "Git"]
+        "items": [
+          "Docker",
+          "GitHub Actions",
+          "Cloudflare Workers",
+          "Cloud",
+          "Observabilidade",
+          "Testes unitários",
+          "Git",
+          "Spec Kit"
+        ]
       },
       {
         "title": "Fundamentos web",

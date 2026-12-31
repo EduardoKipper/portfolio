@@ -79,3 +79,95 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.72fr);
   }
 }
+
+/* A tela aberta: uma folha por cima da página, com a imagem o maior que couber. */
+.screen-viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: var(--space-2) var(--gutter) var(--space-3);
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.screen-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.screen-viewer::backdrop {
+  background: none;
+}
+
+/* A página fica parada atrás; a calha guarda o lugar da barra, para nada pular. */
+html:has(.screen-viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.screen-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.screen-viewer__bar p {
+  font-family: var(--font-label);
+  font-size: var(--text-h3);
+  line-height: 1.25;
+}
+
+.screen-viewer__bar .button {
+  flex-shrink: 0;
+}
+
+.screen-viewer__stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: auto;
+}
+
+.screen-viewer img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  border: 1px solid transparent;
+  border-image: var(--frame);
+}
+
+/* No celular, uma tela deitada caberia no mesmo tamanho da miniatura: fica maior, e o dedo a arrasta. */
+@media (max-width: 39.99rem) {
+  .screen-viewer__bar {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .screen-viewer__bar .button {
+    align-self: flex-end;
+  }
+
+  .screen-viewer img:not([data-upright]) {
+    max-width: none;
+    width: 48rem;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen-viewer[open] {
+    animation: screen-viewer-open var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes screen-viewer-open {
+  from {
+    opacity: 0;
+  }
+}

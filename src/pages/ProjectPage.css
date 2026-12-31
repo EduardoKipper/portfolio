@@ -109,8 +109,22 @@
   padding-block: var(--space-5) var(--space-8);
 }
 
-.project-page__content > .project-cover {
-  margin-bottom: var(--space-8);
+/* A imagem principal tem uma folha só dela e nunca passa da altura da janela. */
+.project-page__cover {
+  padding-block: var(--space-4);
+}
+
+.project-page__cover .project-cover {
+  display: block;
+  max-height: calc(100svh - var(--header-height) - 2 * var(--space-4));
+  object-position: left top;
+}
+
+/* No celular, a imagem deitada ficaria miúda na folha: mostra o começo dela, maior. */
+@media (max-width: 39.99rem) {
+  .project-page__cover .project-cover {
+    aspect-ratio: 1;
+  }
 }
 
 .project-page__body {

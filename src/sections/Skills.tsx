@@ -7,7 +7,7 @@ import { PencilIcon } from '../components/PencilIcon'
 import { useContent, useLocale } from '../i18n/LocaleContext'
 import { projectPath } from '../i18n/locales'
 import { iconProps } from '../lib/iconProps'
-import { techIcon, techKey } from '../lib/techIcons'
+import { projectTechnologies, techIcon, techKey } from '../lib/techIcons'
 import './Skills.css'
 
 /** Ícone da habilidade; um nome novo no painel, ainda sem ícone próprio, usa o genérico. */
@@ -74,7 +74,7 @@ export function Skills({ titleAs: Title = 'h2' }: SectionProps) {
 
   const projectsUsing = (name: string) =>
     projects.items.filter((project) =>
-      project.technologies.some((technology) => techKey(technology) === techKey(name)),
+      projectTechnologies(project).some((technology) => techKey(technology) === techKey(name)),
     )
 
   // Antes da escolha, o primeiro item com projetos: o painel nunca nasce vazio.

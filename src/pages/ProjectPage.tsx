@@ -40,7 +40,10 @@ export function ProjectPage() {
   return project ? <ProjectSheets key={project.slug} project={project} /> : <NotFoundPage />
 }
 
-/** As folhas: a abertura com os resultados, o texto com a ficha ao lado, as telas e o convite no fim. */
+/**
+ * As folhas: a abertura com os resultados, a imagem principal, o texto com a ficha ao lado, as
+ * telas e o convite no fim.
+ */
 function ProjectSheets({ project }: { project: Project }) {
   const ref = useSheets()
   const locale = useLocale()
@@ -79,10 +82,16 @@ function ProjectSheets({ project }: { project: Project }) {
         </header>
       </div>
 
+      {project.cover && (
+        <div className="sheet">
+          <div className="container project-page__cover">
+            <ProjectCover project={project} />
+          </div>
+        </div>
+      )}
+
       <div className="sheet">
         <div className="container project-page__content">
-          {project.cover && <ProjectCover project={project} />}
-
           <div className="project-page__body">
             {!hasResults && <p className="lead project-page__summary">{project.summary}</p>}
             <section className="project-spec" aria-labelledby="ficha">
@@ -208,7 +217,11 @@ function ProjectSheets({ project }: { project: Project }) {
 
       {project.gallery && project.gallery.length > 0 && (
         <div className="sheet">
-          <ProjectGallery title={labels.galleryTitle} items={project.gallery} />
+          <ProjectGallery
+            title={labels.galleryTitle}
+            closeLabel={labels.closeScreen}
+            items={project.gallery}
+          />
         </div>
       )}
 
