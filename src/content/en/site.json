@@ -81,6 +81,8 @@
     "processTitle": "Process and progression",
     "learnedTitle": "What changed or what I learned",
     "teamSize": "Technical leadership of a {count}-person team",
+    "designTitle": "Design",
+    "designCase": "See the redesign",
     "linksTitle": "Links",
     "repository": "Repository",
     "demo": "Live demo",

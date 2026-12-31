@@ -37,6 +37,7 @@ const locale = useLocale() // 'pt' | 'en'
 - `results` lista os resultados curtos (valor e rótulo); `result` é a frase de resultado sempre exibida no detalhe.
 - `method` (opcional) explica um jeito de trabalhar que marcou o projeto, em passos com nome e descrição; aparece entre a solução e os resultados.
 - `process` (opcional) é o passo a passo de como o projeto foi feito, em ordem (etapa + o que aconteceu); aparece como "Processo e evolução" no detalhe. Cada etapa aceita `period`, `description` (parágrafos separados por linha em branco), `technologies` e `learned`; só `title` e `description` são obrigatórios. Sem etapas, a seção some.
+- `design` (opcional) credita quem fez o design: nome e link do case, que pode ser diferente em cada idioma. Aparece na ficha técnica.
 - A capa (`cover`) aparece no detalhe do projeto.
 
 ## História dos interesses

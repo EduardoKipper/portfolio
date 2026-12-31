@@ -105,6 +105,18 @@ function ProjectSheets({ project }: { project: Project }) {
                     <TechList items={project.technologies} />
                   </dd>
                 </div>
+                {project.design && (
+                  <div>
+                    <dt>{labels.designTitle}</dt>
+                    <dd className="project-spec__design">
+                      {project.design.name}
+                      <a href={project.design.url} className="button button--secondary">
+                        <PencilIcon name="link" />
+                        {labels.designCase}
+                      </a>
+                    </dd>
+                  </div>
+                )}
                 {hasLinks && (
                   <div>
                     <dt id="links">{labels.linksTitle}</dt>
